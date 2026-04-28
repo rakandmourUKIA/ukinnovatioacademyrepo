@@ -178,17 +178,16 @@ app.get("*", (req, res, next) => {
 });
 
 // ────────────────────── Boot ──────────────────────
-async function main() {
-  if (process.env.DATABASE_URL) {
-    try {
-      await seed(prisma);
-    } catch (e) {
-      console.error("Seed failed:", e.message);
-    }
-  } else {
-    console.warn("DATABASE_URL not set — running without database. API routes will error.");
-  }
-  app.listen(PORT, "0.0.0.0", () => console.log(`Listening on ${PORT}`));
-}
+app.listen(PORT, "0.0.0.0", () => console.log(`Listening on ${PORT}`));
 
-main();
+(async function () {
+  if (!process.env.DATABASE_URL) {
+    console.warn("DATABASE_URL not set — running without database. API routes will error.");
+    return;
+  }
+  try {
+    await seed(prisma);
+  } catch (e) {
+    console.error("Seed failed:", e.message);
+  }
+})();
