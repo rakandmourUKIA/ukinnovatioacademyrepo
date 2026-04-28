@@ -1,6 +1,11 @@
-// UK Innovation Academy — components
+// UK Innovation Academy — components (dynamic, fetches data from window.UIA_DATA)
 
-const { COURSES, CATEGORIES, MODULES, POSTS, FAQS } = window.UIA_DATA;
+function getData() { return window.UIA_DATA || {}; }
+function content() { return getData().CONTENT || {}; }
+function section(key) { return (content().sections || {})[key] || {}; }
+function brand() { return content().brand || {}; }
+
+function htmlOf(s) { return { __html: s || "" }; }
 
 function ThumbFill({ tone, glyph, tag }) {
   return (
@@ -12,27 +17,25 @@ function ThumbFill({ tone, glyph, tag }) {
 }
 
 function Nav() {
+  const b = brand();
+  const nav = content().nav || {};
+  const links = nav.links || [];
   return (
     <nav className="nav">
       <div className="wrap nav-inner">
         <a className="brand" href="#">
-          <img className="brand-mark-img" src="assets/uia-mark.png" alt="UK Innovation Academy crest" />
+          <img className="brand-mark-img" src="assets/uia-mark.png" alt={`${b.name || ""} crest`} />
           <span className="brand-text">
-            <span className="brand-name">UK Innovation Academy</span>
-            <span className="brand-tag">Learn · Innovate · Lead</span>
+            <span className="brand-name">{b.name}</span>
+            <span className="brand-tag">{b.tagline}</span>
           </span>
         </a>
         <div className="nav-links">
-          <a href="#courses">Courses</a>
-          <a href="#categories">Categories</a>
-          <a href="#certificates">Certificates</a>
-          <a href="#about">About</a>
-          <a href="#blog">Resources</a>
-          <a href="#pricing">For business</a>
+          {links.map((l, i) => <a key={i} href={l.href}>{l.label}</a>)}
         </div>
         <div className="nav-cta">
-          <a className="btn btn-ghost btn-sm" href="#">Sign in</a>
-          <a className="btn btn-primary btn-sm" href="#">Browse courses</a>
+          <a className="btn btn-ghost btn-sm" href="#">{nav.signInLabel || "Sign in"}</a>
+          <a className="btn btn-primary btn-sm" href={nav.ctaHref || "#"}>{nav.ctaLabel || "Browse courses"}</a>
         </div>
       </div>
     </nav>
@@ -40,20 +43,20 @@ function Nav() {
 }
 
 function Hero({ variant }) {
+  const h = content().hero || {};
+  const stats = h.stats || [];
+  const primaryCta = h.primaryCta || {};
+  const secondaryCta = h.secondaryCta || {};
   return (
     <section className="hero" data-variant={variant}>
       <div className="wrap hero-grid">
         <div className="hero-copy">
-          <span className="eyebrow">UK-based · Established 2014</span>
-          <h1>
-            Training that gets your team <em>career-ready</em>, not just course-complete.
-          </h1>
-          <p>
-            Accredited certifications across AI, project management, finance, leadership and the trades. Delivered live, online or in-person across the UK.
-          </p>
+          {h.eyebrow ? <span className="eyebrow">{h.eyebrow}</span> : null}
+          <h1 dangerouslySetInnerHTML={htmlOf(h.headline)} />
+          <p>{h.subhead}</p>
           <div className="hero-actions">
-            <a className="btn btn-primary" href="#courses">Browse 240+ courses</a>
-            <a className="btn btn-ghost" href="#pricing">Train your team</a>
+            {primaryCta.label ? <a className="btn btn-primary" href={primaryCta.href || "#"}>{primaryCta.label}</a> : null}
+            {secondaryCta.label ? <a className="btn btn-ghost" href={secondaryCta.href || "#"}>{secondaryCta.label}</a> : null}
           </div>
         </div>
 
@@ -84,36 +87,30 @@ function Hero({ variant }) {
         ) : null}
       </div>
 
-      <div className="wrap" style={{ marginTop: variant === "editorial" ? 0 : 64 }}>
-        <div className="hero-stats">
-          <div>
-            <div className="num">82,400+</div>
-            <div className="lbl">Learners trained</div>
-          </div>
-          <div>
-            <div className="num">240</div>
-            <div className="lbl">Courses on offer</div>
-          </div>
-          <div>
-            <div className="num">96%</div>
-            <div className="lbl">Pass rate, first attempt</div>
-          </div>
-          <div>
-            <div className="num">4.8/5</div>
-            <div className="lbl">Average learner rating</div>
+      {stats.length ? (
+        <div className="wrap" style={{ marginTop: variant === "editorial" ? 0 : 64 }}>
+          <div className="hero-stats">
+            {stats.map((s, i) => (
+              <div key={i}>
+                <div className="num">{s.num}</div>
+                <div className="lbl">{s.lbl}</div>
+              </div>
+            ))}
           </div>
         </div>
-      </div>
+      ) : null}
     </section>
   );
 }
 
 function TrustBar() {
-  const orgs = ["Halewood Group", "Northcott NHS", "Pendragon Rail", "Brookline Capital", "Mersey Energy", "Civica Public"];
+  const t = content().trust || {};
+  const orgs = t.orgs || [];
+  if (!orgs.length) return null;
   return (
     <div className="wrap trust">
       <div className="trust-bar">
-        <span className="lbl">Trusted by UK teams at</span>
+        <span className="lbl">{t.label || "Trusted by"}</span>
         <div className="logos">
           {orgs.map((o) => <span key={o} className="logo">{o}</span>)}
         </div>
@@ -123,22 +120,24 @@ function TrustBar() {
 }
 
 function Categories() {
+  const cats = getData().CATEGORIES || [];
+  const s = section("categories");
   return (
     <section id="categories">
       <div className="wrap">
         <div className="section-head">
           <div>
-            <span className="eyebrow">Course catalogue</span>
-            <h2 style={{ marginTop: 14 }}>Eight disciplines, 240+ programmes, one awarding body.</h2>
+            {s.eyebrow ? <span className="eyebrow">{s.eyebrow}</span> : null}
+            <h2 style={{ marginTop: 14 }}>{s.headline}</h2>
           </div>
-          <p>From accredited compliance to in-demand technical bootcamps — every course leads to a certificate you can put on your CV.</p>
+          <p>{s.subhead}</p>
         </div>
         <div className="cats">
-          {CATEGORIES.map((c) => (
-            <a key={c.code} className="cat" href="#">
+          {cats.map((c) => (
+            <a key={c.id || c.code} className="cat" href="#">
               <div className="cat-icon">{c.code}</div>
               <h3>{c.name}</h3>
-              <p>{c.desc}</p>
+              <p>{c.description}</p>
               <div className="count"><span>{c.count}</span></div>
             </a>
           ))}
@@ -161,7 +160,7 @@ function CourseCard({ course, style }) {
           <span>· {course.level}</span>
         </div>
         <h3>{course.title}</h3>
-        <p>{course.desc}</p>
+        <p>{course.description}</p>
         <div className="footer">
           <span className="price">{course.price}</span>
           <span className="duration">{course.duration}</span>
@@ -172,52 +171,54 @@ function CourseCard({ course, style }) {
 }
 
 function Courses({ cardStyle }) {
+  const courses = getData().COURSES || [];
+  const s = section("courses");
   return (
     <section id="courses">
       <div className="wrap">
         <div className="section-head">
           <div>
-            <span className="eyebrow">Featured · April 2026</span>
-            <h2 style={{ marginTop: 14 }}>This month's most-enrolled programmes.</h2>
+            {s.eyebrow ? <span className="eyebrow">{s.eyebrow}</span> : null}
+            <h2 style={{ marginTop: 14 }}>{s.headline}</h2>
           </div>
-          <p>Six trending courses across our most popular pathways. New cohorts opening monthly across all UK centres.</p>
+          <p>{s.subhead}</p>
         </div>
         <div className="courses" data-style={cardStyle}>
-          {COURSES.map((c) => <CourseCard key={c.id} course={c} style={cardStyle} />)}
+          {courses.map((c) => <CourseCard key={c.id} course={c} style={cardStyle} />)}
         </div>
-        <div style={{ marginTop: 32, display: "flex", justifyContent: "center" }}>
-          <a className="btn btn-ghost" href="#">View full catalogue · 240+ courses</a>
-        </div>
+        {s.viewAllLabel ? (
+          <div style={{ marginTop: 32, display: "flex", justifyContent: "center" }}>
+            <a className="btn btn-ghost" href={s.viewAllHref || "#"}>{s.viewAllLabel}</a>
+          </div>
+        ) : null}
       </div>
     </section>
   );
 }
 
 function CertShowcase() {
+  const c = content().certShowcase || {};
+  const features = c.features || [];
+  const cta = c.cta || {};
   return (
     <section id="certificates">
       <div className="wrap">
         <div className="cert-showcase">
           <div>
-            <span className="eyebrow">Certificates</span>
-            <h2>Credentials that actually land on hiring managers' desks.</h2>
-            <p>
-              Every UK Innovation Academy certificate is digitally signed, verifiable on the public registry, and shareable directly to LinkedIn — no PDF chasing.
-            </p>
+            {c.eyebrow ? <span className="eyebrow">{c.eyebrow}</span> : null}
+            <h2>{c.headline}</h2>
+            <p>{c.body}</p>
             <div className="cert-features">
-              <div className="cert-feature">Issued under our own awarding body, recognised UK-wide</div>
-              <div className="cert-feature">Blockchain-anchored verification with a public unique ID</div>
-              <div className="cert-feature">One-click LinkedIn add and CV-ready PDF download</div>
-              <div className="cert-feature">Externally-accredited credentials issued in parallel</div>
+              {features.map((f, i) => <div key={i} className="cert-feature">{f}</div>)}
             </div>
-            <a className="btn btn-primary" href="#">See sample certificates</a>
+            {cta.label ? <a className="btn btn-primary" href={cta.href || "#"}>{cta.label}</a> : null}
           </div>
           <div className="cert-mock">
             <div className="cert-mock-head">
-              <span>UK Innovation Academy</span>
+              <span>{(brand().name) || "Academy"}</span>
               <span>ID · UIA-2026-04-7421</span>
             </div>
-            <img className="cert-mock-crest" src="assets/uia-mark.png" alt="UIA crest" />
+            <img className="cert-mock-crest" src="assets/uia-mark.png" alt="crest" />
             <div className="cert-mock-body">
               <div className="for">This certifies that</div>
               <div className="who">Eleanor M. Whitfield</div>
@@ -243,26 +244,27 @@ function CertShowcase() {
 }
 
 function CourseDetailPreview() {
+  const modules = getData().MODULES || [];
+  const s = section("detail");
+  const stats = s.sideStats || [];
   return (
     <section id="detail">
       <div className="wrap">
         <div className="section-head">
           <div>
-            <span className="eyebrow">Inside a course</span>
-            <h2 style={{ marginTop: 14 }}>What every programme actually looks like.</h2>
+            {s.eyebrow ? <span className="eyebrow">{s.eyebrow}</span> : null}
+            <h2 style={{ marginTop: 14 }}>{s.headline}</h2>
           </div>
-          <p>A peek at our flagship AI programme. Modules, mentor support, capstone — and a single all-inclusive price.</p>
+          <p>{s.subhead}</p>
         </div>
         <div className="detail">
           <div className="detail-main">
-            <span className="eyebrow" style={{ color: "var(--primary)" }}>AI & Data · Advanced</span>
-            <h3 style={{ marginTop: 12 }}>Applied Generative AI for Business Leaders</h3>
-            <p>
-              A five-day applied programme combining live workshops, mentor 1:1s, and a real capstone deployed against your organisation's data. Built for senior managers and directors moving from AI-curious to AI-shipping.
-            </p>
+            {s.featuredEyebrow ? <span className="eyebrow" style={{ color: "var(--primary)" }}>{s.featuredEyebrow}</span> : null}
+            <h3 style={{ marginTop: 12 }}>{s.featuredTitle}</h3>
+            <p>{s.featuredBody}</p>
             <div className="detail-modules">
-              {MODULES.map((m) => (
-                <div key={m.ix} className="detail-module">
+              {modules.map((m) => (
+                <div key={m.id || m.ix} className="detail-module">
                   <span className="ix">{m.ix}</span>
                   <span className="name">{m.name}</span>
                   <span className="len">{m.len}</span>
@@ -271,16 +273,14 @@ function CourseDetailPreview() {
             </div>
           </div>
           <aside className="detail-side">
-            <div className="price-big">£2,495</div>
-            <div className="price-sub">All-inclusive · VAT, exam, materials</div>
-            <a className="btn btn-primary" href="#" style={{ width: "100%" }}>Reserve a seat</a>
-            <a className="btn btn-ghost" href="#" style={{ width: "100%", marginTop: 8 }}>Download brochure</a>
+            <div className="price-big">{s.price}</div>
+            <div className="price-sub">{s.priceSub}</div>
+            {s.ctaPrimary ? <a className="btn btn-primary" href="#" style={{ width: "100%" }}>{s.ctaPrimary}</a> : null}
+            {s.ctaSecondary ? <a className="btn btn-ghost" href="#" style={{ width: "100%", marginTop: 8 }}>{s.ctaSecondary}</a> : null}
             <div className="stat-list">
-              <div className="row"><span>Duration</span><b>5 days</b></div>
-              <div className="row"><span>Format</span><b>Live virtual</b></div>
-              <div className="row"><span>Cohort size</span><b>≤ 18 learners</b></div>
-              <div className="row"><span>Next start</span><b>11 May 2026</b></div>
-              <div className="row"><span>Certificate</span><b>UIA · CPD-Cert</b></div>
+              {stats.map((r, i) => (
+                <div key={i} className="row"><span>{r.label}</span><b>{r.value}</b></div>
+              ))}
             </div>
           </aside>
         </div>
@@ -290,53 +290,40 @@ function CourseDetailPreview() {
 }
 
 function Pricing() {
+  const plans = getData().PLANS || [];
+  const s = section("pricing");
   return (
     <section id="pricing">
       <div className="wrap">
         <div className="section-head">
           <div>
-            <span className="eyebrow">For individuals & teams</span>
-            <h2 style={{ marginTop: 14 }}>Simple pricing. Pay per course or unlock everything.</h2>
+            {s.eyebrow ? <span className="eyebrow">{s.eyebrow}</span> : null}
+            <h2 style={{ marginTop: 14 }}>{s.headline}</h2>
           </div>
-          <p>Volume discounts on team plans of 10+ seats. Apprenticeship-levy options available for eligible programmes.</p>
+          <p>{s.subhead}</p>
         </div>
         <div className="pricing">
-          <div className="plan">
-            <h3>Per course</h3>
-            <div className="price-line"><span className="num">£695</span><span className="per">/ from</span></div>
-            <p>Pay only for the courses you take. Includes assessment, certificate and 12 months access.</p>
-            <ul>
-              <li>One certificate per course</li>
-              <li>Mentor email support</li>
-              <li>Free first exam re-sit</li>
-              <li>VAT receipts for self-funders</li>
-            </ul>
-            <a className="btn btn-ghost" href="#">Browse catalogue</a>
-          </div>
-          <div className="plan" data-featured="true">
-            <h3>Academy unlimited</h3>
-            <div className="price-line"><span className="num">£89</span><span className="per">/ month</span></div>
-            <p>Unlimited self-paced courses, plus two live cohort enrolments per quarter. Cancel anytime.</p>
-            <ul>
-              <li>All 240+ courses included</li>
-              <li>2 live cohorts per quarter</li>
-              <li>Quarterly career mentor 1:1</li>
-              <li>Unlimited certificates</li>
-            </ul>
-            <a className="btn btn-primary" href="#" style={{ background: "var(--accent)", color: "var(--ink)" }}>Start 14-day trial</a>
-          </div>
-          <div className="plan">
-            <h3>For business</h3>
-            <div className="price-line"><span className="num">Custom</span></div>
-            <p>Bespoke learning paths for teams of 10 to 10,000+. Bring-your-own LMS or use ours.</p>
-            <ul>
-              <li>Volume licensing (10+ seats)</li>
-              <li>Custom content & branding</li>
-              <li>LMS / SCORM integration</li>
-              <li>Dedicated success manager</li>
-            </ul>
-            <a className="btn btn-ghost" href="#">Talk to sales</a>
-          </div>
+          {plans.map((p) => {
+            let features = [];
+            try { features = typeof p.features === "string" ? JSON.parse(p.features) : (p.features || []); } catch { features = []; }
+            const isFeatured = !!p.featured;
+            const btnClass = isFeatured ? "btn btn-primary" : "btn btn-ghost";
+            const btnStyle = isFeatured ? { background: "var(--accent)", color: "var(--ink)" } : null;
+            return (
+              <div key={p.id} className="plan" data-featured={isFeatured ? "true" : "false"}>
+                <h3>{p.name}</h3>
+                <div className="price-line">
+                  <span className="num">{p.priceLabel}</span>
+                  {p.priceUnit ? <span className="per">{p.priceUnit}</span> : null}
+                </div>
+                <p>{p.description}</p>
+                <ul>
+                  {features.map((f, i) => <li key={i}>{f}</li>)}
+                </ul>
+                {p.ctaLabel ? <a className={btnClass} href={p.ctaHref || "#"} style={btnStyle}>{p.ctaLabel}</a> : null}
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -344,35 +331,27 @@ function Pricing() {
 }
 
 function About() {
+  const a = content().about || {};
+  const stats = a.stats || [];
   return (
     <section id="about">
       <div className="wrap about">
         <div>
-          <span className="eyebrow">About us</span>
+          {a.eyebrow ? <span className="eyebrow">{a.eyebrow}</span> : null}
           <h2 style={{ fontSize: "clamp(28px, 3.4vw, 40px)", marginTop: 14, marginBottom: 16 }}>
-            A British training firm built around outcomes, not video libraries.
+            {a.headline}
           </h2>
-          <p style={{ color: "var(--ink-2)" }}>
-            Founded in Manchester in 2014, UK Innovation Academy was set up by a group of former L&D directors who were tired of watching colleagues finish online courses no closer to a promotion. Today we deliver accredited and bespoke training across four UK centres and online — to individuals, FTSE-listed firms and the public sector.
-          </p>
-          <div className="about-stats">
-            <div className="about-stat">
-              <div className="num">2014</div>
-              <div className="lbl">Founded in Manchester</div>
+          <p style={{ color: "var(--ink-2)" }}>{a.body}</p>
+          {stats.length ? (
+            <div className="about-stats">
+              {stats.map((s, i) => (
+                <div key={i} className="about-stat">
+                  <div className="num">{s.num}</div>
+                  <div className="lbl">{s.lbl}</div>
+                </div>
+              ))}
             </div>
-            <div className="about-stat">
-              <div className="num">4</div>
-              <div className="lbl">UK training centres</div>
-            </div>
-            <div className="about-stat">
-              <div className="num">96%</div>
-              <div className="lbl">First-attempt pass rate</div>
-            </div>
-            <div className="about-stat">
-              <div className="num">820+</div>
-              <div className="lbl">Corporate clients</div>
-            </div>
-          </div>
+          ) : null}
         </div>
         <div className="about-visual">[ team & classroom imagery ]</div>
       </div>
@@ -381,23 +360,25 @@ function About() {
 }
 
 function Blog() {
+  const posts = getData().POSTS || [];
+  const s = section("blog");
   return (
     <section id="blog">
       <div className="wrap">
         <div className="section-head">
           <div>
-            <span className="eyebrow">Resources</span>
-            <h2 style={{ marginTop: 14 }}>Field notes from the L&D frontline.</h2>
+            {s.eyebrow ? <span className="eyebrow">{s.eyebrow}</span> : null}
+            <h2 style={{ marginTop: 14 }}>{s.headline}</h2>
           </div>
-          <p>Research, frameworks and case studies on how UK organisations are upskilling for what's next.</p>
+          <p>{s.subhead}</p>
         </div>
         <div className="blog">
-          {POSTS.map((p, i) => (
-            <article key={i} className="post">
-              <div className="meta"><span>{p.cat}</span><span>{p.date}</span></div>
+          {posts.map((p) => (
+            <article key={p.id} className="post">
+              <div className="meta"><span>{p.category}</span><span>{p.date}</span></div>
               <h3>{p.title}</h3>
-              <p>{p.desc}</p>
-              <a className="read" href="#">Read article →</a>
+              <p>{p.description}</p>
+              <a className="read" href="#">{s.readLabel || "Read article →"}</a>
             </article>
           ))}
         </div>
@@ -407,19 +388,21 @@ function Blog() {
 }
 
 function FAQ() {
+  const faqs = getData().FAQS || [];
+  const s = section("faq");
   return (
     <section id="faq">
       <div className="wrap">
         <div className="section-head">
           <div>
-            <span className="eyebrow">FAQ</span>
-            <h2 style={{ marginTop: 14 }}>Common questions, straightforward answers.</h2>
+            {s.eyebrow ? <span className="eyebrow">{s.eyebrow}</span> : null}
+            <h2 style={{ marginTop: 14 }}>{s.headline}</h2>
           </div>
-          <p>Can't see your question? Our admissions team replies to enquiries within one working day.</p>
+          <p>{s.subhead}</p>
         </div>
         <div className="faq-list">
-          {FAQS.map((f, i) => (
-            <details key={i} className="faq-item" open={i === 0}>
+          {faqs.map((f, i) => (
+            <details key={f.id || i} className="faq-item" open={i === 0}>
               <summary className="faq-q">{f.q}</summary>
               <div className="faq-a">{f.a}</div>
             </details>
@@ -431,18 +414,47 @@ function FAQ() {
 }
 
 function CTA() {
+  const c = content().cta || {};
+  const [email, setEmail] = React.useState("");
+  const [status, setStatus] = React.useState(null);
+
+  async function submit(e) {
+    e.preventDefault();
+    if (!email) return;
+    setStatus("sending");
+    try {
+      const r = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, source: "homepage_cta" }),
+      });
+      setStatus(r.ok ? "sent" : "error");
+      if (r.ok) setEmail("");
+    } catch {
+      setStatus("error");
+    }
+  }
+
   return (
     <section id="signup">
       <div className="wrap">
         <div className="cta-strip">
           <div>
-            <h2>Ready to start? Join 82,400+ professionals trained at UIA.</h2>
-            <p>Get a £50 first-course discount and a free 30-minute call with one of our learning advisors.</p>
+            <h2>{c.headline}</h2>
+            <p>{c.body}</p>
           </div>
-          <form className="cta-form" onSubmit={(e) => e.preventDefault()}>
-            <input type="email" placeholder="Your work email" />
-            <button type="submit" className="btn">Create my free account</button>
-            <span className="small">No card required · GDPR compliant · UK-hosted</span>
+          <form className="cta-form" onSubmit={submit}>
+            <input
+              type="email"
+              placeholder={c.placeholder || "Your work email"}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+            <button type="submit" className="btn" disabled={status === "sending"}>
+              {status === "sent" ? "Thanks — we'll be in touch" : (status === "sending" ? "Sending…" : (c.button || "Sign up"))}
+            </button>
+            <span className="small">{status === "error" ? "Something went wrong. Try again." : (c.foot || "")}</span>
           </form>
         </div>
       </div>
@@ -451,73 +463,42 @@ function CTA() {
 }
 
 function Footer() {
+  const b = brand();
+  const f = content().footer || {};
+  const cols = f.columns || [];
+  const legal = f.legal || [];
   return (
     <footer>
       <div className="wrap">
         <div className="footer-grid">
           <div className="footer-brand">
             <a className="brand" href="#">
-              <img className="brand-mark-img" src="assets/uia-mark.png" alt="UK Innovation Academy crest" />
+              <img className="brand-mark-img" src="assets/uia-mark.png" alt={`${b.name || ""} crest`} />
               <span className="brand-text">
-                <span className="brand-name">UK Innovation Academy</span>
-                <span className="brand-tag">Learn · Innovate · Lead</span>
+                <span className="brand-name">{b.name}</span>
+                <span className="brand-tag">{b.tagline}</span>
               </span>
             </a>
-            <p>
-              Accredited training and certification across the UK. Manchester · London · Edinburgh · Birmingham · Online.
-            </p>
+            <p>{b.footerBlurb}</p>
           </div>
-          <div className="footer-col">
-            <h5>Learn</h5>
-            <ul>
-              <li><a href="#">All courses</a></li>
-              <li><a href="#">Certifications</a></li>
-              <li><a href="#">Free resources</a></li>
-              <li><a href="#">Apprenticeships</a></li>
-            </ul>
-          </div>
-          <div className="footer-col">
-            <h5>Business</h5>
-            <ul>
-              <li><a href="#">For teams</a></li>
-              <li><a href="#">Bespoke training</a></li>
-              <li><a href="#">Levy funding</a></li>
-              <li><a href="#">Case studies</a></li>
-            </ul>
-          </div>
-          <div className="footer-col">
-            <h5>Company</h5>
-            <ul>
-              <li><a href="#">About</a></li>
-              <li><a href="#">Centres</a></li>
-              <li><a href="#">Careers</a></li>
-              <li><a href="#">Press</a></li>
-            </ul>
-          </div>
-          <div className="footer-col">
-            <h5>Support</h5>
-            <ul>
-              <li><a href="#">Contact</a></li>
-              <li><a href="#">Help centre</a></li>
-              <li><a href="#">Verify a certificate</a></li>
-              <li><a href="#">Accessibility</a></li>
-            </ul>
-          </div>
+          {cols.map((col, i) => (
+            <div key={i} className="footer-col">
+              <h5>{col.title}</h5>
+              <ul>
+                {(col.links || []).map((l, j) => (
+                  <li key={j}><a href={l.href || "#"}>{l.label}</a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
         <div className="footer-bot">
-          <span>© 2026 UK Innovation Academy Ltd · Co. No. 09214477 · ukinnovationacademy.co.uk</span>
-          <div style={{ display: "flex", gap: 18 }}>
-            <a href="#">Privacy</a>
-            <a href="#">Terms</a>
-            <a href="#">Cookies</a>
-          </div>
+          <span>{f.copyright}</span>
+          <span style={{ display: "flex", gap: 16 }}>
+            {legal.map((l, i) => <a key={i} href={l.href || "#"}>{l.label}</a>)}
+          </span>
         </div>
       </div>
     </footer>
   );
 }
-
-Object.assign(window, {
-  Nav, Hero, TrustBar, Categories, Courses, CertShowcase,
-  CourseDetailPreview, Pricing, About, Blog, FAQ, CTA, Footer,
-});

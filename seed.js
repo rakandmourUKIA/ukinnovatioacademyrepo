@@ -51,6 +51,42 @@ const PLANS = [
 ];
 
 const SITE_CONTENT = {
+  brand: {
+    name: "UK Innovation Academy",
+    tagline: "Learn · Innovate · Lead",
+    footerBlurb: "Accredited training and certification across the UK. Manchester · London · Edinburgh · Birmingham · Online.",
+  },
+  nav: {
+    links: [
+      { label: "Courses", href: "#courses" },
+      { label: "Categories", href: "#categories" },
+      { label: "Certificates", href: "#certificates" },
+      { label: "About", href: "#about" },
+      { label: "Resources", href: "#blog" },
+      { label: "For business", href: "#pricing" },
+    ],
+    signInLabel: "Sign in",
+    ctaLabel: "Browse courses",
+    ctaHref: "#courses",
+  },
+  sections: {
+    categories: { eyebrow: "Course catalogue", headline: "Eight disciplines, 240+ programmes, one awarding body.", subhead: "From accredited compliance to in-demand technical bootcamps — every course leads to a certificate you can put on your CV." },
+    courses: { eyebrow: "Featured · April 2026", headline: "This month's most-enrolled programmes.", subhead: "Six trending courses across our most popular pathways. New cohorts opening monthly across all UK centres.", viewAllLabel: "View full catalogue · 240+ courses", viewAllHref: "#" },
+    detail: { eyebrow: "Inside a course", headline: "What every programme actually looks like.", subhead: "A peek at our flagship AI programme. Modules, mentor support, capstone — and a single all-inclusive price.", featuredEyebrow: "AI & Data · Advanced", featuredTitle: "Applied Generative AI for Business Leaders", featuredBody: "A five-day applied programme combining live workshops, mentor 1:1s, and a real capstone deployed against your organisation's data. Built for senior managers and directors moving from AI-curious to AI-shipping.", price: "£2,495", priceSub: "All-inclusive · VAT, exam, materials", ctaPrimary: "Reserve a seat", ctaSecondary: "Download brochure", sideStats: [ { label: "Duration", value: "5 days" }, { label: "Format", value: "Live virtual" }, { label: "Cohort size", value: "≤ 18 learners" }, { label: "Next start", value: "11 May 2026" }, { label: "Certificate", value: "UIA · CPD-Cert" } ] },
+    pricing: { eyebrow: "For individuals & teams", headline: "Simple pricing. Pay per course or unlock everything.", subhead: "Volume discounts on team plans of 10+ seats. Apprenticeship-levy options available for eligible programmes." },
+    blog: { eyebrow: "Resources", headline: "Field notes from the L&D frontline.", subhead: "Research, frameworks and case studies on how UK organisations are upskilling for what's next.", readLabel: "Read article →" },
+    faq: { eyebrow: "FAQ", headline: "Common questions, straightforward answers.", subhead: "Can't see your question? Our admissions team replies to enquiries within one working day." },
+  },
+  footer: {
+    columns: [
+      { title: "Learn", links: [ { label: "All courses", href: "#" }, { label: "Certifications", href: "#" }, { label: "Free resources", href: "#" }, { label: "Apprenticeships", href: "#" } ] },
+      { title: "Business", links: [ { label: "For teams", href: "#" }, { label: "Bespoke training", href: "#" }, { label: "Levy funding", href: "#" }, { label: "Case studies", href: "#" } ] },
+      { title: "Company", links: [ { label: "About", href: "#about" }, { label: "Centres", href: "#" }, { label: "Careers", href: "#" }, { label: "Press", href: "#" } ] },
+      { title: "Support", links: [ { label: "Contact", href: "#contact" }, { label: "Help centre", href: "#" }, { label: "Terms", href: "#" }, { label: "Privacy", href: "#" } ] },
+    ],
+    copyright: "© 2026 UK Innovation Academy Ltd. Registered in England and Wales.",
+    legal: [ { label: "Terms", href: "#" }, { label: "Privacy", href: "#" }, { label: "Cookies", href: "#" } ],
+  },
   hero: {
     eyebrow: "UK-based · Established 2014",
     headline: "Training that gets your team <em>career-ready</em>, not just course-complete.",
@@ -116,11 +152,6 @@ const SITE_CONTENT = {
       "Externally-accredited credentials issued in parallel",
     ],
     cta: { label: "See sample certificates", href: "#" },
-  },
-  brand: {
-    name: "UK Innovation Academy",
-    tagline: "Learn · Innovate · Lead",
-    footerBlurb: "Accredited training and certification across the UK. Manchester · London · Edinburgh · Birmingham · Online.",
   },
 };
 
