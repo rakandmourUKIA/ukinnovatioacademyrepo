@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UK Innovation Academy — Training & Certification</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="styles.css" />
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel" src="data.jsx"></script>
+<script type="text/babel" src="components.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+
+<script type="text/babel">
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "primaryColor": "#2D5BFF",
+  "inkColor": "#0F1B3D",
+  "accentColor": "#E89A3D",
+  "displayFont": "Schibsted Grotesk",
+  "bodyFont": "Inter",
+  "heroVariant": "split",
+  "cardStyle": "classic"
+}/*EDITMODE-END*/;
+
+// Convert hex to oklch-ish helper using CSS variables — simplest path: just push hex.
+function hexToCssColor(hex) { return hex; }
+
+const DISPLAY_FONTS = [
+  "Schibsted Grotesk",
+  "Fraunces",
+  "Space Grotesk",
+  "DM Serif Display",
+  "Manrope",
+];
+const BODY_FONTS = [
+  "Inter",
+  "IBM Plex Sans",
+  "Manrope",
+  "Source Sans 3",
+  "Geist",
+];
+
+function useGoogleFont(family) {
+  React.useEffect(() => {
+    if (!family) return;
+    const id = "gf-" + family.replace(/\s+/g, "-");
+    if (document.getElementById(id)) return;
+    const link = document.createElement("link");
+    link.id = id;
+    link.rel = "stylesheet";
+    link.href = `https://fonts.googleapis.com/css2?family=${family.replace(/\s+/g, "+")}:wght@400;500;600;700&display=swap`;
+    document.head.appendChild(link);
+  }, [family]);
+}
+
+function App() {
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+
+  useGoogleFont(t.displayFont);
+  useGoogleFont(t.bodyFont);
+
+  // Apply colors + fonts as CSS vars
+  React.useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("--primary", t.primaryColor);
+    // derive deep + soft from primary
+    root.style.setProperty("--primary-deep", `color-mix(in oklab, ${t.primaryColor} 80%, black)`);
+    root.style.setProperty("--primary-soft", `color-mix(in oklab, ${t.primaryColor} 14%, white)`);
+    root.style.setProperty("--ink", t.inkColor);
+    root.style.setProperty("--ink-2", `color-mix(in oklab, ${t.inkColor} 72%, white)`);
+    root.style.setProperty("--ink-3", `color-mix(in oklab, ${t.inkColor} 50%, white)`);
+    root.style.setProperty("--accent", t.accentColor);
+    root.style.setProperty("--accent-soft", `color-mix(in oklab, ${t.accentColor} 16%, white)`);
+    root.style.setProperty("--f-display", `"${t.displayFont}", ui-sans-serif, system-ui, sans-serif`);
+    root.style.setProperty("--f-body", `"${t.bodyFont}", ui-sans-serif, system-ui, sans-serif`);
+  }, [t]);
+
+  return (
+    <>
+      <Nav />
+      <Hero variant={t.heroVariant} />
+      <TrustBar />
+      <Categories />
+      <Courses cardStyle={t.cardStyle} />
+      <CertShowcase />
+      <CourseDetailPreview />
+      <Pricing />
+      <About />
+      <Blog />
+      <FAQ />
+      <CTA />
+      <Footer />
+
+      <TweaksPanel title="Tweaks">
+        <TweakSection label="Hero layout" />
+        <TweakRadio
+          label="Variant"
+          value={t.heroVariant}
+          options={[
+            { value: "split", label: "Split" },
+            { value: "centered", label: "Centred" },
+            { value: "editorial", label: "Editorial" },
+          ]}
+          onChange={(v) => setTweak("heroVariant", v)}
+        />
+
+        <TweakSection label="Course cards" />
+        <TweakRadio
+          label="Style"
+          value={t.cardStyle}
+          options={[
+            { value: "classic", label: "Classic" },
+            { value: "minimal", label: "List" },
+            { value: "editorial", label: "Editorial" },
+          ]}
+          onChange={(v) => setTweak("cardStyle", v)}
+        />
+
+        <TweakSection label="Colour palette" />
+        <TweakColor label="Primary" value={t.primaryColor} onChange={(v) => setTweak("primaryColor", v)} />
+        <TweakColor label="Ink" value={t.inkColor} onChange={(v) => setTweak("inkColor", v)} />
+        <TweakColor label="Accent" value={t.accentColor} onChange={(v) => setTweak("accentColor", v)} />
+
+        <TweakSection label="Typography" />
+        <TweakSelect
+          label="Display"
+          value={t.displayFont}
+          options={DISPLAY_FONTS}
+          onChange={(v) => setTweak("displayFont", v)}
+        />
+        <TweakSelect
+          label="Body"
+          value={t.bodyFont}
+          options={BODY_FONTS}
+          onChange={(v) => setTweak("bodyFont", v)}
+        />
+      </TweaksPanel>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+
+</body>
+</html>
