@@ -146,6 +146,23 @@ app.delete("/api/contact-submissions/:id", requireAuth, async (req, res) => {
   res.json({ ok: true });
 });
 
+// ────────────────────── Admin SPA (Angular) ──────────────────────
+const fs = require("fs");
+const ADMIN_DIST = path.join(ROOT, "admin", "dist", "admin", "browser");
+const adminBuilt = fs.existsSync(path.join(ADMIN_DIST, "index.html"));
+
+if (adminBuilt) {
+  app.use("/admin", express.static(ADMIN_DIST, { index: false }));
+  app.get("/admin", (_req, res) => res.sendFile(path.join(ADMIN_DIST, "index.html")));
+  app.get("/admin/*", (req, res, next) => {
+    if (req.path.startsWith("/api/")) return next();
+    res.sendFile(path.join(ADMIN_DIST, "index.html"));
+  });
+  console.log("Admin UI mounted at /admin");
+} else {
+  console.warn("Admin build not found at " + ADMIN_DIST + " — /admin will 404. Run `npm run build`.");
+}
+
 // ────────────────────── Static files ──────────────────────
 const MIME = {
   ".html": "text/html; charset=utf-8",

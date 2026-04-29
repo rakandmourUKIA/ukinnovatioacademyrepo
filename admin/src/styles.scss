@@ -1,0 +1,127 @@
+@use '@angular/material' as mat;
+
+@include mat.core();
+
+// Brand palette (mapped from #2D5BFF primary)
+$brand-primary: (
+  50:  #e8efff,
+  100: #c4d4ff,
+  200: #9cb6ff,
+  300: #7398ff,
+  400: #5482ff,
+  500: #2D5BFF,
+  600: #2853e8,
+  700: #2049cc,
+  800: #1a3fb0,
+  900: #102e88,
+  contrast: (
+    50: #0F1B3D, 100: #0F1B3D, 200: #0F1B3D, 300: #0F1B3D,
+    400: #ffffff, 500: #ffffff, 600: #ffffff, 700: #ffffff,
+    800: #ffffff, 900: #ffffff,
+  )
+);
+
+$brand-accent: (
+  50:  #fdf3e6,
+  100: #fadfc1,
+  200: #f6c898,
+  300: #f1b16e,
+  400: #ee9f4f,
+  500: #E89A3D,
+  600: #d8862e,
+  700: #c47024,
+  800: #b05a1c,
+  900: #8d3e10,
+  contrast: (
+    50: #0F1B3D, 100: #0F1B3D, 200: #0F1B3D, 300: #0F1B3D,
+    400: #0F1B3D, 500: #0F1B3D, 600: #ffffff, 700: #ffffff,
+    800: #ffffff, 900: #ffffff,
+  )
+);
+
+$primary-palette: mat.define-palette($brand-primary, 500);
+$accent-palette:  mat.define-palette($brand-accent, 500);
+$warn-palette:    mat.define-palette(mat.$red-palette);
+
+$typography: mat.define-typography-config(
+  $font-family: 'Inter, ui-sans-serif, system-ui, sans-serif',
+  $headline-1: mat.define-typography-level(56px, 1.05, 600, 'Schibsted Grotesk', -0.025em),
+  $headline-2: mat.define-typography-level(40px, 1.1, 600, 'Schibsted Grotesk', -0.02em),
+  $headline-3: mat.define-typography-level(28px, 1.2, 600, 'Schibsted Grotesk', -0.02em),
+  $headline-4: mat.define-typography-level(22px, 1.3, 600, 'Schibsted Grotesk', -0.01em),
+  $headline-5: mat.define-typography-level(18px, 1.3, 600, 'Schibsted Grotesk', -0.01em),
+  $headline-6: mat.define-typography-level(16px, 1.4, 600, 'Schibsted Grotesk', 0),
+);
+
+$theme: mat.define-light-theme((
+  color: ( primary: $primary-palette, accent: $accent-palette, warn: $warn-palette ),
+  typography: $typography,
+  density: 0,
+));
+
+@include mat.all-component-themes($theme);
+
+// ── Globals ────────────────────────────────────────────
+:root {
+  --bg: #f7f8fb;
+  --bg-2: #ffffff;
+  --ink: #0F1B3D;
+  --ink-2: #4a5577;
+  --ink-3: #6b7691;
+  --line: #e3e7ef;
+  --line-2: #eef1f6;
+  --primary: #2D5BFF;
+  --primary-deep: #1a3fb0;
+  --primary-soft: #eaf0ff;
+  --accent: #E89A3D;
+  --radius: 12px;
+  --shadow-sm: 0 1px 2px rgba(15, 27, 61, 0.04), 0 2px 6px -2px rgba(15, 27, 61, 0.06);
+  --shadow-md: 0 6px 16px -6px rgba(15, 27, 61, 0.10), 0 12px 32px -12px rgba(15, 27, 61, 0.14);
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+* { box-sizing: border-box; }
+
+h1, h2, h3, h4, h5 {
+  font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+
+a { color: var(--primary); text-decoration: none; }
+a:hover { color: var(--primary-deep); }
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.spacer { flex: 1; }
+.right { margin-left: auto; }
+
+.full-width { width: 100%; }
+
+// Tame Material a bit
+.mat-mdc-form-field { width: 100%; }
+.mat-mdc-card { border-radius: var(--radius); box-shadow: var(--shadow-sm) !important; }
+.mat-mdc-table { background: transparent; }
+.mdc-data-table__row { background: var(--bg-2); }

@@ -9,6 +9,7 @@
     "start": "node start.js",
     "dev": "node server.js",
     "postinstall": "prisma generate",
+    "build": "npm --prefix admin install --no-audit --no-fund && npm --prefix admin run build",
     "db:push": "prisma db push",
     "db:studio": "prisma studio"
   },
