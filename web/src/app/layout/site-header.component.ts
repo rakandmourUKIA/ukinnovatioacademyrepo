@@ -8,7 +8,10 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   template: `
     <header class="site-header">
       <div class="container header-inner">
-        <a routerLink="/" class="brand">Rakan Training</a>
+        <a routerLink="/" class="brand" aria-label="UK Innovation Academy home">
+          <img src="/uk-innovation-academy-logo.jpeg" alt="" width="40" height="40">
+          <span>UK Innovation Academy</span>
+        </a>
         <nav aria-label="Primary navigation">
           <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
           <a routerLink="/courses" routerLinkActive="active">Courses</a>
@@ -34,8 +37,20 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
     }
 
     .brand {
+      align-items: center;
+      display: inline-flex;
+      gap: 10px;
       font-size: 1.1rem;
       font-weight: 800;
+    }
+
+    .brand img {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      display: block;
+      height: 40px;
+      object-fit: cover;
+      width: 40px;
     }
 
     nav {
@@ -51,6 +66,19 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
     nav a.active,
     nav a:hover {
       color: var(--brand);
+    }
+
+    @media (max-width: 640px) {
+      .header-inner {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 14px;
+        padding: 14px 0;
+      }
+
+      nav {
+        width: 100%;
+      }
     }
   `]
 })

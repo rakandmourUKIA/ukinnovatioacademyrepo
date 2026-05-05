@@ -6,7 +6,7 @@ import { Component } from '@angular/core';
   template: `
     <footer>
       <div class="container footer-inner">
-        <span>Rakan Training</span>
+        <span>UK Innovation Academy</span>
         <span>Professional development programmes for modern teams.</span>
       </div>
     </footer>
