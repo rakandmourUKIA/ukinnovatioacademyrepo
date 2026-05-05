@@ -15,6 +15,7 @@ public sealed class DatabaseSeeder(
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
         await dbContext.Database.MigrateAsync(cancellationToken);
+        await EnsureRequiredTablesAsync(cancellationToken);
 
         if (!await dbContext.Courses.AnyAsync(cancellationToken))
         {
@@ -67,5 +68,48 @@ public sealed class DatabaseSeeder(
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    private async Task EnsureRequiredTablesAsync(CancellationToken cancellationToken)
+    {
+        await dbContext.Database.ExecuteSqlRawAsync(
+            """
+            CREATE TABLE IF NOT EXISTS courses (
+                "Id" uuid NOT NULL PRIMARY KEY,
+                "Title" character varying(160) NOT NULL,
+                "Slug" character varying(180) NOT NULL,
+                "Summary" character varying(800) NOT NULL,
+                "Category" character varying(120) NOT NULL,
+                "Price" numeric(10,2) NOT NULL,
+                "DurationHours" integer NOT NULL,
+                "IsFeatured" boolean NOT NULL,
+                "CreatedAtUtc" timestamp with time zone NOT NULL,
+                "UpdatedAtUtc" timestamp with time zone NULL
+            );
+
+            CREATE UNIQUE INDEX IF NOT EXISTS "IX_courses_Slug" ON courses ("Slug");
+
+            CREATE TABLE IF NOT EXISTS contact_submissions (
+                "Id" uuid NOT NULL PRIMARY KEY,
+                "Name" character varying(140) NOT NULL,
+                "Email" character varying(220) NOT NULL,
+                "Company" character varying(180) NULL,
+                "Message" character varying(4000) NOT NULL,
+                "CreatedAtUtc" timestamp with time zone NOT NULL,
+                "UpdatedAtUtc" timestamp with time zone NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS users (
+                "Id" uuid NOT NULL PRIMARY KEY,
+                "Email" character varying(220) NOT NULL,
+                "PasswordHash" character varying(500) NOT NULL,
+                "Role" character varying(80) NOT NULL,
+                "CreatedAtUtc" timestamp with time zone NOT NULL,
+                "UpdatedAtUtc" timestamp with time zone NULL
+            );
+
+            CREATE UNIQUE INDEX IF NOT EXISTS "IX_users_Email" ON users ("Email");
+            """,
+            cancellationToken);
     }
 }
