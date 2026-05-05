@@ -1,0 +1,56 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: rakan-postgres
+    environment:
+      POSTGRES_DB: rakan_training
+      POSTGRES_USER: rakan
+      POSTGRES_PASSWORD: rakan_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U rakan -d rakan_training" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: rakan-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=rakan_training;Username=rakan;Password=rakan_dev_password
+      Jwt__Issuer: rakan-api
+      Jwt__Audience: rakan-web
+      Jwt__Secret: local-compose-secret-change-before-prod-12345
+      Jwt__ExpiryMinutes: 120
+      Cors__Origins__0: http://localhost:8080
+      Cors__Origins__1: http://localhost:4200
+      Seed__AdminEmail: admin@rakan.local
+      Seed__AdminPassword: ChangeMe123!
+    ports:
+      - "5000:8080"
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: rakan-web
+    depends_on:
+      - api
+    environment:
+      PORT: 80
+      WEB_API_PROXY_URL: http://api:8080
+    ports:
+      - "8080:80"
+
+volumes:
+  postgres-data:

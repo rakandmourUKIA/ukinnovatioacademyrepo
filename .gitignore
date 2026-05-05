@@ -4,3 +4,12 @@ node_modules/
 admin/dist/
 admin/.angular/
 admin/out-tsc/
+web/node_modules/
+web/dist/
+web/.angular/
+api/**/bin/
+api/**/obj/
+codex-dotnet-home/
+codex-npm-cache/
+.dotnet-home/
+.npm-cache/

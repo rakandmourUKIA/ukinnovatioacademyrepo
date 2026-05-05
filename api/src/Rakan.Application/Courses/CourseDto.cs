@@ -1,0 +1,11 @@
+namespace Rakan.Application.Courses;
+
+public sealed record CourseDto(
+    Guid Id,
+    string Title,
+    string Slug,
+    string Summary,
+    string Category,
+    decimal Price,
+    int DurationHours,
+    bool IsFeatured);
