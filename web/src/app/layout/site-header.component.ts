@@ -1,85 +1,55 @@
 import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { MENU_LINKS } from '../features/home/data';
 
 @Component({
   selector: 'app-site-header',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [CommonModule],
   template: `
-    <header class="site-header">
-      <div class="container header-inner">
-        <a routerLink="/" class="brand" aria-label="UK Innovation Academy home">
-          <img src="/uk-innovation-academy-logo.jpeg" alt="" width="40" height="40">
-          <span>UK Innovation Academy</span>
-        </a>
-        <nav aria-label="Primary navigation">
-          <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
-          <a routerLink="/courses" routerLinkActive="active">Courses</a>
-          <a routerLink="/contact" routerLinkActive="active">Contact</a>
-        </nav>
+    <!-- TOP STRIP -->
+    <div class="topstrip">
+      <div class="wrap topstrip-inner">
+        <div class="ticker">
+          <span>240+ accredited courses</span>
+          <span>Trusted in 47 countries</span>
+          <span>96% first-attempt pass rate</span>
+          <span>Next AI cohort · 11 May</span>
+          <span>£50 off first course</span>
+          <span>240+ accredited courses</span>
+          <span>Trusted in 47 countries</span>
+          <span>96% first-attempt pass rate</span>
+          <span>Next AI cohort · 11 May</span>
+          <span>£50 off first course</span>
+        </div>
+        <div class="topstrip-region">
+          <span class="pick">🇬🇧 UK</span>
+          <span class="pick">GBP £</span>
+        </div>
       </div>
-    </header>
+    </div>
+
+    <!-- NAV -->
+    <nav class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="#">
+          <img class="brand-mark-img" src="assets/uia-mark.png" alt="UIA crest" />
+          <span class="brand-text">
+            <span class="brand-name">UK Innovation Academy</span>
+            <span class="brand-tag">Learn · Innovate · Lead</span>
+          </span>
+        </a>
+        <div class="nav-links">
+          <a *ngFor="let l of menuLinks" [href]="l.href">{{ l.label }}</a>
+        </div>
+        <div class="nav-cta">
+          <a class="btn btn-ghost btn-sm" href="#">Sign in</a>
+          <a class="btn btn-primary btn-sm" href="#">Enrol now</a>
+        </div>
+      </div>
+    </nav>
   `,
-  styles: [`
-    .site-header {
-      border-bottom: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.94);
-      position: sticky;
-      top: 0;
-      z-index: 5;
-    }
-
-    .header-inner {
-      align-items: center;
-      display: flex;
-      justify-content: space-between;
-      min-height: 68px;
-    }
-
-    .brand {
-      align-items: center;
-      display: inline-flex;
-      gap: 10px;
-      font-size: 1.1rem;
-      font-weight: 800;
-    }
-
-    .brand img {
-      aspect-ratio: 1;
-      border-radius: 50%;
-      display: block;
-      height: 40px;
-      object-fit: cover;
-      width: 40px;
-    }
-
-    nav {
-      display: flex;
-      gap: 18px;
-    }
-
-    nav a {
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    nav a.active,
-    nav a:hover {
-      color: var(--brand);
-    }
-
-    @media (max-width: 640px) {
-      .header-inner {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 14px;
-        padding: 14px 0;
-      }
-
-      nav {
-        width: 100%;
-      }
-    }
-  `]
 })
-export class SiteHeaderComponent {}
+export class SiteHeaderComponent {
+  menuLinks = MENU_LINKS;
+}
