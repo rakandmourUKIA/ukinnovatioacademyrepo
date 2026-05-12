@@ -1,0 +1,25 @@
+import { Routes } from '@angular/router';
+import { adminAuthGuard, adminAnonGuard } from './auth.guard';
+
+export const adminRoutes: Routes = [
+  {
+    path: 'login',
+    canActivate: [adminAnonGuard],
+    loadComponent: () => import('./login/login.component').then((m) => m.AdminLoginComponent),
+  },
+  {
+    path: '',
+    canActivate: [adminAuthGuard],
+    loadComponent: () => import('./shell/admin-shell.component').then((m) => m.AdminShellComponent),
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./dashboard/dashboard.component').then((m) => m.AdminDashboardComponent),
+      },
+      {
+        path: 'courses',
+        loadComponent: () => import('./courses/courses-admin.component').then((m) => m.CoursesAdminComponent),
+      },
+    ],
+  },
+];
