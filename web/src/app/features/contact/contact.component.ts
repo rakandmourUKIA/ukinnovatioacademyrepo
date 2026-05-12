@@ -1,69 +1,165 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ContactService } from '../../core/services/contact.service';
-import { StatusMessageComponent } from '../../shared/components/status-message.component';
 
 @Component({
   selector: 'app-contact',
   standalone: true,
-  imports: [ReactiveFormsModule, StatusMessageComponent],
+  imports: [ReactiveFormsModule],
   template: `
-    <section class="container page">
-      <div class="heading">
-        <p>Contact</p>
-        <h1>Plan training for your team</h1>
+    <section class="page-intro">
+      <div class="wrap">
+        <span class="eyebrow">Contact</span>
+        <h1>Plan training for <em>your team</em>.</h1>
+        <p>Tell us about your role and what you'd like to achieve — we'll send back a tailored programme outline within one working day.</p>
       </div>
+    </section>
 
-      <form [formGroup]="form" (ngSubmit)="submit()">
-        <label class="field">
-          <span>Name</span>
-          <input formControlName="name" autocomplete="name">
-        </label>
-        <label class="field">
-          <span>Email</span>
-          <input formControlName="email" autocomplete="email">
-        </label>
-        <label class="field">
-          <span>Company</span>
-          <input formControlName="company" autocomplete="organization">
-        </label>
-        <label class="field">
-          <span>Message</span>
-          <textarea formControlName="message"></textarea>
-        </label>
-        <button class="button" type="submit" [disabled]="form.invalid || isSubmitting()">Send message</button>
-        <app-status-message [message]="statusMessage()" [tone]="statusTone()" />
-      </form>
+    <section>
+      <div class="wrap contact-grid">
+        <form class="contact-form" [formGroup]="form" (ngSubmit)="submit()">
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" formControlName="name" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="email">Work email</label>
+            <input id="email" type="email" formControlName="email" autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="company">Company</label>
+            <input id="company" formControlName="company" autocomplete="organization" />
+          </div>
+          <div class="field">
+            <label for="message">What would you like to achieve?</label>
+            <textarea id="message" rows="6" formControlName="message"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" [disabled]="form.invalid || isSubmitting()">
+            {{ isSubmitting() ? 'Sending…' : 'Send message' }}
+          </button>
+          @if (statusMessage()) {
+            <p class="status" [class.error]="statusTone() === 'error'">{{ statusMessage() }}</p>
+          }
+        </form>
+
+        <aside class="contact-side">
+          <h3>Three ways to reach us</h3>
+          <div class="contact-row">
+            <span class="label">Email</span>
+            <span class="value">admissions&#64;ukinnovationacademy.co.uk</span>
+          </div>
+          <div class="contact-row">
+            <span class="label">Phone</span>
+            <span class="value">+44 (0)20 7946 0958</span>
+          </div>
+          <div class="contact-row">
+            <span class="label">Hours</span>
+            <span class="value">Mon–Fri · 09:00–18:00 GMT</span>
+          </div>
+          <div class="contact-row">
+            <span class="label">Visit</span>
+            <span class="value">Manchester · London · Edinburgh · Birmingham · Dubai · Singapore</span>
+          </div>
+        </aside>
+      </div>
     </section>
   `,
   styles: [`
-    .page {
-      padding: 56px 0 80px;
+    .page-intro {
+      padding: clamp(40px, 6vw, 88px) 0 clamp(32px, 4vw, 56px);
     }
-
-    .heading p {
-      color: var(--accent);
-      font-weight: 800;
-      margin: 0 0 8px;
-      text-transform: uppercase;
+    .page-intro h1 {
+      font-size: clamp(40px, 5vw, 72px);
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      margin: 18px 0 18px;
+      font-weight: 400;
+      max-width: 16ch;
     }
+    .page-intro h1 em { font-style: italic; color: var(--gold-deep); font-weight: 400; }
+    .page-intro p { color: var(--ink-2); max-width: 60ch; font-size: 17px; margin: 0; }
 
-    h1 {
-      font-size: 2.4rem;
-      margin: 0 0 28px;
-    }
-
-    form {
+    .contact-grid {
       display: grid;
-      gap: 16px;
-      max-width: 680px;
+      grid-template-columns: 1.5fr 1fr;
+      gap: clamp(32px, 4vw, 64px);
+      align-items: start;
     }
+    @media (max-width: 900px) { .contact-grid { grid-template-columns: 1fr; } }
 
-    button:disabled {
-      cursor: not-allowed;
-      opacity: 0.6;
+    .contact-form {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: clamp(28px, 3vw, 40px);
+      display: grid;
+      gap: 18px;
     }
-  `]
+    .field { display: grid; gap: 8px; }
+    .field label {
+      font-family: var(--f-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+    .field input,
+    .field textarea {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font: inherit;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 12%, transparent);
+    }
+    .field textarea { resize: vertical; min-height: 132px; }
+    button[disabled] { opacity: 0.6; cursor: not-allowed; }
+    .status {
+      color: var(--gold-deep);
+      font-size: 14px;
+      margin: 0;
+    }
+    .status.error { color: oklch(0.5 0.18 25); }
+
+    .contact-side {
+      background: var(--ink);
+      color: white;
+      border-radius: 18px;
+      padding: clamp(28px, 3vw, 40px);
+      display: grid;
+      gap: 18px;
+      position: sticky;
+      top: 96px;
+    }
+    @media (max-width: 900px) { .contact-side { position: static; } }
+    .contact-side h3 {
+      font-family: var(--f-display);
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+    }
+    .contact-row { display: grid; gap: 4px; }
+    .contact-row .label {
+      font-family: var(--f-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .contact-row .value {
+      font-size: 14px;
+      color: oklch(0.88 0.015 260);
+      line-height: 1.5;
+    }
+  `],
 })
 export class ContactComponent {
   private readonly fb = inject(FormBuilder);
@@ -77,14 +173,11 @@ export class ContactComponent {
     name: ['', [Validators.required, Validators.maxLength(140)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(220)]],
     company: [''],
-    message: ['', [Validators.required, Validators.maxLength(4000)]]
+    message: ['', [Validators.required, Validators.maxLength(4000)]],
   });
 
   submit(): void {
-    if (this.form.invalid) {
-      return;
-    }
-
+    if (this.form.invalid) return;
     this.isSubmitting.set(true);
     this.statusMessage.set(null);
 
@@ -92,14 +185,14 @@ export class ContactComponent {
       next: () => {
         this.form.reset();
         this.statusTone.set('success');
-        this.statusMessage.set('Thanks. We will get back to you shortly.');
+        this.statusMessage.set('Thanks — we will reply within one working day.');
         this.isSubmitting.set(false);
       },
       error: () => {
         this.statusTone.set('error');
-        this.statusMessage.set('The message could not be sent. Please try again.');
+        this.statusMessage.set('Something went wrong. Please try again or email admissions@ukinnovationacademy.co.uk.');
         this.isSubmitting.set(false);
-      }
+      },
     });
   }
 }

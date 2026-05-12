@@ -79,14 +79,13 @@ export const TICKER_ITEMS = [
   '£50 off first course',
 ];
 
-export interface MenuLink { label: string; href: string; }
+export interface MenuLink { label: string; path: string; }
 export const MENU_LINKS: MenuLink[] = [
-  { label: 'Courses', href: '#courses' },
-  { label: 'Categories', href: '#categories' },
-  { label: 'Certificates', href: '#certificates' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'About', href: '#about' },
-  { label: 'Insights', href: '#blog' },
+  { label: 'Courses', path: '/courses' },
+  { label: 'Certificates', path: '/certificates' },
+  { label: 'Pricing', path: '/pricing' },
+  { label: 'About', path: '/about' },
+  { label: 'Contact', path: '/contact' },
 ];
 
 // One cohort badge per course (rendered on course-card thumbs)
