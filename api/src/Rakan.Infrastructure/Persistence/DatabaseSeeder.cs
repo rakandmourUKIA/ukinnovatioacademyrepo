@@ -22,33 +22,63 @@ public sealed class DatabaseSeeder(
             dbContext.Courses.AddRange(
                 new Course
                 {
-                    Title = "Leadership and Innovation",
-                    Slug = "leadership-and-innovation",
-                    Summary = "Practical leadership training for teams building modern services.",
+                    Title = "Applied Generative AI for Business Leaders",
+                    Slug = "applied-generative-ai-for-business-leaders",
+                    Summary = "Five-day intensive on deploying LLMs, prompt engineering, and AI governance frameworks across your organisation.",
+                    Category = "AI & Data",
+                    Price = 2495,
+                    DurationHours = 40,
+                    IsFeatured = true
+                },
+                new Course
+                {
+                    Title = "PRINCE2 7 Practitioner Certification",
+                    Slug = "prince2-7-practitioner-certification",
+                    Summary = "Master the latest PRINCE2 framework with our accredited training programme. Includes exam voucher and case-study workshops.",
+                    Category = "Project Management",
+                    Price = 1295,
+                    DurationHours = 24,
+                    IsFeatured = true
+                },
+                new Course
+                {
+                    Title = "IOSH Managing Safely",
+                    Slug = "iosh-managing-safely",
+                    Summary = "The UK's most popular health and safety course for line managers. Practical, jargon-free, and certificated.",
+                    Category = "Health and Safety",
+                    Price = 695,
+                    DurationHours = 32,
+                    IsFeatured = true
+                },
+                new Course
+                {
+                    Title = "Python for Data Analysis and Visualisation",
+                    Slug = "python-for-data-analysis-and-visualisation",
+                    Summary = "Hands-on bootcamp covering Pandas, NumPy and Plotly. Walk away able to build dashboards from messy real-world data.",
+                    Category = "Tech and Code",
+                    Price = 1495,
+                    DurationHours = 32,
+                    IsFeatured = true
+                },
+                new Course
+                {
+                    Title = "Advanced Financial Modelling in Excel",
+                    Slug = "advanced-financial-modelling-in-excel",
+                    Summary = "Build three-statement models, DCFs and scenario analyses. Designed for finance professionals who already know the basics.",
+                    Category = "Finance",
+                    Price = 1195,
+                    DurationHours = 24,
+                    IsFeatured = true
+                },
+                new Course
+                {
+                    Title = "Modern Leadership for Hybrid Teams",
+                    Slug = "modern-leadership-for-hybrid-teams",
+                    Summary = "A blended programme on coaching, feedback, and leading distributed teams. Cohort-based with peer roundtables.",
                     Category = "Leadership",
-                    Price = 499,
-                    DurationHours = 16,
+                    Price = 1895,
+                    DurationHours = 24,
                     IsFeatured = true
-                },
-                new Course
-                {
-                    Title = "Digital Transformation Essentials",
-                    Slug = "digital-transformation-essentials",
-                    Summary = "A focused programme for planning, measuring, and delivering digital change.",
-                    Category = "Business",
-                    Price = 399,
-                    DurationHours = 12,
-                    IsFeatured = true
-                },
-                new Course
-                {
-                    Title = "AI for Business Operations",
-                    Slug = "ai-for-business-operations",
-                    Summary = "Learn how to identify, validate, and govern AI use cases in day-to-day operations.",
-                    Category = "Technology",
-                    Price = 599,
-                    DurationHours = 18,
-                    IsFeatured = false
                 });
         }
 
