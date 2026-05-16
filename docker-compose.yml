@@ -34,8 +34,8 @@ services:
       Jwt__ExpiryMinutes: 120
       Cors__Origins__0: http://localhost:8080
       Cors__Origins__1: http://localhost:4200
-      Seed__AdminEmail: admin@rakan.local
-      Seed__AdminPassword: ChangeMe123!
+      Seed__AdminEmail: "rakan@ukinnovationacademy.com"
+      Seed__AdminPassword: "Rakan1234#"
     ports:
       - "5000:8080"
 
