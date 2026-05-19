@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { QUOTES, TRUST_ORGS, POSTS } from '../home/data';
 
 @Component({
   selector: 'app-about',
@@ -10,127 +9,103 @@ import { QUOTES, TRUST_ORGS, POSTS } from '../home/data';
   template: `
     <section class="page-intro">
       <div class="wrap">
-        <span class="eyebrow">About</span>
-        <h1>A British training firm built for <em>global</em> outcomes.</h1>
-        <p>Founded in Manchester in 2014. Today we deliver accredited and bespoke training across four UK centres, regional partners across EMEA and APAC, and online — to individuals, FTSE-listed firms and the public sector.</p>
+        <span class="eyebrow">Executive Summary</span>
+        <h1>About <em>UK Innovation Academy</em>.</h1>
+        <p>UK Innovation Academy (UKIA) is a United Kingdom–based international organisation at the forefront of executive education, professional development, strategic advisory, and innovation-led transformation.</p>
       </div>
     </section>
 
-    <!-- ABOUT -->
     <section id="about">
       <div class="wrap about">
         <div>
-          <span class="eyebrow">Our story</span>
-          <h2 style="margin-top:18px">Outcomes over <em>video libraries</em>.</h2>
-          <p>UK Innovation Academy was set up by former L&amp;D directors who were tired of watching colleagues finish online courses no closer to a promotion. Our programmes are cohort-led, mentor-supported, and assessed against the same competency frameworks used by the industries we train.</p>
-          <div class="about-stats">
-            <div class="about-stat"><div class="num">2014</div><div class="lbl">Founded in Manchester</div></div>
-            <div class="about-stat"><div class="num">47</div><div class="lbl">Countries served</div></div>
-            <div class="about-stat"><div class="num">96<em>%</em></div><div class="lbl">First-attempt pass rate</div></div>
-            <div class="about-stat"><div class="num">820<em>+</em></div><div class="lbl">Enterprise clients</div></div>
-          </div>
-        </div>
-        <div class="about-visual">
-          <img class="crest-bg" src="assets/uia-mark.png" alt="" />
-          <div class="lbl">Manchester · London · Edinburgh · Birmingham · Dubai · Singapore</div>
-        </div>
-      </div>
-    </section>
+          <span class="eyebrow">Who we are</span>
+          <h2 style="margin-top:18px">Excellence <em>without borders</em>.</h2>
+          <p>Founded as the international expansion of PCT Group — established in Jordan in 2011 — UKIA brings together decades of cross-sector expertise with UK standards of excellence to deliver programmes and solutions that are globally relevant and locally impactful.</p>
+          <p style="margin-top:16px">The Academy partners with governments, universities, multinational corporations, and professional communities across the United Kingdom, the Middle East, and international markets to deliver high-impact outcomes that strengthen capability, advance institutional performance, and accelerate sustainable growth.</p>
+          <p style="margin-top:16px">UKIA is an official member of the Cisco Networking Academy programme, enabling access to internationally recognised digital learning pathways and jointly awarded certifications in AI, cybersecurity, data science, and digital transformation.</p>
 
-    <!-- TRUST -->
-    <section>
-      <div class="wrap trust">
-        <div class="trust-bar">
-          <span class="lbl">Trusted by global enterprise teams</span>
-          <div class="logos">
-            <span *ngFor="let o of trustOrgs" class="logo">{{ o }}</span>
+          <div class="cisco-callout">
+            <span class="eyebrow" style="color:var(--gold)">Official Cisco Networking Academy Partner</span>
+            <p>Participants in UKIA programmes receive a jointly recognised certificate from both Cisco Networking Academy and UK Innovation Academy — providing credentials with global professional standing.</p>
           </div>
         </div>
-      </div>
 
-      <div class="wrap accred">
-        <div class="accred-inner">
-          <div class="label">
-            <b>Accredited &amp; recognised globally</b>
-            Our certificates carry credentials from internationally recognised awarding bodies.
+        <div class="mv">
+          <div class="mv-block">
+            <span class="eyebrow">Mission</span>
+            <p>To empower individuals and organisations through world-class training, strategic advisory, and innovation-driven solutions that deliver sustainable and measurable impact.</p>
           </div>
-          <div class="accred-badges">
-            <span class="accred-badge"><i></i>Ofqual UK</span>
-            <span class="accred-badge"><i></i>CPD Certified</span>
-            <span class="accred-badge"><i></i>PeopleCert</span>
-            <span class="accred-badge"><i></i>IOSH Approved</span>
-            <span class="accred-badge"><i></i>City &amp; Guilds</span>
+          <div class="mv-block">
+            <span class="eyebrow">Vision</span>
+            <p>To be a globally recognised, UK-based leader in learning, advisory, and transformation — shaping the future of organisations and economies through excellence.</p>
+          </div>
+          <div class="mv-block">
+            <span class="eyebrow">Core values</span>
+            <ul class="values">
+              <li *ngFor="let v of values">{{ v }}</li>
+            </ul>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- TESTIMONIALS -->
-    <section id="testimonials">
+    <section id="signup" style="padding-top:0">
       <div class="wrap">
-        <div class="section-head">
+        <div class="cta-strip">
           <div>
-            <span class="eyebrow">Learner voices</span>
-            <h2 style="margin-top:18px">What <em>professionals</em> say after they finish.</h2>
+            <span class="eyebrow" style="color:var(--gold)">Engage with UKIA</span>
+            <h2 style="margin-top:18px">Invest in <em>transformational excellence</em>.</h2>
+            <p>We welcome conversations with institutional leaders, senior executives, and decision-makers ready to discuss bespoke partnerships and strategic advisory.</p>
           </div>
-          <p>Verified reviews from learners across our enterprise and individual cohorts in 47 countries.</p>
-        </div>
-        <div class="quotes">
-          <div *ngFor="let q of quotes" class="quote">
-            <div class="stars">{{ q.stars }}</div>
-            <blockquote>{{ q.text }}</blockquote>
-            <div class="who">
-              <div class="avatar">{{ q.initials }}</div>
-              <div>
-                <div class="name">{{ q.name }}</div>
-                <div class="role">{{ q.role }}</div>
-              </div>
-              <div class="country">{{ q.country }}</div>
-            </div>
+          <div class="cta-form">
+            <a class="btn btn-gold btn-lg" routerLink="/contact">Contact our team</a>
+            <a class="btn btn-ghost btn-lg" routerLink="/courses" style="border-color:rgba(255,255,255,0.25);color:#fff">Explore programmes</a>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- INSIGHTS -->
-    <section id="blog">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">Insights</span>
-            <h2 style="margin-top:18px">Field notes from the <em>L&amp;D frontline</em>.</h2>
-          </div>
-          <p>Research, frameworks and case studies on how organisations are upskilling for what's next.</p>
-        </div>
-        <div class="blog">
-          <article *ngFor="let p of posts" class="post">
-            <div class="meta"><span>{{ p.cat }}</span><span>{{ p.date }}</span></div>
-            <h3>{{ p.title }}</h3>
-            <p>{{ p.desc }}</p>
-            <a class="read" routerLink=".">Read article</a>
-          </article>
         </div>
       </div>
     </section>
   `,
   styles: [`
-    .page-intro {
-      padding: clamp(40px, 6vw, 88px) 0 clamp(32px, 4vw, 56px);
-    }
-    .page-intro h1 {
-      font-size: clamp(40px, 5vw, 72px);
-      line-height: 1.04;
-      letter-spacing: -0.03em;
-      margin: 18px 0 18px;
-      font-weight: 400;
-      max-width: 16ch;
-    }
+    .page-intro { padding: clamp(40px, 6vw, 88px) 0 clamp(32px, 4vw, 56px); }
+    .page-intro h1 { font-size: clamp(40px, 5vw, 72px); line-height: 1.04; letter-spacing: -0.03em; margin: 18px 0 18px; font-weight: 400; max-width: 18ch; }
     .page-intro h1 em { font-style: italic; color: var(--gold-deep); font-weight: 400; }
-    .page-intro p { color: var(--ink-2); max-width: 60ch; font-size: 17px; margin: 0; }
+    .page-intro p { color: var(--ink-2); max-width: 64ch; font-size: 17px; margin: 0; }
+
+    .about h2 em { font-style: italic; color: var(--gold-deep); font-weight: 400; }
+    .about p { color: var(--ink-2); font-size: 16px; line-height: 1.6; }
+
+    .cisco-callout {
+      margin-top: 28px;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 16px;
+      padding: 26px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .cisco-callout::before {
+      content: "";
+      position: absolute; top: -50%; right: -10%;
+      width: 55%; aspect-ratio: 1;
+      background: radial-gradient(circle, color-mix(in oklab, var(--gold) 28%, transparent), transparent 65%);
+      pointer-events: none;
+    }
+    .cisco-callout p { color: oklch(0.84 0.02 260); font-size: 14.5px; margin: 12px 0 0; line-height: 1.6; position: relative; }
+
+    .mv { display: flex; flex-direction: column; gap: 26px; }
+    .mv-block { border-left: 2px solid var(--gold); padding-left: 22px; }
+    .mv-block p { color: var(--ink-2); font-size: 15.5px; margin: 10px 0 0; line-height: 1.65; }
+    .values { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+    .values li {
+      display: flex; align-items: center; gap: 12px;
+      font-family: var(--f-display); font-size: 17px; font-weight: 500;
+      letter-spacing: -0.01em; color: var(--ink);
+    }
+    .values li::before { content: "▸"; color: var(--gold-deep); font-size: 14px; }
+
+    .cta-form { display: flex; flex-direction: column; gap: 12px; position: relative; z-index: 1; }
   `],
 })
 export class AboutComponent {
-  quotes = QUOTES;
-  trustOrgs = TRUST_ORGS;
-  posts = POSTS;
+  values = ['Excellence', 'Integrity', 'Innovation', 'Partnership', 'Impact'];
 }
