@@ -51,7 +51,6 @@ function glyphFor(course: ApiCourse): string {
 }
 
 function priceLabel(price: number): string {
-  if (!price || price <= 0) return 'Enquire';
   return '£' + Math.round(price).toLocaleString('en-GB');
 }
 

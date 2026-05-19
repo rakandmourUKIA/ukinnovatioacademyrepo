@@ -12,19 +12,20 @@ import { MENU_LINKS } from '../features/home/data';
     <div class="topstrip">
       <div class="wrap topstrip-inner">
         <div class="ticker">
-          <span>Official Cisco Networking Academy Partner</span>
-          <span>Established 2011 · Oxford, United Kingdom</span>
-          <span>Executive education · Advisory · Transformation</span>
-          <span>Excellence Without Borders</span>
-          <span>Jointly recognised Cisco + UKIA certifications</span>
-          <span>Official Cisco Networking Academy Partner</span>
-          <span>Established 2011 · Oxford, United Kingdom</span>
-          <span>Executive education · Advisory · Transformation</span>
-          <span>Excellence Without Borders</span>
-          <span>Jointly recognised Cisco + UKIA certifications</span>
+          <span>240+ accredited courses</span>
+          <span>Trusted in 47 countries</span>
+          <span>96% first-attempt pass rate</span>
+          <span>Next AI cohort · 11 May</span>
+          <span>£50 off first course</span>
+          <span>240+ accredited courses</span>
+          <span>Trusted in 47 countries</span>
+          <span>96% first-attempt pass rate</span>
+          <span>Next AI cohort · 11 May</span>
+          <span>£50 off first course</span>
         </div>
         <div class="topstrip-region">
-          <span class="pick">🇬🇧 Oxford, UK</span>
+          <span class="pick">🇬🇧 UK</span>
+          <span class="pick">GBP £</span>
         </div>
       </div>
     </div>
@@ -47,8 +48,8 @@ import { MENU_LINKS } from '../features/home/data';
           >{{ l.label }}</a>
         </div>
         <div class="nav-cta">
-          <a class="btn btn-ghost btn-sm" routerLink="/about">About UKIA</a>
-          <a class="btn btn-primary btn-sm" routerLink="/contact">Engage with us</a>
+          <a class="btn btn-ghost btn-sm" routerLink="/contact">Sign in</a>
+          <a class="btn btn-primary btn-sm" routerLink="/courses">Enrol now</a>
         </div>
       </div>
     </nav>

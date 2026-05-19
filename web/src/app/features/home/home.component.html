@@ -2,17 +2,17 @@
 <section class="hero" [attr.data-variant]="heroVariant()">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <span class="eyebrow">Established 2011 · Oxford, United Kingdom</span>
+      <span class="eyebrow">British excellence · Global reach · Est. 2014</span>
       <h1>
-        Excellence <em>Without</em>
-        <span class="accent">Borders</span>.
+        World-class training, <em>British</em>
+        <span class="accent">accreditation</span>.
       </h1>
       <p>
-        UK Innovation Academy delivers executive education, professional development, strategic advisory and innovation-led transformation — partnering with governments, universities and global enterprises. Official Cisco Networking Academy Partner.
+        Accredited certifications across AI, project management, finance, leadership and the trades — delivered live to 82,000+ professionals across 47 countries.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary btn-lg" routerLink="/courses">Explore AI &amp; Data programmes</a>
-        <a class="secondary-link" routerLink="/about">Why partner with UKIA</a>
+        <a class="btn btn-primary btn-lg" routerLink="/courses">Browse 240+ courses</a>
+        <a class="secondary-link" routerLink="/about">Watch 2-min tour</a>
       </div>
     </div>
 
@@ -22,30 +22,30 @@
       </div>
       <div class="hero-card hero-card-1">
         <div class="row">
-          <div class="ico">AI</div>
+          <div class="ico">PY</div>
           <div>
-            <div style="font-weight:600;font-size:13.5px">Introduction to Generative AI</div>
-            <div style="color:var(--ink-3);font-size:11.5px">Cisco Networking Academy pathway</div>
+            <div style="font-weight:600;font-size:13.5px">Python for Data Analysis</div>
+            <div style="color:var(--ink-3);font-size:11.5px">Module 4 of 6</div>
           </div>
         </div>
         <div class="progress"><i></i></div>
         <div class="meta">
-          <span>Applied · Practical</span>
-          <span>Certified</span>
+          <span>4h 12m left</span>
+          <span>72%</span>
         </div>
       </div>
       <div class="hero-card hero-card-3">
         <span class="pulse"></span>
         <div>
-          <div class="live-label">Recognition</div>
-          <div class="live-text">Official Cisco Networking Academy Partner</div>
+          <div class="live-label">Live now</div>
+          <div class="live-text">186 learners in cohort</div>
         </div>
       </div>
       <div class="hero-card hero-card-2">
-        <div class="seal">UKIA</div>
+        <div class="seal">CERT</div>
         <div>
-          <div class="label">Jointly recognised certificate</div>
-          <div class="sub">Cisco Networking Academy + UKIA</div>
+          <div class="label">Certificate awarded</div>
+          <div class="sub">PRINCE2® 7 · 26 Apr 2026</div>
         </div>
       </div>
     </div>
@@ -54,20 +54,20 @@
   <div class="wrap">
     <div class="hero-stats">
       <div>
-        <div class="num">2011</div>
-        <div class="lbl">Established</div>
+        <div class="num">82,400<em>+</em></div>
+        <div class="lbl">Professionals trained globally</div>
       </div>
       <div>
-        <div class="num">5</div>
-        <div class="lbl">Core service pillars</div>
+        <div class="num">47</div>
+        <div class="lbl">Countries served</div>
       </div>
       <div>
-        <div class="num">UK</div>
-        <div class="lbl">Oxford headquarters</div>
+        <div class="num">96%</div>
+        <div class="lbl">First-attempt pass rate</div>
       </div>
       <div>
-        <div class="num">Cisco</div>
-        <div class="lbl">Networking Academy partner</div>
+        <div class="num">4.8<em>/5</em></div>
+        <div class="lbl">Average learner rating</div>
       </div>
     </div>
   </div>
@@ -78,10 +78,10 @@
   <div class="wrap">
     <div class="section-head">
       <div>
-        <span class="eyebrow">AI &amp; Data Training Portfolio</span>
-        <h2 style="margin-top:18px">Future-focused <em>programmes</em>.</h2>
+        <span class="eyebrow">Featured · May 2026</span>
+        <h2 style="margin-top:18px">This month's <em>most-enrolled</em> programmes.</h2>
       </div>
-      <p>Practical, applied capabilities in artificial intelligence, analytics and data-driven decision-making — delivered in partnership with Cisco Networking Academy.</p>
+      <p>Six trending courses across our most popular pathways. New cohorts opening monthly across all training centres.</p>
     </div>
     <div class="courses" [attr.data-style]="cardStyle()">
       <a *ngFor="let c of courses()" class="card" [attr.data-style]="cardStyle()" routerLink="/courses">
@@ -106,7 +106,7 @@
     </div>
     <p *ngIf="!loading() && courses().length === 0" style="color:var(--ink-3)">No courses published yet.</p>
     <div style="margin-top:40px;display:flex;justify-content:center">
-      <a class="btn btn-ghost btn-lg" routerLink="/courses">View the full programme catalogue →</a>
+      <a class="btn btn-ghost btn-lg" routerLink="/courses">View full catalogue · 240+ courses →</a>
     </div>
   </div>
 </section>

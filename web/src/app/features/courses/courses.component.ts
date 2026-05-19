@@ -11,9 +11,9 @@ import { CatalogService, CourseCard, ApiCategory } from '../../core/services/cat
   template: `
     <section class="page-intro">
       <div class="wrap">
-        <span class="eyebrow">AI &amp; Data Training Portfolio</span>
-        <h1>Future-focused <em>programmes</em>.</h1>
-        <p>Practical, applied capabilities in artificial intelligence, analytics and data-driven decision-making — delivered in partnership with Cisco Networking Academy. Filter by category to find the right pathway.</p>
+        <span class="eyebrow">Course catalogue</span>
+        <h1>Accredited programmes across <em>every discipline</em>.</h1>
+        <p>Filter by category and budget. Every course leads to a credential you can put on your CV.</p>
       </div>
     </section>
 
@@ -38,7 +38,7 @@ import { CatalogService, CourseCard, ApiCategory } from '../../core/services/cat
             <p *ngIf="categories().length === 0" class="muted">No categories yet.</p>
           </div>
 
-          <div class="filter-block" *ngIf="hasPricing()">
+          <div class="filter-block">
             <div class="filter-head">
               <h3>Max price</h3>
               <span class="price-val">£{{ maxPrice() | number:'1.0-0' }}</span>
@@ -146,14 +146,11 @@ export class CoursesComponent implements OnInit {
     return { min, max: max === min ? min + 50 : max };
   });
 
-  hasPricing = computed(() => this.allCourses().some((c) => c.price > 0));
-
   filtered = computed(() => {
     const cats = this.selectedCategories();
     const cap = this.maxPrice();
-    const priced = this.hasPricing();
     return this.allCourses().filter(
-      (c) => (cats.length === 0 || cats.includes(c.category)) && (!priced || c.price <= cap),
+      (c) => (cats.length === 0 || cats.includes(c.category)) && c.price <= cap,
     );
   });
 
