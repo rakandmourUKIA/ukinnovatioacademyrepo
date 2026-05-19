@@ -9,9 +9,9 @@ import { RouterLink } from '@angular/router';
   template: `
     <section class="page-intro">
       <div class="wrap">
-        <span class="eyebrow">Certificates</span>
-        <h1>Credentials that <em>land</em> on hiring managers' desks.</h1>
-        <p>Digitally signed. Blockchain-anchored. Shareable to LinkedIn in one click. Externally accredited credentials issued in parallel where applicable.</p>
+        <span class="eyebrow">Cisco Networking Academy Partner</span>
+        <h1>Jointly recognised <em>certifications</em>.</h1>
+        <p>UKIA is an official member of the Cisco Networking Academy programme. Participants receive a jointly recognised certificate from both Cisco Networking Academy and UK Innovation Academy — credentials with global professional standing.</p>
       </div>
     </section>
 
@@ -19,16 +19,16 @@ import { RouterLink } from '@angular/router';
       <div class="wrap">
         <div class="cert-showcase">
           <div>
-            <span class="eyebrow">Why our certificates matter</span>
-            <h2>Every credential, <em>verifiable</em> for life.</h2>
-            <p>Every UK Innovation Academy certificate is digitally signed, verifiable on our public registry, and shareable directly to LinkedIn — no PDF chasing, no expired links.</p>
+            <span class="eyebrow">Why these credentials matter</span>
+            <h2>Globally <em>portable</em> qualifications.</h2>
+            <p>Through our Cisco Networking Academy membership, learners gain access to internationally recognised digital learning pathways and jointly awarded certifications in AI, cybersecurity, data science, and digital transformation.</p>
             <div class="cert-features">
-              <div class="cert-feature">Issued under our own awarding body, recognised in 47 countries</div>
-              <div class="cert-feature">Blockchain-anchored verification with public unique ID</div>
-              <div class="cert-feature">One-click LinkedIn add and CV-ready PDF download</div>
-              <div class="cert-feature">Externally-accredited credentials issued in parallel</div>
+              <div class="cert-feature">Jointly awarded by Cisco Networking Academy and UKIA</div>
+              <div class="cert-feature">Internationally recognised digital learning pathways</div>
+              <div class="cert-feature">Industry-recognised, globally portable qualifications</div>
+              <div class="cert-feature">Pathways in AI, cybersecurity, data science &amp; transformation</div>
             </div>
-            <a class="btn btn-gold btn-lg" routerLink="/courses">Browse certified courses</a>
+            <a class="btn btn-gold btn-lg" routerLink="/courses">Explore certified programmes</a>
           </div>
           <div class="cert-stack">
             <div class="cert-mock cert-mock-back-1"></div>
@@ -36,24 +36,24 @@ import { RouterLink } from '@angular/router';
             <div class="cert-mock cert-mock-front">
               <div class="cert-mock-head">
                 <span>UK Innovation Academy</span>
-                <span>UIA-2026-05-7421</span>
+                <span>Cisco Networking Academy</span>
               </div>
               <img class="cert-mock-crest" src="assets/uia-mark.png" alt="" />
               <div class="cert-mock-body">
-                <div class="for">This certifies that</div>
-                <div class="who">Eleanor M. Whitfield</div>
-                <div class="for">has successfully completed</div>
-                <div class="course">Applied Generative AI for Business Leaders</div>
+                <div class="for">This jointly certifies the completion of</div>
+                <div class="who">Introduction to Generative AI</div>
+                <div class="for">awarded by</div>
+                <div class="course">Cisco Networking Academy &amp; UK Innovation Academy</div>
               </div>
               <div class="cert-mock-foot">
                 <div class="left">
-                  <div class="signature">D. Pemberton</div>
-                  <div>Director, Awarding</div>
+                  <div class="signature">UKIA</div>
+                  <div>UK Innovation Academy</div>
                 </div>
-                <div class="cert-seal">UIA<br/>SEAL</div>
+                <div class="cert-seal">JOINT<br/>AWARD</div>
                 <div class="right">
-                  <div class="signature">A. Reyes</div>
-                  <div>Head, Faculty</div>
+                  <div class="signature">Cisco</div>
+                  <div>Networking Academy</div>
                 </div>
               </div>
             </div>
@@ -67,15 +67,14 @@ import { RouterLink } from '@angular/router';
       <div class="wrap">
         <div class="cta-strip">
           <div>
-            <span class="eyebrow" style="color:var(--gold)">Get started</span>
-            <h2 style="margin-top:18px">Earn a credential that <em>actually counts</em>.</h2>
-            <p>Get £50 off your first course and a free 30-minute call with one of our learning advisors.</p>
+            <span class="eyebrow" style="color:var(--gold)">Engage with UKIA</span>
+            <h2 style="margin-top:18px">Build globally recognised <em>capability</em>.</h2>
+            <p>Speak with our team about Cisco-certified pathways and bespoke programme design for your organisation.</p>
           </div>
-          <form class="cta-form" (submit)="$event.preventDefault()">
-            <input type="email" placeholder="Your work email" />
-            <button type="submit" class="btn">Create my free account</button>
-            <span class="small">No card required · GDPR · UK-hosted</span>
-          </form>
+          <div class="cta-form">
+            <a class="btn btn-gold btn-lg" routerLink="/contact">Contact our team</a>
+            <a class="btn btn-ghost btn-lg" routerLink="/courses" style="border-color:rgba(255,255,255,0.25);color:#fff">View programmes</a>
+          </div>
         </div>
       </div>
     </section>

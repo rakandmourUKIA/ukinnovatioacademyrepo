@@ -9,9 +9,9 @@ import { ContactService } from '../../core/services/contact.service';
   template: `
     <section class="page-intro">
       <div class="wrap">
-        <span class="eyebrow">Contact</span>
-        <h1>Plan training for <em>your team</em>.</h1>
-        <p>Tell us about your role and what you'd like to achieve — we'll send back a tailored programme outline within one working day.</p>
+        <span class="eyebrow">Contact &amp; Enquiries</span>
+        <h1>Engage with <em>UKIA</em>.</h1>
+        <p>We welcome conversations with institutional leaders, senior executives, and decision-makers ready to invest in transformational excellence. Our team is available to discuss bespoke partnerships, programme design, strategic advisory, and institutional engagement across all service areas.</p>
       </div>
     </section>
 
@@ -43,22 +43,26 @@ import { ContactService } from '../../core/services/contact.service';
         </form>
 
         <aside class="contact-side">
-          <h3>Three ways to reach us</h3>
+          <h3>UK Innovation Academy</h3>
+          <div class="contact-row">
+            <span class="label">Location</span>
+            <span class="value">Oxford, OX4 4GP, United Kingdom</span>
+          </div>
           <div class="contact-row">
             <span class="label">Email</span>
-            <span class="value">admissions&#64;ukinnovationacademy.co.uk</span>
+            <span class="value"><a href="mailto:Info&#64;ukinnovationacademy.co.uk">Info&#64;ukinnovationacademy.co.uk</a></span>
           </div>
           <div class="contact-row">
-            <span class="label">Phone</span>
-            <span class="value">+44 (0)20 7946 0958</span>
+            <span class="label">Telephone</span>
+            <span class="value"><a href="tel:+447466818164">+44 7466 818 164</a></span>
           </div>
           <div class="contact-row">
-            <span class="label">Hours</span>
-            <span class="value">Mon–Fri · 09:00–18:00 GMT</span>
+            <span class="label">Website</span>
+            <span class="value">ukinnovationacademy.co.uk</span>
           </div>
           <div class="contact-row">
-            <span class="label">Visit</span>
-            <span class="value">Manchester · London · Edinburgh · Birmingham · Dubai · Singapore</span>
+            <span class="label">Recognition</span>
+            <span class="value">Official Cisco Networking Academy Partner</span>
           </div>
         </aside>
       </div>
@@ -159,6 +163,8 @@ import { ContactService } from '../../core/services/contact.service';
       color: oklch(0.88 0.015 260);
       line-height: 1.5;
     }
+    .contact-row .value a { color: var(--gold); }
+    .contact-row .value a:hover { text-decoration: underline; }
   `],
 })
 export class ContactComponent {

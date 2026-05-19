@@ -20,14 +20,9 @@ public sealed class DatabaseSeeder(
         if (!await dbContext.Categories.AnyAsync(cancellationToken))
         {
             dbContext.Categories.AddRange(
-                new Category { Name = "AI & Data", Slug = "ai-and-data", Description = "GenAI, machine learning, analytics and data engineering.", SortOrder = 1 },
-                new Category { Name = "Project Management", Slug = "project-management", Description = "PRINCE2, Agile, PMP and portfolio leadership pathways.", SortOrder = 2 },
-                new Category { Name = "Health and Safety", Slug = "health-and-safety", Description = "IOSH, NEBOSH and accredited compliance certifications.", SortOrder = 3 },
-                new Category { Name = "Finance", Slug = "finance", Description = "Modelling, FP&A, IFRS and treasury fundamentals.", SortOrder = 4 },
-                new Category { Name = "Marketing and Sales", Slug = "marketing-and-sales", Description = "Digital marketing, brand strategy and B2B sales mastery.", SortOrder = 5 },
-                new Category { Name = "Leadership", Slug = "leadership", Description = "Management, coaching and people-development programmes.", SortOrder = 6 },
-                new Category { Name = "Tech and Code", Slug = "tech-and-code", Description = "Cloud, DevOps, cybersecurity and full-stack development.", SortOrder = 7 },
-                new Category { Name = "Trades and Vocational", Slug = "trades-and-vocational", Description = "City & Guilds, NVQ and BTEC vocational qualifications.", SortOrder = 8 });
+                new Category { Name = "Artificial Intelligence", Slug = "artificial-intelligence", Description = "Modern AI, generative AI and responsible AI skills with Cisco Networking Academy.", SortOrder = 1 },
+                new Category { Name = "Data Science", Slug = "data-science", Description = "Foundations of data science and applied Python for analysis.", SortOrder = 2 },
+                new Category { Name = "Data Analytics", Slug = "data-analytics", Description = "Practical, data-driven decision-making and analytics essentials.", SortOrder = 3 });
         }
 
         if (!await dbContext.Courses.AnyAsync(cancellationToken))
@@ -35,63 +30,83 @@ public sealed class DatabaseSeeder(
             dbContext.Courses.AddRange(
                 new Course
                 {
-                    Title = "Applied Generative AI for Business Leaders",
-                    Slug = "applied-generative-ai-for-business-leaders",
-                    Summary = "Five-day intensive on deploying LLMs, prompt engineering, and AI governance frameworks across your organisation.",
-                    Category = "AI & Data",
-                    Price = 2495,
-                    DurationHours = 40,
+                    Title = "Introduction to Modern AI",
+                    Slug = "introduction-to-modern-ai",
+                    Summary = "Foundational pathway introducing modern artificial intelligence concepts, capabilities and real-world applications. Delivered in partnership with Cisco Networking Academy.",
+                    Category = "Artificial Intelligence",
+                    Price = 0,
+                    DurationHours = 8,
                     IsFeatured = true
                 },
                 new Course
                 {
-                    Title = "PRINCE2 7 Practitioner Certification",
-                    Slug = "prince2-7-practitioner-certification",
-                    Summary = "Master the latest PRINCE2 framework with our accredited training programme. Includes exam voucher and case-study workshops.",
-                    Category = "Project Management",
-                    Price = 1295,
-                    DurationHours = 24,
+                    Title = "Introduction to Generative AI",
+                    Slug = "introduction-to-generative-ai",
+                    Summary = "Practical introduction to generative AI — how it works, where it adds value, and how to apply it responsibly. Jointly recognised Cisco + UKIA pathway.",
+                    Category = "Artificial Intelligence",
+                    Price = 0,
+                    DurationHours = 8,
                     IsFeatured = true
                 },
                 new Course
                 {
-                    Title = "IOSH Managing Safely",
-                    Slug = "iosh-managing-safely",
-                    Summary = "The UK's most popular health and safety course for line managers. Practical, jargon-free, and certificated.",
-                    Category = "Health and Safety",
-                    Price = 695,
-                    DurationHours = 32,
+                    Title = "Introduction to Responsible AI Skills",
+                    Slug = "introduction-to-responsible-ai-skills",
+                    Summary = "Build the skills to evaluate, govern and apply AI responsibly across an organisation, aligned with international best practice.",
+                    Category = "Artificial Intelligence",
+                    Price = 0,
+                    DurationHours = 6,
                     IsFeatured = true
                 },
                 new Course
                 {
-                    Title = "Python for Data Analysis and Visualisation",
-                    Slug = "python-for-data-analysis-and-visualisation",
-                    Summary = "Hands-on bootcamp covering Pandas, NumPy and Plotly. Walk away able to build dashboards from messy real-world data.",
-                    Category = "Tech and Code",
-                    Price = 1495,
-                    DurationHours = 32,
+                    Title = "Apply AI: Analyse Customer Reviews",
+                    Slug = "apply-ai-analyse-customer-reviews",
+                    Summary = "Applied, hands-on programme using AI techniques to analyse customer reviews and turn unstructured feedback into insight.",
+                    Category = "Artificial Intelligence",
+                    Price = 0,
+                    DurationHours = 10,
                     IsFeatured = true
                 },
                 new Course
                 {
-                    Title = "Advanced Financial Modelling in Excel",
-                    Slug = "advanced-financial-modelling-in-excel",
-                    Summary = "Build three-statement models, DCFs and scenario analyses. Designed for finance professionals who already know the basics.",
-                    Category = "Finance",
-                    Price = 1195,
-                    DurationHours = 24,
+                    Title = "The Road to Intelligent Machines",
+                    Slug = "the-road-to-intelligent-machines",
+                    Summary = "Explores the evolution toward intelligent machines — core concepts behind machine learning and autonomous systems.",
+                    Category = "Artificial Intelligence",
+                    Price = 0,
+                    DurationHours = 8,
                     IsFeatured = true
                 },
                 new Course
                 {
-                    Title = "Modern Leadership for Hybrid Teams",
-                    Slug = "modern-leadership-for-hybrid-teams",
-                    Summary = "A blended programme on coaching, feedback, and leading distributed teams. Cohort-based with peer roundtables.",
-                    Category = "Leadership",
-                    Price = 1895,
-                    DurationHours = 24,
+                    Title = "Introduction to Data Science",
+                    Slug = "introduction-to-data-science",
+                    Summary = "Entry pathway into data science — the workflow, roles and value of data-driven decision-making for organisations.",
+                    Category = "Data Science",
+                    Price = 0,
+                    DurationHours = 10,
                     IsFeatured = true
+                },
+                new Course
+                {
+                    Title = "Data Science Essentials with Python",
+                    Slug = "data-science-essentials-with-python",
+                    Summary = "Hands-on essentials of data science using Python — data manipulation, analysis and foundational modelling.",
+                    Category = "Data Science",
+                    Price = 0,
+                    DurationHours = 15,
+                    IsFeatured = false
+                },
+                new Course
+                {
+                    Title = "Data Analytics Essentials",
+                    Slug = "data-analytics-essentials",
+                    Summary = "Practical analytics foundations — interpreting data, building dashboards and supporting data-driven decisions.",
+                    Category = "Data Analytics",
+                    Price = 0,
+                    DurationHours = 12,
+                    IsFeatured = false
                 });
         }
 
