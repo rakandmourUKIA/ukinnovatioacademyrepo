@@ -6,6 +6,7 @@ namespace Rakan.Application.Abstractions;
 public interface IApplicationDbContext
 {
     DbSet<Course> Courses { get; }
+    DbSet<Category> Categories { get; }
     DbSet<ContactSubmission> ContactSubmissions { get; }
     DbSet<User> Users { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

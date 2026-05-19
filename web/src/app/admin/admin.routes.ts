@@ -17,6 +17,10 @@ export const adminRoutes: Routes = [
         loadComponent: () => import('./dashboard/dashboard.component').then((m) => m.AdminDashboardComponent),
       },
       {
+        path: 'categories',
+        loadComponent: () => import('./categories/categories-admin.component').then((m) => m.CategoriesAdminComponent),
+      },
+      {
         path: 'courses',
         loadComponent: () => import('./courses/courses-admin.component').then((m) => m.CoursesAdminComponent),
       },

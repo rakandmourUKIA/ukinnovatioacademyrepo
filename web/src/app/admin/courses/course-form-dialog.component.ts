@@ -1,13 +1,15 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
 
 import { AdminCourse, CourseInput } from './admin-courses.service';
+import { AdminCategoriesService, AdminCategory } from '../categories/admin-categories.service';
 
 export interface CourseDialogData {
   course: AdminCourse | null;
@@ -23,6 +25,7 @@ export interface CourseDialogData {
     MatInputModule,
     MatButtonModule,
     MatSlideToggleModule,
+    MatSelectModule,
     MatIconModule,
   ],
   template: `
@@ -43,7 +46,14 @@ export interface CourseDialogData {
 
           <mat-form-field appearance="outline" class="half">
             <mat-label>Category</mat-label>
-            <input matInput formControlName="category" required />
+            <mat-select formControlName="category" required>
+              @for (cat of categories(); track cat.id) {
+                <mat-option [value]="cat.name">{{ cat.name }}</mat-option>
+              }
+            </mat-select>
+            @if (categories().length === 0) {
+              <mat-hint>No categories yet — create one under Categories first.</mat-hint>
+            }
           </mat-form-field>
 
           <mat-form-field appearance="outline" class="full">
@@ -88,8 +98,10 @@ export interface CourseDialogData {
     }
   `],
 })
-export class CourseFormDialogComponent {
+export class CourseFormDialogComponent implements OnInit {
   form;
+  private categoriesApi = inject(AdminCategoriesService);
+  categories = signal<AdminCategory[]>([]);
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: CourseDialogData,
@@ -105,6 +117,13 @@ export class CourseFormDialogComponent {
       price: [c?.price ?? 0, [Validators.required, Validators.min(0)]],
       durationHours: [c?.durationHours ?? 0, [Validators.required, Validators.min(0)]],
       isFeatured: [c?.isFeatured ?? false],
+    });
+  }
+
+  ngOnInit() {
+    this.categoriesApi.list().subscribe({
+      next: (cats) => this.categories.set(cats),
+      error: () => this.categories.set([]),
     });
   }
 

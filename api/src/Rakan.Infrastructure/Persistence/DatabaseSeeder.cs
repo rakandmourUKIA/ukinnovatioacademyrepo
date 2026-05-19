@@ -17,6 +17,19 @@ public sealed class DatabaseSeeder(
         await dbContext.Database.MigrateAsync(cancellationToken);
         await EnsureRequiredTablesAsync(cancellationToken);
 
+        if (!await dbContext.Categories.AnyAsync(cancellationToken))
+        {
+            dbContext.Categories.AddRange(
+                new Category { Name = "AI & Data", Slug = "ai-and-data", Description = "GenAI, machine learning, analytics and data engineering.", SortOrder = 1 },
+                new Category { Name = "Project Management", Slug = "project-management", Description = "PRINCE2, Agile, PMP and portfolio leadership pathways.", SortOrder = 2 },
+                new Category { Name = "Health and Safety", Slug = "health-and-safety", Description = "IOSH, NEBOSH and accredited compliance certifications.", SortOrder = 3 },
+                new Category { Name = "Finance", Slug = "finance", Description = "Modelling, FP&A, IFRS and treasury fundamentals.", SortOrder = 4 },
+                new Category { Name = "Marketing and Sales", Slug = "marketing-and-sales", Description = "Digital marketing, brand strategy and B2B sales mastery.", SortOrder = 5 },
+                new Category { Name = "Leadership", Slug = "leadership", Description = "Management, coaching and people-development programmes.", SortOrder = 6 },
+                new Category { Name = "Tech and Code", Slug = "tech-and-code", Description = "Cloud, DevOps, cybersecurity and full-stack development.", SortOrder = 7 },
+                new Category { Name = "Trades and Vocational", Slug = "trades-and-vocational", Description = "City & Guilds, NVQ and BTEC vocational qualifications.", SortOrder = 8 });
+        }
+
         if (!await dbContext.Courses.AnyAsync(cancellationToken))
         {
             dbContext.Courses.AddRange(
@@ -118,6 +131,18 @@ public sealed class DatabaseSeeder(
             );
 
             CREATE UNIQUE INDEX IF NOT EXISTS "IX_courses_Slug" ON courses ("Slug");
+
+            CREATE TABLE IF NOT EXISTS categories (
+                "Id" uuid NOT NULL PRIMARY KEY,
+                "Name" character varying(120) NOT NULL,
+                "Slug" character varying(140) NOT NULL,
+                "Description" character varying(600) NOT NULL,
+                "SortOrder" integer NOT NULL,
+                "CreatedAtUtc" timestamp with time zone NOT NULL,
+                "UpdatedAtUtc" timestamp with time zone NULL
+            );
+
+            CREATE UNIQUE INDEX IF NOT EXISTS "IX_categories_Slug" ON categories ("Slug");
 
             CREATE TABLE IF NOT EXISTS contact_submissions (
                 "Id" uuid NOT NULL PRIMARY KEY,

@@ -1,7 +1,8 @@
-import { Component, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { COURSES, CATEGORIES, MODULES, POSTS, FAQS, QUOTES, TRUST_ORGS, COHORTS } from './data';
+import { FAQS } from './data';
+import { CatalogService, CourseCard } from '../../core/services/catalog.service';
 
 @Component({
   selector: 'app-home',
@@ -9,18 +10,25 @@ import { COURSES, CATEGORIES, MODULES, POSTS, FAQS, QUOTES, TRUST_ORGS, COHORTS 
   imports: [CommonModule, RouterLink],
   templateUrl: './home.component.html',
 })
-export class HomeComponent {
-  courses = COURSES;
-  categories = CATEGORIES;
-  modules = MODULES;
-  posts = POSTS;
+export class HomeComponent implements OnInit {
+  private catalog = inject(CatalogService);
+
   faqs = FAQS;
-  quotes = QUOTES;
-  trustOrgs = TRUST_ORGS;
-  cohorts = COHORTS;
+  courses = signal<CourseCard[]>([]);
+  loading = signal(true);
 
   heroVariant = signal<'split' | 'centered' | 'editorial'>('split');
   cardStyle = signal<'classic' | 'minimal' | 'editorial'>('classic');
 
-  pad(n: number) { return String(n).padStart(2, '0'); }
+  ngOnInit() {
+    this.catalog.courses().subscribe({
+      next: (list) => {
+        const featured = list.filter((c) => c.isFeatured);
+        const pick = (featured.length ? featured : list).slice(0, 6);
+        this.courses.set(pick);
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false),
+    });
+  }
 }

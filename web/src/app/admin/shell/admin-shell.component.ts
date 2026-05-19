@@ -146,6 +146,7 @@ export class AdminShellComponent {
 
   nav: NavItem[] = [
     { path: '/admin', label: 'Dashboard', icon: 'dashboard' },
+    { path: '/admin/categories', label: 'Categories', icon: 'category' },
     { path: '/admin/courses', label: 'Courses', icon: 'school' },
   ];
 

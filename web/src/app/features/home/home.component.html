@@ -84,29 +84,27 @@
       <p>Six trending courses across our most popular pathways. New cohorts opening monthly across all training centres.</p>
     </div>
     <div class="courses" [attr.data-style]="cardStyle()">
-      <a *ngFor="let c of courses; let i = index" class="card" [attr.data-style]="cardStyle()" routerLink="/courses">
+      <a *ngFor="let c of courses()" class="card" [attr.data-style]="cardStyle()" routerLink="/courses">
         <div class="thumb">
           <div class="thumb-fill" [attr.data-tone]="c.tone">
-            <span class="next-cohort">{{ cohorts[i] }}</span>
             <div class="glyph">{{ c.glyph }}</div>
             <span class="tag" *ngIf="c.tag">{{ c.tag }}</span>
           </div>
         </div>
-        <div class="num" *ngIf="cardStyle() === 'editorial'">{{ pad(c.id) }}</div>
         <div class="body">
           <div class="meta-row">
             <span class="pill">{{ c.category }}</span>
-            <span>· {{ c.level }}</span>
           </div>
           <h3>{{ c.title }}</h3>
-          <p>{{ c.desc }}</p>
+          <p>{{ c.summary }}</p>
           <div class="footer">
-            <span class="price">{{ c.price }}</span>
-            <span class="duration">{{ c.duration }}</span>
+            <span class="price">{{ c.priceLabel }}</span>
+            <span class="duration">{{ c.durationLabel }}</span>
           </div>
         </div>
       </a>
     </div>
+    <p *ngIf="!loading() && courses().length === 0" style="color:var(--ink-3)">No courses published yet.</p>
     <div style="margin-top:40px;display:flex;justify-content:center">
       <a class="btn btn-ghost btn-lg" routerLink="/courses">View full catalogue · 240+ courses →</a>
     </div>
