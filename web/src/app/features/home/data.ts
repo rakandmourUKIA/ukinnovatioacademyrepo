@@ -83,7 +83,6 @@ export interface MenuLink { label: string; path: string; }
 export const MENU_LINKS: MenuLink[] = [
   { label: 'Courses', path: '/courses' },
   { label: 'Certificates', path: '/certificates' },
-  { label: 'Pricing', path: '/pricing' },
   { label: 'About', path: '/about' },
   { label: 'Contact', path: '/contact' },
 ];

@@ -15,10 +15,6 @@ export const routes: Routes = [
     loadComponent: () => import('./features/certificates/certificates.component').then((m) => m.CertificatesComponent),
   },
   {
-    path: 'pricing',
-    loadComponent: () => import('./features/pricing/pricing.component').then((m) => m.PricingComponent),
-  },
-  {
     path: 'about',
     loadComponent: () => import('./features/about/about.component').then((m) => m.AboutComponent),
   },
