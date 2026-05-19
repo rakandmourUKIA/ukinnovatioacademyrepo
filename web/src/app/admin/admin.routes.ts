@@ -24,6 +24,10 @@ export const adminRoutes: Routes = [
         path: 'courses',
         loadComponent: () => import('./courses/courses-admin.component').then((m) => m.CoursesAdminComponent),
       },
+      {
+        path: 'submissions',
+        loadComponent: () => import('./submissions/submissions-admin.component').then((m) => m.SubmissionsAdminComponent),
+      },
     ],
   },
 ];
