@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -46,6 +46,9 @@ import { AuthService } from '../../core/auth/auth.service';
             <input matInput type="password" formControlName="password" autocomplete="current-password" required />
           </mat-form-field>
 
+          @if (expired() && !error()) {
+            <div class="notice">Your session expired. Please sign in again to continue.</div>
+          }
           @if (error()) {
             <div class="error">{{ error() }}</div>
           }
@@ -107,15 +110,18 @@ import { AuthService } from '../../core/auth/auth.service';
       line-height: 1.5;
     }
     code { background: var(--bg-2); padding: 1px 6px; border-radius: 4px; font-size: 11px; font-family: var(--f-mono); }
+    .notice { background: #fff7e6; color: #8a5a00; padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
   `],
 })
 export class AdminLoginComponent {
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   loading = signal(false);
   error = signal<string | null>(null);
+  expired = signal(this.route.snapshot.queryParamMap.get('reason') === 'expired');
 
   form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
