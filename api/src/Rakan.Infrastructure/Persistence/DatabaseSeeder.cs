@@ -30,6 +30,16 @@ public sealed class DatabaseSeeder(
                 new Category { Name = "Trades and Vocational", Slug = "trades-and-vocational", Description = "City & Guilds, NVQ and BTEC vocational qualifications.", SortOrder = 8 });
         }
 
+        if (!await dbContext.TickerItems.AnyAsync(cancellationToken))
+        {
+            dbContext.TickerItems.AddRange(
+                new TickerItem { Text = "Official Cisco Networking Academy Partner", SortOrder = 1 },
+                new TickerItem { Text = "Established 2011 · Oxford, United Kingdom", SortOrder = 2 },
+                new TickerItem { Text = "Executive education · Advisory · Transformation", SortOrder = 3 },
+                new TickerItem { Text = "Excellence Without Borders", SortOrder = 4 },
+                new TickerItem { Text = "Jointly recognised Cisco + UKIA certifications", SortOrder = 5 });
+        }
+
         if (!await dbContext.Courses.AnyAsync(cancellationToken))
         {
             dbContext.Courses.AddRange(
@@ -143,6 +153,14 @@ public sealed class DatabaseSeeder(
             );
 
             CREATE UNIQUE INDEX IF NOT EXISTS "IX_categories_Slug" ON categories ("Slug");
+
+            CREATE TABLE IF NOT EXISTS ticker_items (
+                "Id" uuid NOT NULL PRIMARY KEY,
+                "Text" character varying(200) NOT NULL,
+                "SortOrder" integer NOT NULL,
+                "CreatedAtUtc" timestamp with time zone NOT NULL,
+                "UpdatedAtUtc" timestamp with time zone NULL
+            );
 
             CREATE TABLE IF NOT EXISTS contact_submissions (
                 "Id" uuid NOT NULL PRIMARY KEY,

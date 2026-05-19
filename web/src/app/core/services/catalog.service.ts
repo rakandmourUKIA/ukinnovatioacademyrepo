@@ -86,4 +86,10 @@ export class CatalogService {
   categories(): Observable<ApiCategory[]> {
     return this.http.get<ApiCategory[]>(`${environment.apiUrl}/categories`);
   }
+
+  ticker(): Observable<{ id: string; text: string; sortOrder: number }[]> {
+    return this.http.get<{ id: string; text: string; sortOrder: number }[]>(
+      `${environment.apiUrl}/ticker`,
+    );
+  }
 }

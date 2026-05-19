@@ -19,6 +19,26 @@ export const routes: Routes = [
     loadComponent: () => import('./features/about/about.component').then((m) => m.AboutComponent),
   },
   {
+    path: 'services',
+    loadComponent: () => import('./features/services/services.component').then((m) => m.ServicesComponent),
+  },
+  {
+    path: 'sectors',
+    loadComponent: () => import('./features/sectors/sectors.component').then((m) => m.SectorsComponent),
+  },
+  {
+    path: 'consultancy',
+    loadComponent: () => import('./features/consultancy/consultancy.component').then((m) => m.ConsultancyComponent),
+  },
+  {
+    path: 'partner',
+    loadComponent: () => import('./features/partner/partner.component').then((m) => m.PartnerComponent),
+  },
+  {
+    path: 'presence',
+    loadComponent: () => import('./features/presence/presence.component').then((m) => m.PresenceComponent),
+  },
+  {
     path: 'faq',
     loadComponent: () => import('./features/faq/faq.component').then((m) => m.FaqComponent),
   },

@@ -148,6 +148,7 @@ export class AdminShellComponent {
     { path: '/admin', label: 'Dashboard', icon: 'dashboard' },
     { path: '/admin/categories', label: 'Categories', icon: 'category' },
     { path: '/admin/courses', label: 'Courses', icon: 'school' },
+    { path: '/admin/ticker', label: 'Top strip', icon: 'campaign' },
     { path: '/admin/submissions', label: 'Contact form', icon: 'mail' },
   ];
 
