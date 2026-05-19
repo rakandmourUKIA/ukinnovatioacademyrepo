@@ -1,7 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { FAQS } from './data';
 import { CatalogService, CourseCard } from '../../core/services/catalog.service';
 
 @Component({
@@ -13,7 +12,6 @@ import { CatalogService, CourseCard } from '../../core/services/catalog.service'
 export class HomeComponent implements OnInit {
   private catalog = inject(CatalogService);
 
-  faqs = FAQS;
   courses = signal<CourseCard[]>([]);
   loading = signal(true);
 

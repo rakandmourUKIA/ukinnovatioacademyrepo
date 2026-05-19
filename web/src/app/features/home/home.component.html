@@ -110,22 +110,3 @@
     </div>
   </div>
 </section>
-
-<!-- FAQ -->
-<section id="faq">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <span class="eyebrow">FAQ</span>
-        <h2 style="margin-top:18px">Common questions, <em>straight</em> answers.</h2>
-      </div>
-      <p>Can't see your question? Our admissions team replies within one working day.</p>
-    </div>
-    <div class="faq-list">
-      <details *ngFor="let f of faqs; let i = index" class="faq-item" [attr.open]="i === 0 ? '' : null">
-        <summary class="faq-q">{{ f.q }}</summary>
-        <div class="faq-a">{{ f.a }}</div>
-      </details>
-    </div>
-  </div>
-</section>

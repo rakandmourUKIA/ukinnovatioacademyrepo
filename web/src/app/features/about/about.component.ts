@@ -8,16 +8,10 @@ import { RouterLink } from '@angular/router';
   imports: [CommonModule, RouterLink],
   template: `
     <section class="page-intro">
-      <div class="wrap intro-grid">
-        <div class="intro-visual" aria-hidden="true">
-          <img class="crest" src="assets/uia-mark.png" alt="" />
-          <span class="intro-visual-tag">Learn · Innovate · Lead</span>
-        </div>
-        <div class="intro-copy">
-          <span class="eyebrow">Executive Summary</span>
-          <h1>About <em>UK Innovation Academy</em>.</h1>
-          <p>UK Innovation Academy (UKIA) is a United Kingdom–based international organisation at the forefront of executive education, professional development, strategic advisory, and innovation-led transformation.</p>
-        </div>
+      <div class="wrap intro-copy">
+        <span class="eyebrow">Executive Summary</span>
+        <h1>About <em>UK Innovation Academy</em>.</h1>
+        <p>UK Innovation Academy (UKIA) is a United Kingdom–based international organisation at the forefront of executive education, professional development, strategic advisory, and innovation-led transformation.</p>
       </div>
     </section>
 
@@ -72,53 +66,14 @@ import { RouterLink } from '@angular/router';
     </section>
   `,
   styles: [`
-    .page-intro { padding: clamp(40px, 6vw, 88px) 0 clamp(32px, 4vw, 56px); }
-    .intro-grid {
-      display: grid;
-      grid-template-columns: 0.85fr 1.15fr;
-      gap: clamp(32px, 5vw, 72px);
-      align-items: center;
+    .page-intro {
+      padding: clamp(48px, 7vw, 104px) 0 clamp(36px, 5vw, 64px);
+      border-bottom: 1px solid var(--line-2);
     }
-    @media (max-width: 900px) { .intro-grid { grid-template-columns: 1fr; } }
-
-    .intro-visual {
-      position: relative;
-      aspect-ratio: 4 / 5;
-      border-radius: 18px;
-      overflow: hidden;
-      background: linear-gradient(160deg, var(--primary), var(--primary-deep));
-      display: grid;
-      place-items: center;
-    }
-    .intro-visual::before {
-      content: "";
-      position: absolute; inset: 0;
-      background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.05) 1px, transparent 0);
-      background-size: 26px 26px;
-    }
-    .intro-visual .crest {
-      width: 56%;
-      max-width: 240px;
-      filter: brightness(2.2) saturate(0.5);
-      opacity: 0.92;
-      position: relative;
-    }
-    .intro-visual-tag {
-      position: absolute;
-      bottom: 22px; left: 0; right: 0;
-      text-align: center;
-      font-family: var(--f-mono);
-      font-size: 10px;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--gold);
-    }
-    @media (max-width: 900px) { .intro-visual { aspect-ratio: 16 / 9; } }
-
-    .intro-copy .eyebrow { }
-    .page-intro h1 { font-size: clamp(40px, 5vw, 72px); line-height: 1.04; letter-spacing: -0.03em; margin: 18px 0 18px; font-weight: 400; max-width: 18ch; }
+    .intro-copy { width: 100%; }
+    .page-intro h1 { font-size: clamp(44px, 6vw, 88px); line-height: 1.02; letter-spacing: -0.035em; margin: 18px 0 20px; font-weight: 400; max-width: 22ch; }
     .page-intro h1 em { font-style: italic; color: var(--gold-deep); font-weight: 400; }
-    .page-intro p { color: var(--ink-2); max-width: 56ch; font-size: 17px; margin: 0; }
+    .page-intro p { color: var(--ink-2); max-width: 72ch; font-size: 18px; margin: 0; line-height: 1.55; }
 
     .about h2 em { font-style: italic; color: var(--gold-deep); font-weight: 400; }
     .about p { color: var(--ink-2); font-size: 16px; line-height: 1.6; }
