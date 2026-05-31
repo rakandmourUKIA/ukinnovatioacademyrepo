@@ -12,6 +12,7 @@ export interface AdminCourse {
   price: number;
   durationHours: number;
   isFeatured: boolean;
+  showPrice: boolean;
 }
 
 export type CourseInput = Omit<AdminCourse, 'id'>;

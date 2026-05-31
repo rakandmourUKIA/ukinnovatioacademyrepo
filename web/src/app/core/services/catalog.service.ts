@@ -12,6 +12,7 @@ export interface ApiCourse {
   price: number;
   durationHours: number;
   isFeatured: boolean;
+  showPrice?: boolean;
 }
 
 export interface ApiCategory {
@@ -63,9 +64,10 @@ function durationLabel(hours: number): string {
 }
 
 export function toCard(c: ApiCourse): CourseCard {
+  const showPrice = c.showPrice !== false;
   return {
     ...c,
-    priceLabel: priceLabel(c.price),
+    priceLabel: showPrice && c.price > 0 ? '£' + Math.round(c.price).toLocaleString('en-GB') : 'Enquire',
     durationLabel: durationLabel(c.durationHours),
     tone: toneFor(c.category),
     glyph: glyphFor(c),

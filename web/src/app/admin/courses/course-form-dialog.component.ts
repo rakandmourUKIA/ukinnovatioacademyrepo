@@ -74,6 +74,10 @@ export interface CourseDialogData {
           <mat-slide-toggle formControlName="isFeatured" class="full toggle">
             Featured on homepage
           </mat-slide-toggle>
+
+          <mat-slide-toggle formControlName="showPrice" class="full toggle">
+            Show price on public site
+          </mat-slide-toggle>
         </div>
       </mat-dialog-content>
       <mat-dialog-actions align="end">
@@ -117,6 +121,7 @@ export class CourseFormDialogComponent implements OnInit {
       price: [c?.price ?? 0, [Validators.required, Validators.min(0)]],
       durationHours: [c?.durationHours ?? 0, [Validators.required, Validators.min(0)]],
       isFeatured: [c?.isFeatured ?? false],
+      showPrice: [c?.showPrice ?? true],
     });
   }
 

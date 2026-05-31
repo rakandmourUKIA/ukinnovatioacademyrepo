@@ -11,4 +11,5 @@ public sealed class Course : Entity
     public decimal Price { get; set; }
     public int DurationHours { get; set; }
     public bool IsFeatured { get; set; }
+    public bool ShowPrice { get; set; } = true;
 }

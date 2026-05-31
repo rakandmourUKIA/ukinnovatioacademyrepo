@@ -7,7 +7,8 @@ public sealed record CreateCourseRequest(
     string Category,
     decimal Price,
     int DurationHours,
-    bool IsFeatured);
+    bool IsFeatured,
+    bool ShowPrice = true);
 
 public sealed record UpdateCourseRequest(
     string Title,
@@ -16,4 +17,5 @@ public sealed record UpdateCourseRequest(
     string Category,
     decimal Price,
     int DurationHours,
-    bool IsFeatured);
+    bool IsFeatured,
+    bool ShowPrice = true);

@@ -8,4 +8,5 @@ public sealed record CourseDto(
     string Category,
     decimal Price,
     int DurationHours,
-    bool IsFeatured);
+    bool IsFeatured,
+    bool ShowPrice);

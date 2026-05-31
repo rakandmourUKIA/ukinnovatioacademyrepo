@@ -46,7 +46,8 @@ public sealed class CoursesController(IApplicationDbContext dbContext) : Control
             Category = request.Category.Trim(),
             Price = request.Price,
             DurationHours = request.DurationHours,
-            IsFeatured = request.IsFeatured
+            IsFeatured = request.IsFeatured,
+            ShowPrice = request.ShowPrice
         };
 
         dbContext.Courses.Add(course);
@@ -72,6 +73,7 @@ public sealed class CoursesController(IApplicationDbContext dbContext) : Control
         course.Price = request.Price;
         course.DurationHours = request.DurationHours;
         course.IsFeatured = request.IsFeatured;
+        course.ShowPrice = request.ShowPrice;
 
         await dbContext.SaveChangesAsync(cancellationToken);
         return Ok(ToDto(course));
@@ -93,5 +95,5 @@ public sealed class CoursesController(IApplicationDbContext dbContext) : Control
     }
 
     private static CourseDto ToDto(Course course) =>
-        new(course.Id, course.Title, course.Slug, course.Summary, course.Category, course.Price, course.DurationHours, course.IsFeatured);
+        new(course.Id, course.Title, course.Slug, course.Summary, course.Category, course.Price, course.DurationHours, course.IsFeatured, course.ShowPrice);
 }
