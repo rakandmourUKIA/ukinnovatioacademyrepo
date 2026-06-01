@@ -44,6 +44,10 @@ export const adminRoutes: Routes = [
         path: 'submissions',
         loadComponent: () => import('./submissions/submissions-admin.component').then((m) => m.SubmissionsAdminComponent),
       },
+      {
+        path: 'help',
+        loadComponent: () => import('./help/help.component').then((m) => m.AdminHelpComponent),
+      },
     ],
   },
 ];

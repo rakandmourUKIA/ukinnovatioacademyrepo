@@ -152,6 +152,7 @@ export class AdminShellComponent {
     { path: '/admin/pages', label: 'Pages', icon: 'web' },
     { path: '/admin/ticker', label: 'Top strip', icon: 'campaign' },
     { path: '/admin/submissions', label: 'Contact form', icon: 'mail' },
+    { path: '/admin/help', label: 'Help & Learn', icon: 'help_outline' },
   ];
 
   logout() {
