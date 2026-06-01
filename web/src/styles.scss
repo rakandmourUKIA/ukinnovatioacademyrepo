@@ -81,6 +81,8 @@ p { text-wrap: pretty; }
 .rich-inline { display: inline; }
 .rich-inline p { display: inline; margin: 0; }
 .rich-inline > p:only-child { display: inline; }
+/* Angular strips inter-tag whitespace, so put it back between consecutive rich-inline spans (e.g. title line 1 + line 2) */
+.rich-inline + .rich-inline { margin-left: 0.3em; }
 
 /* rich-block: used for body / lead / paragraph content */
 .rich-block { color: var(--ink-2); }
