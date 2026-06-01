@@ -7,6 +7,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { AdminCourse, CourseInput } from './admin-courses.service';
 import { AdminCategoriesService, AdminCategory } from '../categories/admin-categories.service';
@@ -14,6 +15,10 @@ import { AdminCategoriesService, AdminCategory } from '../categories/admin-categ
 export interface CourseDialogData {
   course: AdminCourse | null;
 }
+
+const MAX_WIDTH = 1200;
+const JPEG_QUALITY = 0.85;
+const MAX_INPUT_BYTES = 10 * 1024 * 1024; // 10MB raw upload limit
 
 @Component({
   selector: 'app-course-form-dialog',
@@ -71,6 +76,32 @@ export interface CourseDialogData {
             <input matInput type="number" min="0" step="1" formControlName="durationHours" required />
           </mat-form-field>
 
+          <div class="full image-block">
+            <span class="lbl">Course image</span>
+            <p class="hint">Replaces the letter glyph on course cards. JPG / PNG / WebP — auto-resized to {{ MAX_WIDTH }}px wide. Recommended: a clean landscape photo.</p>
+            <div class="image-row">
+              <div class="image-preview" [class.empty]="!imageUrl()">
+                @if (imageUrl()) {
+                  <img [src]="imageUrl()" alt="Course image preview" />
+                } @else {
+                  <mat-icon>image</mat-icon>
+                }
+              </div>
+              <div class="image-actions">
+                <button mat-stroked-button type="button" (click)="fileInput.click()" [disabled]="processing()">
+                  <mat-icon>upload</mat-icon>
+                  {{ processing() ? 'Processing…' : (imageUrl() ? 'Replace' : 'Upload') }}
+                </button>
+                @if (imageUrl()) {
+                  <button mat-stroked-button color="warn" type="button" (click)="clearImage()">
+                    <mat-icon>delete</mat-icon> Remove
+                  </button>
+                }
+              </div>
+              <input #fileInput type="file" accept="image/*" (change)="onFile($event)" hidden />
+            </div>
+          </div>
+
           <mat-slide-toggle formControlName="isFeatured" class="full toggle">
             Featured on homepage
           </mat-slide-toggle>
@@ -82,7 +113,7 @@ export interface CourseDialogData {
       </mat-dialog-content>
       <mat-dialog-actions align="end">
         <button mat-button type="button" (click)="dialogRef.close()">Cancel</button>
-        <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">
+        <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || processing()">
           {{ data.course ? 'Save changes' : 'Create' }}
         </button>
       </mat-dialog-actions>
@@ -100,12 +131,36 @@ export interface CourseDialogData {
       .grid { grid-template-columns: 1fr; }
       .half { grid-column: 1 / -1; }
     }
+
+    .image-block { display: grid; gap: 6px; padding: 6px 0 2px; }
+    .image-block .lbl { font-size: 13px; color: var(--ink-2); font-weight: 500; }
+    .image-block .hint { font-size: 12px; color: var(--ink-3); margin: 0 0 8px; line-height: 1.45; }
+    .image-row {
+      display: grid; grid-template-columns: 160px 1fr;
+      gap: 14px; align-items: start;
+    }
+    .image-preview {
+      width: 160px; height: 100px;
+      border-radius: 10px; overflow: hidden;
+      background: var(--bg-2); border: 1px solid var(--line);
+      display: grid; place-items: center;
+    }
+    .image-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .image-preview.empty mat-icon { font-size: 32px; width: 32px; height: 32px; color: var(--ink-4); }
+    .image-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .image-actions button mat-icon { margin-right: 4px; font-size: 18px; }
   `],
 })
 export class CourseFormDialogComponent implements OnInit {
   form;
+  readonly MAX_WIDTH = MAX_WIDTH;
+
   private categoriesApi = inject(AdminCategoriesService);
+  private snack = inject(MatSnackBar);
   categories = signal<AdminCategory[]>([]);
+
+  imageUrl = signal<string | null>(null);
+  processing = signal(false);
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: CourseDialogData,
@@ -123,6 +178,7 @@ export class CourseFormDialogComponent implements OnInit {
       isFeatured: [c?.isFeatured ?? false],
       showPrice: [c?.showPrice ?? true],
     });
+    this.imageUrl.set(c?.imageUrl ?? null);
   }
 
   ngOnInit() {
@@ -132,6 +188,35 @@ export class CourseFormDialogComponent implements OnInit {
     });
   }
 
+  async onFile(ev: Event) {
+    const file = (ev.target as HTMLInputElement).files?.[0];
+    (ev.target as HTMLInputElement).value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      this.snack.open('Please choose an image file (JPG, PNG or WebP).', 'Dismiss', { duration: 4000 });
+      return;
+    }
+    if (file.size > MAX_INPUT_BYTES) {
+      this.snack.open('Image is larger than 10MB. Please pick a smaller file.', 'Dismiss', { duration: 4000 });
+      return;
+    }
+
+    this.processing.set(true);
+    try {
+      const dataUrl = await resizeImage(file, MAX_WIDTH, JPEG_QUALITY);
+      this.imageUrl.set(dataUrl);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Could not read image.';
+      this.snack.open('Image failed: ' + message, 'Dismiss', { duration: 4000 });
+    } finally {
+      this.processing.set(false);
+    }
+  }
+
+  clearImage() {
+    this.imageUrl.set(null);
+  }
+
   save() {
     if (this.form.invalid) return;
     const raw = this.form.getRawValue();
@@ -139,6 +224,46 @@ export class CourseFormDialogComponent implements OnInit {
       ...raw,
       price: Number(raw.price),
       durationHours: Number(raw.durationHours),
+      imageUrl: this.imageUrl(),
     });
   }
+}
+
+/** Resize an image file to a max width, encode as JPEG, return data URL. */
+async function resizeImage(file: File, maxWidth: number, quality: number): Promise<string> {
+  const originalUrl = await readAsDataUrl(file);
+  const img = await loadImage(originalUrl);
+
+  const ratio = Math.min(1, maxWidth / img.naturalWidth);
+  const w = Math.max(1, Math.round(img.naturalWidth * ratio));
+  const h = Math.max(1, Math.round(img.naturalHeight * ratio));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas not supported.');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(img, 0, 0, w, h);
+
+  return canvas.toDataURL('image/jpeg', quality);
+}
+
+function readAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(new Error('Could not read file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('Could not decode image.'));
+    img.src = src;
+  });
 }

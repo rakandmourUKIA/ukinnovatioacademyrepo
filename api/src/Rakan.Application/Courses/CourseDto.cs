@@ -9,4 +9,5 @@ public sealed record CourseDto(
     decimal Price,
     int DurationHours,
     bool IsFeatured,
-    bool ShowPrice);
+    bool ShowPrice,
+    string? ImageUrl);

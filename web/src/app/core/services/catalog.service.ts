@@ -13,6 +13,7 @@ export interface ApiCourse {
   durationHours: number;
   isFeatured: boolean;
   showPrice?: boolean;
+  imageUrl?: string | null;
 }
 
 export interface ApiCategory {
@@ -31,6 +32,7 @@ export interface CourseCard extends ApiCourse {
   tone: Tone;
   glyph: string;
   tag: string;
+  imageUrl: string | null;
 }
 
 const TONES: Tone[] = ['navy', 'blue', 'amber', 'teal', 'ink', 'cream'];
@@ -67,6 +69,7 @@ export function toCard(c: ApiCourse): CourseCard {
   const showPrice = c.showPrice !== false;
   return {
     ...c,
+    imageUrl: c.imageUrl ?? null,
     priceLabel: showPrice && c.price > 0 ? '£' + Math.round(c.price).toLocaleString('en-GB') : 'Enquire',
     durationLabel: durationLabel(c.durationHours),
     tone: toneFor(c.category),

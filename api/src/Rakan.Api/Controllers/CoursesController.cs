@@ -47,7 +47,8 @@ public sealed class CoursesController(IApplicationDbContext dbContext) : Control
             Price = request.Price,
             DurationHours = request.DurationHours,
             IsFeatured = request.IsFeatured,
-            ShowPrice = request.ShowPrice
+            ShowPrice = request.ShowPrice,
+            ImageUrl = string.IsNullOrWhiteSpace(request.ImageUrl) ? null : request.ImageUrl
         };
 
         dbContext.Courses.Add(course);
@@ -74,6 +75,7 @@ public sealed class CoursesController(IApplicationDbContext dbContext) : Control
         course.DurationHours = request.DurationHours;
         course.IsFeatured = request.IsFeatured;
         course.ShowPrice = request.ShowPrice;
+        course.ImageUrl = string.IsNullOrWhiteSpace(request.ImageUrl) ? null : request.ImageUrl;
 
         await dbContext.SaveChangesAsync(cancellationToken);
         return Ok(ToDto(course));
@@ -95,5 +97,5 @@ public sealed class CoursesController(IApplicationDbContext dbContext) : Control
     }
 
     private static CourseDto ToDto(Course course) =>
-        new(course.Id, course.Title, course.Slug, course.Summary, course.Category, course.Price, course.DurationHours, course.IsFeatured, course.ShowPrice);
+        new(course.Id, course.Title, course.Slug, course.Summary, course.Category, course.Price, course.DurationHours, course.IsFeatured, course.ShowPrice, course.ImageUrl);
 }

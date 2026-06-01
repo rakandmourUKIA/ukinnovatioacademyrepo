@@ -15,6 +15,7 @@ public sealed class CourseConfiguration : IEntityTypeConfiguration<Course>
         builder.Property(course => course.Summary).HasMaxLength(800).IsRequired();
         builder.Property(course => course.Category).HasMaxLength(120).IsRequired();
         builder.Property(course => course.Price).HasPrecision(10, 2);
+        builder.Property(course => course.ImageUrl).HasColumnType("text");
         builder.HasIndex(course => course.Slug).IsUnique();
     }
 }

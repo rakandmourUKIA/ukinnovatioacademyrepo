@@ -75,10 +75,15 @@ import { CatalogService, CourseCard, ApiCategory } from '../../core/services/cat
             <div class="courses" data-style="classic">
               <a *ngFor="let c of filtered()" class="card" data-style="classic" routerLink="/contact">
                 <div class="thumb">
-                  <div class="thumb-fill" [attr.data-tone]="c.tone">
-                    <div class="glyph">{{ c.glyph }}</div>
+                  @if (c.imageUrl) {
+                    <img class="thumb-img" [src]="c.imageUrl" [alt]="c.title" />
                     <span class="tag" *ngIf="c.tag">{{ c.tag }}</span>
-                  </div>
+                  } @else {
+                    <div class="thumb-fill" [attr.data-tone]="c.tone">
+                      <div class="glyph">{{ c.glyph }}</div>
+                      <span class="tag" *ngIf="c.tag">{{ c.tag }}</span>
+                    </div>
+                  }
                 </div>
                 <div class="body">
                   <div class="meta-row">

@@ -13,6 +13,7 @@ export interface AdminCourse {
   durationHours: number;
   isFeatured: boolean;
   showPrice: boolean;
+  imageUrl: string | null;
 }
 
 export type CourseInput = Omit<AdminCourse, 'id'>;

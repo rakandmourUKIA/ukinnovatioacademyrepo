@@ -143,6 +143,7 @@ public sealed class DatabaseSeeder(
             CREATE UNIQUE INDEX IF NOT EXISTS "IX_courses_Slug" ON courses ("Slug");
 
             ALTER TABLE courses ADD COLUMN IF NOT EXISTS "ShowPrice" boolean NOT NULL DEFAULT true;
+            ALTER TABLE courses ADD COLUMN IF NOT EXISTS "ImageUrl" text NULL;
 
             CREATE TABLE IF NOT EXISTS categories (
                 "Id" uuid NOT NULL PRIMARY KEY,

@@ -12,4 +12,5 @@ public sealed class Course : Entity
     public int DurationHours { get; set; }
     public bool IsFeatured { get; set; }
     public bool ShowPrice { get; set; } = true;
+    public string? ImageUrl { get; set; }
 }

@@ -51,8 +51,15 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
             <th mat-header-cell *matHeaderCellDef>Title</th>
             <td mat-cell *matCellDef="let row">
               <div class="title-cell">
-                <span class="title">{{ row.title }}</span>
-                <span class="slug">/{{ row.slug }}</span>
+                @if (row.imageUrl) {
+                  <img class="row-thumb" [src]="row.imageUrl" alt="" />
+                } @else {
+                  <div class="row-thumb row-thumb-empty"><mat-icon>image</mat-icon></div>
+                }
+                <div class="title-text">
+                  <span class="title">{{ row.title }}</span>
+                  <span class="slug">/{{ row.slug }}</span>
+                </div>
               </div>
             </td>
           </ng-container>
@@ -128,9 +135,20 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
       margin-top: 16px;
     }
     table { width: 100%; }
-    .title-cell { display: flex; flex-direction: column; gap: 2px; }
+    .title-cell { display: flex; align-items: center; gap: 14px; }
+    .title-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .title-cell .title { font-weight: 500; color: var(--ink); }
     .title-cell .slug { font-family: var(--f-mono); font-size: 11px; color: var(--ink-3); }
+    .row-thumb {
+      width: 56px; height: 40px; border-radius: 6px;
+      object-fit: cover; background: var(--bg-2);
+      border: 1px solid var(--line); flex-shrink: 0;
+      display: block;
+    }
+    .row-thumb-empty {
+      display: grid; place-items: center; color: var(--ink-4);
+    }
+    .row-thumb-empty mat-icon { font-size: 20px; width: 20px; height: 20px; }
     .pill { font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; background: var(--bg-2); color: var(--ink-2); padding: 4px 10px; border-radius: 999px; }
     .pill-featured { background: color-mix(in oklab, var(--gold) 22%, white); color: var(--gold-deep); }
     .muted { color: var(--ink-3); }
