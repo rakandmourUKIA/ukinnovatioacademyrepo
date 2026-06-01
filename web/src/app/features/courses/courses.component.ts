@@ -73,7 +73,7 @@ import { CatalogService, CourseCard, ApiCategory } from '../../core/services/cat
             <div class="empty">No courses match these filters.</div>
           } @else {
             <div class="courses" data-style="classic">
-              <a *ngFor="let c of filtered()" class="card" data-style="classic" routerLink="/contact">
+              <a *ngFor="let c of filtered()" class="card" data-style="classic" [routerLink]="['/courses', c.slug]">
                 <div class="thumb">
                   @if (c.imageUrl) {
                     <img class="thumb-img" [src]="c.imageUrl" [alt]="c.title" />
@@ -90,7 +90,7 @@ import { CatalogService, CourseCard, ApiCategory } from '../../core/services/cat
                     <span class="pill">{{ c.category }}</span>
                   </div>
                   <h3>{{ c.title }}</h3>
-                  <p>{{ c.summary }}</p>
+                  <p>{{ c.cardText }}</p>
                   <div class="footer">
                     <span class="price">{{ c.priceLabel }}</span>
                     <span class="duration">{{ c.durationLabel }}</span>

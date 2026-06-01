@@ -8,6 +8,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { QuillModule } from 'ngx-quill';
 
 import { AdminCourse, CourseInput } from './admin-courses.service';
 import { AdminCategoriesService, AdminCategory } from '../categories/admin-categories.service';
@@ -32,6 +33,7 @@ const MAX_INPUT_BYTES = 10 * 1024 * 1024; // 10MB raw upload limit
     MatSlideToggleModule,
     MatSelectModule,
     MatIconModule,
+    QuillModule,
   ],
   template: `
     <h2 mat-dialog-title>{{ data.course ? 'Edit course' : 'New course' }}</h2>
@@ -62,9 +64,20 @@ const MAX_INPUT_BYTES = 10 * 1024 * 1024; // 10MB raw upload limit
           </mat-form-field>
 
           <mat-form-field appearance="outline" class="full">
-            <mat-label>Summary</mat-label>
-            <textarea matInput rows="3" formControlName="summary" required></textarea>
+            <mat-label>Tagline (shown on the card)</mat-label>
+            <textarea matInput rows="2" formControlName="tagline" maxlength="320"></textarea>
+            <mat-hint align="end">{{ form.controls.tagline.value?.length || 0 }} / 320 · aim for ~30 words</mat-hint>
           </mat-form-field>
+
+          <div class="full description-block">
+            <span class="lbl">Description (shown on the course detail page)</span>
+            <p class="hint">The full, rich-text description. Press Enter for a new paragraph; use the toolbar for headings, bold, italic, lists, links, etc.</p>
+            <quill-editor
+              class="quill"
+              formControlName="summary"
+              [styles]="{ 'min-height': '180px' }"
+            ></quill-editor>
+          </div>
 
           <mat-form-field appearance="outline" class="half">
             <mat-label>Price (GBP)</mat-label>
@@ -149,6 +162,19 @@ const MAX_INPUT_BYTES = 10 * 1024 * 1024; // 10MB raw upload limit
     .image-preview.empty mat-icon { font-size: 32px; width: 32px; height: 32px; color: var(--ink-4); }
     .image-actions { display: flex; gap: 10px; flex-wrap: wrap; }
     .image-actions button mat-icon { margin-right: 4px; font-size: 18px; }
+
+    .description-block { display: grid; gap: 6px; padding: 6px 0 2px; }
+    .description-block .lbl { font-size: 13px; color: var(--ink-2); font-weight: 500; }
+    .description-block .hint { font-size: 12px; color: var(--ink-3); margin: 0 0 8px; line-height: 1.45; }
+    :host ::ng-deep .ql-toolbar.ql-snow {
+      border: 1px solid var(--line); border-radius: 9px 9px 0 0; background: var(--bg);
+    }
+    :host ::ng-deep .ql-container.ql-snow {
+      border: 1px solid var(--line); border-top: 0; border-radius: 0 0 9px 9px;
+      font: inherit; font-size: 14px; background: white; color: var(--ink);
+    }
+    :host ::ng-deep .ql-editor { min-height: 160px; line-height: 1.55; }
+    :host ::ng-deep .ql-editor.ql-blank::before { color: var(--ink-3); font-style: normal; }
   `],
 })
 export class CourseFormDialogComponent implements OnInit {
@@ -171,7 +197,8 @@ export class CourseFormDialogComponent implements OnInit {
     this.form = this.fb.nonNullable.group({
       title: [c?.title ?? '', [Validators.required, Validators.maxLength(220)]],
       slug: [c?.slug ?? '', [Validators.required, Validators.maxLength(220)]],
-      summary: [c?.summary ?? '', [Validators.required, Validators.maxLength(2000)]],
+      tagline: [c?.tagline ?? '', [Validators.maxLength(320)]],
+      summary: [c?.summary ?? '', [Validators.required]],
       category: [c?.category ?? '', [Validators.required, Validators.maxLength(120)]],
       price: [c?.price ?? 0, [Validators.required, Validators.min(0)]],
       durationHours: [c?.durationHours ?? 0, [Validators.required, Validators.min(0)]],

@@ -8,7 +8,12 @@ export const routes: Routes = [
   },
   {
     path: 'courses',
+    pathMatch: 'full',
     loadComponent: () => import('./features/courses/courses.component').then((m) => m.CoursesComponent),
+  },
+  {
+    path: 'courses/:slug',
+    loadComponent: () => import('./features/course-detail/course-detail.component').then((m) => m.CourseDetailComponent),
   },
   {
     path: 'certificates',

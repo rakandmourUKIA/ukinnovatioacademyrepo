@@ -7,6 +7,7 @@ export interface ApiCourse {
   id: string;
   title: string;
   slug: string;
+  tagline: string;
   summary: string;
   category: string;
   price: number;
@@ -33,6 +34,7 @@ export interface CourseCard extends ApiCourse {
   glyph: string;
   tag: string;
   imageUrl: string | null;
+  cardText: string;  // tagline if present, else trimmed summary
 }
 
 const TONES: Tone[] = ['navy', 'blue', 'amber', 'teal', 'ink', 'cream'];
@@ -65,11 +67,22 @@ function durationLabel(hours: number): string {
   return `${hours} hrs`;
 }
 
+/** Strip HTML, collapse whitespace and cut to ~30 words for a card preview. */
+function summaryToTagline(html: string): string {
+  if (!html) return '';
+  const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const words = text.split(' ');
+  if (words.length <= 30) return text;
+  return words.slice(0, 30).join(' ') + '…';
+}
+
 export function toCard(c: ApiCourse): CourseCard {
   const showPrice = c.showPrice !== false;
+  const tagline = (c.tagline || '').trim();
   return {
     ...c,
     imageUrl: c.imageUrl ?? null,
+    cardText: tagline || summaryToTagline(c.summary),
     priceLabel: showPrice && c.price > 0 ? '£' + Math.round(c.price).toLocaleString('en-GB') : 'Enquire',
     durationLabel: durationLabel(c.durationHours),
     tone: toneFor(c.category),
@@ -86,6 +99,14 @@ export class CatalogService {
     return this.http
       .get<ApiCourse[]>(`${environment.apiUrl}/courses`)
       .pipe(map((list) => list.map(toCard)));
+  }
+
+  courseBySlug(slug: string): Observable<ApiCourse> {
+    return this.http.get<ApiCourse>(`${environment.apiUrl}/courses/by-slug/${slug}`);
+  }
+
+  submitCourseEnquiry(slug: string, body: { name: string; email: string; phone: string; message: string }): Observable<unknown> {
+    return this.http.post(`${environment.apiUrl}/courses/${slug}/enquiries`, body);
   }
 
   categories(): Observable<ApiCategory[]> {

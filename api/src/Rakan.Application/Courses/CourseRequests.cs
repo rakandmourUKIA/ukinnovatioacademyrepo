@@ -3,6 +3,7 @@ namespace Rakan.Application.Courses;
 public sealed record CreateCourseRequest(
     string Title,
     string Slug,
+    string Tagline,
     string Summary,
     string Category,
     decimal Price,
@@ -14,6 +15,7 @@ public sealed record CreateCourseRequest(
 public sealed record UpdateCourseRequest(
     string Title,
     string Slug,
+    string Tagline,
     string Summary,
     string Category,
     decimal Price,

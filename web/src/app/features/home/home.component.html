@@ -79,7 +79,7 @@
       <div class="rich-block" [innerHTML]="c('courses.subhead') | safeHtml"></div>
     </div>
     <div class="courses" [attr.data-style]="cardStyle()">
-      <a *ngFor="let course of courses()" class="card" [attr.data-style]="cardStyle()" routerLink="/courses">
+      <a *ngFor="let course of courses()" class="card" [attr.data-style]="cardStyle()" [routerLink]="['/courses', course.slug]">
         <div class="thumb">
           @if (course.imageUrl) {
             <img class="thumb-img" [src]="course.imageUrl" [alt]="course.title" />
@@ -96,7 +96,7 @@
             <span class="pill">{{ course.category }}</span>
           </div>
           <h3>{{ course.title }}</h3>
-          <p>{{ course.summary }}</p>
+          <p>{{ course.cardText }}</p>
           <div class="footer">
             <span class="price">{{ course.priceLabel }}</span>
             <span class="duration">{{ course.durationLabel }}</span>

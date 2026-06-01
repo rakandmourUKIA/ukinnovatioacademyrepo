@@ -34,6 +34,17 @@ public sealed class CoursesController(IApplicationDbContext dbContext) : Control
         return course is null ? NotFound() : Ok(course);
     }
 
+    [HttpGet("by-slug/{slug}")]
+    public async Task<ActionResult<CourseDto>> GetBySlug(string slug, CancellationToken cancellationToken)
+    {
+        var course = await dbContext.Courses
+            .Where(candidate => candidate.Slug == slug)
+            .Select(candidate => ToDto(candidate))
+            .SingleOrDefaultAsync(cancellationToken);
+
+        return course is null ? NotFound() : Ok(course);
+    }
+
     [Authorize]
     [HttpPost]
     public async Task<ActionResult<CourseDto>> Create(CreateCourseRequest request, CancellationToken cancellationToken)
@@ -42,7 +53,8 @@ public sealed class CoursesController(IApplicationDbContext dbContext) : Control
         {
             Title = request.Title.Trim(),
             Slug = request.Slug.Trim(),
-            Summary = request.Summary.Trim(),
+            Tagline = (request.Tagline ?? string.Empty).Trim(),
+            Summary = (request.Summary ?? string.Empty).Trim(),
             Category = request.Category.Trim(),
             Price = request.Price,
             DurationHours = request.DurationHours,
@@ -69,7 +81,8 @@ public sealed class CoursesController(IApplicationDbContext dbContext) : Control
 
         course.Title = request.Title.Trim();
         course.Slug = request.Slug.Trim();
-        course.Summary = request.Summary.Trim();
+        course.Tagline = (request.Tagline ?? string.Empty).Trim();
+        course.Summary = (request.Summary ?? string.Empty).Trim();
         course.Category = request.Category.Trim();
         course.Price = request.Price;
         course.DurationHours = request.DurationHours;
@@ -97,5 +110,5 @@ public sealed class CoursesController(IApplicationDbContext dbContext) : Control
     }
 
     private static CourseDto ToDto(Course course) =>
-        new(course.Id, course.Title, course.Slug, course.Summary, course.Category, course.Price, course.DurationHours, course.IsFeatured, course.ShowPrice, course.ImageUrl);
+        new(course.Id, course.Title, course.Slug, course.Tagline, course.Summary, course.Category, course.Price, course.DurationHours, course.IsFeatured, course.ShowPrice, course.ImageUrl);
 }

@@ -7,6 +7,7 @@ export interface AdminCourse {
   id: string;
   title: string;
   slug: string;
+  tagline: string;
   summary: string;
   category: string;
   price: number;

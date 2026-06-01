@@ -47,6 +47,7 @@ public sealed class DatabaseSeeder(
                 {
                     Title = "Applied Generative AI for Business Leaders",
                     Slug = "applied-generative-ai-for-business-leaders",
+                    Tagline = "Five-day intensive on LLMs, prompt engineering and AI governance for executive teams.",
                     Summary = "Five-day intensive on deploying LLMs, prompt engineering, and AI governance frameworks across your organisation.",
                     Category = "AI & Data",
                     Price = 2495,
@@ -57,6 +58,7 @@ public sealed class DatabaseSeeder(
                 {
                     Title = "PRINCE2 7 Practitioner Certification",
                     Slug = "prince2-7-practitioner-certification",
+                    Tagline = "Accredited PRINCE2 7 training with exam voucher and case-study workshops.",
                     Summary = "Master the latest PRINCE2 framework with our accredited training programme. Includes exam voucher and case-study workshops.",
                     Category = "Project Management",
                     Price = 1295,
@@ -67,6 +69,7 @@ public sealed class DatabaseSeeder(
                 {
                     Title = "IOSH Managing Safely",
                     Slug = "iosh-managing-safely",
+                    Tagline = "The UK's most popular health & safety course for line managers — practical and certificated.",
                     Summary = "The UK's most popular health and safety course for line managers. Practical, jargon-free, and certificated.",
                     Category = "Health and Safety",
                     Price = 695,
@@ -77,6 +80,7 @@ public sealed class DatabaseSeeder(
                 {
                     Title = "Python for Data Analysis and Visualisation",
                     Slug = "python-for-data-analysis-and-visualisation",
+                    Tagline = "Hands-on bootcamp in Pandas, NumPy and Plotly — build dashboards from real-world data.",
                     Summary = "Hands-on bootcamp covering Pandas, NumPy and Plotly. Walk away able to build dashboards from messy real-world data.",
                     Category = "Tech and Code",
                     Price = 1495,
@@ -87,6 +91,7 @@ public sealed class DatabaseSeeder(
                 {
                     Title = "Advanced Financial Modelling in Excel",
                     Slug = "advanced-financial-modelling-in-excel",
+                    Tagline = "Build three-statement models, DCFs and scenario analyses for finance professionals.",
                     Summary = "Build three-statement models, DCFs and scenario analyses. Designed for finance professionals who already know the basics.",
                     Category = "Finance",
                     Price = 1195,
@@ -97,6 +102,7 @@ public sealed class DatabaseSeeder(
                 {
                     Title = "Modern Leadership for Hybrid Teams",
                     Slug = "modern-leadership-for-hybrid-teams",
+                    Tagline = "Coaching, feedback and leading distributed teams — cohort-based with peer roundtables.",
                     Summary = "A blended programme on coaching, feedback, and leading distributed teams. Cohort-based with peer roundtables.",
                     Category = "Leadership",
                     Price = 1895,
@@ -144,6 +150,8 @@ public sealed class DatabaseSeeder(
 
             ALTER TABLE courses ADD COLUMN IF NOT EXISTS "ShowPrice" boolean NOT NULL DEFAULT true;
             ALTER TABLE courses ADD COLUMN IF NOT EXISTS "ImageUrl" text NULL;
+            ALTER TABLE courses ADD COLUMN IF NOT EXISTS "Tagline" character varying(320) NOT NULL DEFAULT '';
+            ALTER TABLE courses ALTER COLUMN "Summary" TYPE text;
 
             CREATE TABLE IF NOT EXISTS categories (
                 "Id" uuid NOT NULL PRIMARY KEY,
@@ -195,6 +203,21 @@ public sealed class DatabaseSeeder(
             );
 
             CREATE UNIQUE INDEX IF NOT EXISTS "IX_users_Email" ON users ("Email");
+
+            CREATE TABLE IF NOT EXISTS course_enquiries (
+                "Id" uuid NOT NULL PRIMARY KEY,
+                "CourseId" uuid NOT NULL,
+                "CourseTitle" character varying(220) NOT NULL,
+                "CourseSlug" character varying(220) NOT NULL,
+                "Name" character varying(140) NOT NULL,
+                "Email" character varying(220) NOT NULL,
+                "Phone" character varying(60) NOT NULL,
+                "Message" character varying(4000) NOT NULL,
+                "CreatedAtUtc" timestamp with time zone NOT NULL,
+                "UpdatedAtUtc" timestamp with time zone NULL
+            );
+            CREATE INDEX IF NOT EXISTS "IX_course_enquiries_CourseId" ON course_enquiries ("CourseId");
+            CREATE INDEX IF NOT EXISTS "IX_course_enquiries_CreatedAtUtc" ON course_enquiries ("CreatedAtUtc");
 
             CREATE TABLE IF NOT EXISTS people (
                 "Id" uuid NOT NULL PRIMARY KEY,
