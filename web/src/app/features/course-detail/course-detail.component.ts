@@ -59,36 +59,17 @@ import { SafeHtmlPipe } from '../../shared/safe-html.pipe';
         </div>
       </section>
 
-      <!-- DESCRIPTION -->
-      <section class="cd-body">
-        <div class="wrap cd-body-grid">
-          <div>
+      <!-- DESCRIPTION (only shown when there is meaningful content beyond the tagline) -->
+      @if (hasDescription()) {
+        <section class="cd-desc">
+          <div class="wrap">
             <span class="eyebrow">About this programme</span>
-            <h2><em>What you will learn.</em></h2>
             <div class="rich-block cd-description" [innerHTML]="course()!.summary | safeHtml"></div>
           </div>
-          <aside class="cd-side">
-            <div class="cd-side-card">
-              <span class="eyebrow" style="color:var(--gold)">At a glance</span>
-              <div class="cd-stat">
-                <span class="k">Category</span>
-                <span class="v">{{ course()!.category }}</span>
-              </div>
-              <div class="cd-stat">
-                <span class="k">Duration</span>
-                <span class="v">{{ durationLabel() }}</span>
-              </div>
-              <div class="cd-stat">
-                <span class="k">Investment</span>
-                <span class="v price">{{ priceLabel() }}</span>
-              </div>
-              <a class="btn btn-gold btn-lg" href="#enquire" style="width:100%;margin-top:8px">Enquire now</a>
-            </div>
-          </aside>
-        </div>
-      </section>
+        </section>
+      }
 
-      <!-- ENQUIRY FORM -->
+      <!-- ENQUIRY FORM (now the prominent middle/main CTA) -->
       <section id="enquire" class="cd-enquiry">
         <div class="wrap cd-enquiry-grid">
           <div class="cd-enquiry-copy">
@@ -96,12 +77,24 @@ import { SafeHtmlPipe } from '../../shared/safe-html.pipe';
             <h2>Tell us about <em>your team.</em></h2>
             <p>Share a few details and we will get back to you within one working day with cohort dates, a tailored programme outline and pricing options.</p>
             <div class="cd-enquiry-direct">
-              <span>Or contact us directly:</span>
+              <span>Or contact us directly</span>
               <a href="mailto:Info&#64;ukinnovationacademy.co.uk">Info&#64;ukinnovationacademy.co.uk</a>
             </div>
           </div>
 
           <form class="cd-enquiry-form" [formGroup]="form" (ngSubmit)="submit()">
+            <div class="cd-enquiry-context">
+              <span class="cdec-label">Enquiring about</span>
+              <span class="cdec-title">{{ course()!.title }}</span>
+              <span class="cdec-meta">
+                <span>{{ course()!.category }}</span>
+                <span aria-hidden="true">·</span>
+                <span>{{ durationLabel() }}</span>
+                <span aria-hidden="true">·</span>
+                <span>{{ priceLabel() }}</span>
+              </span>
+            </div>
+
             <div class="field">
               <label for="name">Name</label>
               <input id="name" formControlName="name" autocomplete="name" />
@@ -205,24 +198,17 @@ import { SafeHtmlPipe } from '../../shared/safe-html.pipe';
       color: var(--gold); opacity: 0.85;
     }
 
-    /* DESCRIPTION */
-    .cd-body { padding: clamp(40px, 6vw, 88px) 0; }
-    .cd-body-grid {
-      display: grid; grid-template-columns: 1.5fr 1fr;
-      gap: clamp(32px, 4vw, 64px); align-items: start;
+    /* DESCRIPTION — full-width clean block, only when there's real content */
+    .cd-desc {
+      padding: clamp(36px, 5vw, 72px) 0;
     }
-    @media (max-width: 900px) { .cd-body-grid { grid-template-columns: 1fr; } }
-    .cd-body h2 {
-      font-family: var(--f-display);
-      font-size: clamp(30px, 3.6vw, 48px);
-      letter-spacing: -0.025em; line-height: 1.05; margin: 14px 0 26px;
-      font-weight: 500;
-    }
-    .cd-body h2 em { font-style: italic; font-weight: 400; color: var(--gold-deep); }
-    .cd-description { font-size: 16px; color: var(--ink-2); line-height: 1.7; max-width: 70ch; }
+    .cd-desc .eyebrow { margin-bottom: 18px; }
+    .cd-description { font-size: 16.5px; color: var(--ink-2); line-height: 1.7; max-width: 72ch; }
     .cd-description p { margin: 0 0 16px; }
     .cd-description p:last-child { margin-bottom: 0; }
-    .cd-description h2, .cd-description h3 { color: var(--ink); margin: 24px 0 10px; line-height: 1.2; }
+    .cd-description h2, .cd-description h3 { color: var(--ink); margin: 24px 0 10px; line-height: 1.2; font-family: var(--f-display); font-weight: 500; }
+    .cd-description h2 { font-size: 26px; letter-spacing: -0.02em; }
+    .cd-description h3 { font-size: 20px; letter-spacing: -0.015em; }
     .cd-description ul, .cd-description ol { padding-left: 1.4em; margin: 0 0 16px; }
     .cd-description li { margin: 0 0 6px; }
     .cd-description a { color: var(--primary); text-decoration: underline; }
@@ -231,29 +217,6 @@ import { SafeHtmlPipe } from '../../shared/safe-html.pipe';
       padding: 4px 0 4px 16px;
       margin: 16px 0; color: var(--ink); font-style: italic;
     }
-
-    .cd-side { position: sticky; top: 96px; }
-    @media (max-width: 900px) { .cd-side { position: static; } }
-    .cd-side-card {
-      background: var(--ink); color: white;
-      border-radius: 18px; padding: 28px 30px;
-      display: grid; gap: 14px;
-      position: relative; overflow: hidden;
-    }
-    .cd-side-card::before {
-      content: ""; position: absolute; inset: -20% -20% auto auto;
-      width: 60%; aspect-ratio: 1;
-      background: radial-gradient(circle, color-mix(in oklab, var(--gold) 25%, transparent), transparent 65%);
-      pointer-events: none;
-    }
-    .cd-stat { display: grid; gap: 4px; position: relative; }
-    .cd-stat .k {
-      font-family: var(--f-mono); font-size: 10px;
-      letter-spacing: 0.14em; text-transform: uppercase;
-      color: oklch(0.72 0.03 260);
-    }
-    .cd-stat .v { font-size: 15px; color: white; }
-    .cd-stat .v.price { font-family: var(--f-display); font-size: 30px; letter-spacing: -0.02em; color: var(--gold); }
 
     /* ENQUIRY */
     .cd-enquiry {
@@ -288,6 +251,43 @@ import { SafeHtmlPipe } from '../../shared/safe-html.pipe';
       border-radius: 18px; padding: clamp(24px, 3vw, 36px);
       display: grid; gap: 16px;
     }
+    .cd-enquiry-context {
+      display: grid; gap: 6px;
+      padding: 16px 18px;
+      background: var(--ink);
+      color: white;
+      border-radius: 12px;
+      margin-bottom: 6px;
+      position: relative; overflow: hidden;
+    }
+    .cd-enquiry-context::before {
+      content: ""; position: absolute;
+      inset: -30% -20% auto auto;
+      width: 50%; aspect-ratio: 1;
+      background: radial-gradient(circle, color-mix(in oklab, var(--gold) 25%, transparent), transparent 65%);
+      pointer-events: none;
+    }
+    .cdec-label {
+      font-family: var(--f-mono); font-size: 10px;
+      letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--gold);
+      position: relative;
+    }
+    .cdec-title {
+      font-family: var(--f-display);
+      font-size: 19px; font-weight: 500;
+      letter-spacing: -0.015em; line-height: 1.2;
+      color: white;
+      position: relative;
+    }
+    .cdec-meta {
+      display: flex; gap: 8px; flex-wrap: wrap;
+      color: oklch(0.78 0.02 260);
+      font-size: 12.5px;
+      font-family: var(--f-mono); letter-spacing: 0.04em;
+      position: relative;
+    }
+    .cdec-meta > span[aria-hidden] { color: oklch(0.5 0.02 260); }
     .field { display: grid; gap: 6px; }
     .field label {
       font-family: var(--f-mono); font-size: 11px;
@@ -350,6 +350,19 @@ export class CourseDetailComponent implements OnInit {
     const words = c.category.replace(/&/g, ' ').split(/\s+/).filter(Boolean);
     if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
     return c.title.slice(0, 2).toUpperCase();
+  }
+
+  /** Show the full description section only when it has substantial content
+   *  beyond the tagline — keeps short, one-liner courses from feeling padded. */
+  hasDescription(): boolean {
+    const c = this.course();
+    if (!c) return false;
+    const plain = (c.summary || '').replace(/<[^>]+>/g, '').trim();
+    if (plain.length === 0) return false;
+    // Treat short single-line copy that mirrors the tagline as not worth a section
+    const tagline = (c.tagline || '').trim().toLowerCase();
+    if (tagline && plain.toLowerCase() === tagline) return false;
+    return plain.length >= 80;
   }
 
   ngOnInit() {
