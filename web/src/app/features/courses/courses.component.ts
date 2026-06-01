@@ -74,9 +74,10 @@ import { CatalogService, CourseCard, ApiCategory } from '../../core/services/cat
           } @else {
             <div class="courses" data-style="classic">
               <a *ngFor="let c of filtered()" class="card" data-style="classic" [routerLink]="['/courses', c.slug]">
-                <div class="thumb">
+                <div class="thumb" [class.thumb-photo]="c.imageUrl">
                   @if (c.imageUrl) {
                     <img class="thumb-img" [src]="c.imageUrl" [alt]="c.title" />
+                    <span class="thumb-shade"></span>
                     <span class="tag" *ngIf="c.tag">{{ c.tag }}</span>
                   } @else {
                     <div class="thumb-fill" [attr.data-tone]="c.tone">

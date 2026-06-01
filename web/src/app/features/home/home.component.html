@@ -80,9 +80,10 @@
     </div>
     <div class="courses" [attr.data-style]="cardStyle()">
       <a *ngFor="let course of courses()" class="card" [attr.data-style]="cardStyle()" [routerLink]="['/courses', course.slug]">
-        <div class="thumb">
+        <div class="thumb" [class.thumb-photo]="course.imageUrl">
           @if (course.imageUrl) {
             <img class="thumb-img" [src]="course.imageUrl" [alt]="course.title" />
+            <span class="thumb-shade"></span>
             <span class="tag" *ngIf="course.tag">{{ course.tag }}</span>
           } @else {
             <div class="thumb-fill" [attr.data-tone]="course.tone">

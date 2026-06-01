@@ -727,13 +727,32 @@ section + section { padding-top: 0; }
 .card[data-style="editorial"] .duration { color: var(--ink-3); font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
 .card[data-style="editorial"] .thumb { display: none; }
 
-.thumb { position: relative; }
+.thumb { position: relative; overflow: hidden; }
 .thumb-img {
   width: 100%; height: 100%;
   object-fit: cover;
   display: block;
+  transition: transform 0.55s cubic-bezier(.2,.7,.3,1);
+  will-change: transform;
 }
+.card:hover .thumb-img { transform: scale(1.045); }
+
+/* soft bottom gradient over photos — anchors the image to the card body */
+.thumb-shade {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 55%;
+  background:
+    linear-gradient(to top, rgba(8, 12, 30, 0.55) 0%, rgba(8, 12, 30, 0) 70%);
+  pointer-events: none;
+}
+
+/* photo thumbs sit on a dark base so the rounded card corner doesn't look
+   bare while the image is loading */
+.thumb.thumb-photo { background: oklch(0.16 0.04 260); }
+
 .card[data-style="minimal"] .thumb-img { border-radius: 12px; }
+.card[data-style="minimal"] .thumb-shade { display: none; }
 
 .thumb-fill {
   width: 100%; height: 100%;
@@ -757,12 +776,16 @@ section + section { padding-top: 0; }
   position: absolute; inset: auto auto 14px 14px;
   font-family: var(--f-mono); font-size: 10px;
   text-transform: uppercase; letter-spacing: 0.1em;
-  background: rgba(0,0,0,0.55);
+  background: rgba(15, 20, 40, 0.55);
   color: white;
-  padding: 5px 10px; border-radius: 999px;
-  backdrop-filter: blur(8px);
+  padding: 5px 11px; border-radius: 999px;
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.45);
+  z-index: 1;
 }
-.thumb-fill .tag { background: rgba(255,255,255,0.15); }
+.thumb-fill .tag { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.15); }
 .thumb-fill[data-tone="cream"] .tag { background: oklch(0.22 0.07 260 / 0.1); color: inherit; }
 .thumb-fill .next-cohort {
   position: absolute; inset: 14px 14px auto auto;
