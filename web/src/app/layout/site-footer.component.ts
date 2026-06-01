@@ -60,8 +60,6 @@ const DEFAULTS: Record<string, string> = {
               <li><a routerLink="/our-people">Our People</a></li>
               <li><a routerLink="/presence">Centres</a></li>
               <li><a routerLink="/visitor-map">Visitor map</a></li>
-              <li><a href="#">Careers</a></li>
-              <li><a href="#">Press</a></li>
             </ul>
           </div>
           <div class="footer-col">
