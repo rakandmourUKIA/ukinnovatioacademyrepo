@@ -4,13 +4,15 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
 import { SiteFooterComponent } from './layout/site-footer.component';
 import { SiteHeaderComponent } from './layout/site-header.component';
+import { PreviewBannerComponent } from './shared/preview-banner.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, SiteHeaderComponent, SiteFooterComponent],
+  imports: [RouterOutlet, SiteHeaderComponent, SiteFooterComponent, PreviewBannerComponent],
   template: `
     @if (showPublicChrome()) {
+      <app-preview-banner />
       <app-site-header />
     }
     <main>

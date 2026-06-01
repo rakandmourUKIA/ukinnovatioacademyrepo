@@ -9,6 +9,21 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 import { AdminPagesService } from './admin-pages.service';
 import { getPageDef, PageField } from './page-fields';
+import { PageContentService } from '../../core/services/page-content.service';
+
+const PAGE_TO_PATH: Record<string, string> = {
+  home: '/',
+  about: '/about',
+  contact: '/contact',
+  certificates: '/certificates',
+  services: '/services',
+  sectors: '/sectors',
+  partner: '/partner',
+  presence: '/presence',
+  consultancy: '/consultancy',
+  faq: '/faq',
+  footer: '/',
+};
 
 @Component({
   selector: 'app-page-edit',
@@ -27,6 +42,9 @@ import { getPageDef, PageField } from './page-fields';
       <div class="head-actions">
         <button mat-stroked-button (click)="resetToDefaults()" [disabled]="loading() || saving()">
           <mat-icon>undo</mat-icon> Reset to defaults
+        </button>
+        <button mat-stroked-button color="accent" (click)="preview()" [disabled]="loading() || saving()">
+          <mat-icon>visibility</mat-icon> Preview
         </button>
         <button mat-flat-button color="primary" (click)="save()" [disabled]="loading() || saving()">
           <mat-icon>save</mat-icon> {{ saving() ? 'Saving…' : 'Save changes' }}
@@ -162,7 +180,11 @@ export class PageEditComponent implements OnInit {
     if (this.saving()) return;
     this.saving.set(true);
     this.api.save(this.key(), this.values).subscribe({
-      next: () => { this.saving.set(false); this.snack.open('Saved — refresh the public page to see changes.', 'Dismiss', { duration: 3000 }); },
+      next: () => {
+        this.saving.set(false);
+        PageContentService.clearPreview(this.key());
+        this.snack.open('Saved — refresh the public page to see changes.', 'Dismiss', { duration: 3000 });
+      },
       error: (err) => { this.saving.set(false); this.snack.open('Save failed: ' + (err?.error?.message || err.message), 'Dismiss', { duration: 5000 }); },
     });
   }
@@ -172,5 +194,14 @@ export class PageEditComponent implements OnInit {
     if (!d) return;
     this.values = { ...d.defaults };
     this.snack.open('Reverted to defaults — click Save to publish.', 'Dismiss', { duration: 3000 });
+  }
+
+  preview() {
+    const key = this.key();
+    PageContentService.stashPreview(key, this.values);
+    const path = PAGE_TO_PATH[key] ?? '/';
+    const url = `${window.location.origin}${path}?preview=1`;
+    window.open(url, '_blank', 'noopener');
+    this.snack.open('Preview opened in a new tab — your edits are NOT saved yet.', 'Dismiss', { duration: 3500 });
   }
 }
