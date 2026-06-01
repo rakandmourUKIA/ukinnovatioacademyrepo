@@ -1,6 +1,33 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { PageContentService } from '../../core/services/page-content.service';
+
+const DEFAULTS: Record<string, string> = {
+  'intro.eyebrow': 'Executive Summary',
+  'intro.titleLine1': 'About',
+  'intro.titleLine2': 'UK Innovation Academy.',
+  'intro.lead': 'UK Innovation Academy (UKIA) is a United Kingdom–based international organisation at the forefront of executive education, professional development, strategic advisory, and innovation-led transformation.',
+  'story.eyebrow': 'Who we are',
+  'story.titleLine1': 'Excellence',
+  'story.titleLine2': 'without borders.',
+  'story.para1': 'Founded as the international expansion of PCT Group — established in Jordan in 2011 — UKIA brings together decades of cross-sector expertise with UK standards of excellence to deliver programmes and solutions that are globally relevant and locally impactful.',
+  'story.para2': 'The Academy partners with governments, universities, multinational corporations, and professional communities across the United Kingdom, the Middle East, and international markets to deliver high-impact outcomes that strengthen capability, advance institutional performance, and accelerate sustainable growth.',
+  'story.para3': 'UKIA is an official member of the Cisco Networking Academy programme, enabling access to internationally recognised digital learning pathways and jointly awarded certifications in AI, cybersecurity, data science, and digital transformation.',
+  'cisco.eyebrow': 'Official Cisco Networking Academy Partner',
+  'cisco.body': 'Participants in UKIA programmes receive a jointly recognised certificate from both Cisco Networking Academy and UK Innovation Academy — providing credentials with global professional standing.',
+  'mission.body': 'To empower individuals and organisations through world-class training, strategic advisory, and innovation-driven solutions that deliver sustainable and measurable impact.',
+  'vision.body': 'To be a globally recognised, UK-based leader in learning, advisory, and transformation — shaping the future of organisations and economies through excellence.',
+  'values.list': 'Excellence, Integrity, Innovation, Partnership, Impact',
+  'cta.eyebrow': 'Engage with UKIA',
+  'cta.titleLine1': 'Invest in',
+  'cta.titleLine2': 'transformational excellence.',
+  'cta.body': 'We welcome conversations with institutional leaders, senior executives, and decision-makers ready to discuss bespoke partnerships and strategic advisory.',
+  'cta.primaryLabel': 'Contact our team',
+  'cta.primaryHref': '/contact',
+  'cta.secondaryLabel': 'Explore programmes',
+  'cta.secondaryHref': '/courses',
+};
 
 @Component({
   selector: 'app-about',
@@ -9,40 +36,40 @@ import { RouterLink } from '@angular/router';
   template: `
     <section class="page-intro">
       <div class="wrap intro-copy">
-        <span class="eyebrow">Executive Summary</span>
-        <h1>About <em>UK Innovation Academy</em>.</h1>
-        <p>UK Innovation Academy (UKIA) is a United Kingdom–based international organisation at the forefront of executive education, professional development, strategic advisory, and innovation-led transformation.</p>
+        <span class="eyebrow">{{ c('intro.eyebrow') }}</span>
+        <h1>{{ c('intro.titleLine1') }} <em>{{ c('intro.titleLine2') }}</em></h1>
+        <p>{{ c('intro.lead') }}</p>
       </div>
     </section>
 
     <section id="about">
       <div class="wrap about">
         <div>
-          <span class="eyebrow">Who we are</span>
-          <h2 style="margin-top:18px">Excellence <em>without borders</em>.</h2>
-          <p>Founded as the international expansion of PCT Group — established in Jordan in 2011 — UKIA brings together decades of cross-sector expertise with UK standards of excellence to deliver programmes and solutions that are globally relevant and locally impactful.</p>
-          <p style="margin-top:16px">The Academy partners with governments, universities, multinational corporations, and professional communities across the United Kingdom, the Middle East, and international markets to deliver high-impact outcomes that strengthen capability, advance institutional performance, and accelerate sustainable growth.</p>
-          <p style="margin-top:16px">UKIA is an official member of the Cisco Networking Academy programme, enabling access to internationally recognised digital learning pathways and jointly awarded certifications in AI, cybersecurity, data science, and digital transformation.</p>
+          <span class="eyebrow">{{ c('story.eyebrow') }}</span>
+          <h2 style="margin-top:18px">{{ c('story.titleLine1') }} <em>{{ c('story.titleLine2') }}</em></h2>
+          <p>{{ c('story.para1') }}</p>
+          <p style="margin-top:16px">{{ c('story.para2') }}</p>
+          <p style="margin-top:16px">{{ c('story.para3') }}</p>
 
           <div class="cisco-callout">
-            <span class="eyebrow" style="color:var(--gold)">Official Cisco Networking Academy Partner</span>
-            <p>Participants in UKIA programmes receive a jointly recognised certificate from both Cisco Networking Academy and UK Innovation Academy — providing credentials with global professional standing.</p>
+            <span class="eyebrow" style="color:var(--gold)">{{ c('cisco.eyebrow') }}</span>
+            <p>{{ c('cisco.body') }}</p>
           </div>
         </div>
 
         <div class="mv">
           <div class="mv-block">
             <span class="eyebrow">Mission</span>
-            <p>To empower individuals and organisations through world-class training, strategic advisory, and innovation-driven solutions that deliver sustainable and measurable impact.</p>
+            <p>{{ c('mission.body') }}</p>
           </div>
           <div class="mv-block">
             <span class="eyebrow">Vision</span>
-            <p>To be a globally recognised, UK-based leader in learning, advisory, and transformation — shaping the future of organisations and economies through excellence.</p>
+            <p>{{ c('vision.body') }}</p>
           </div>
           <div class="mv-block">
             <span class="eyebrow">Core values</span>
             <ul class="values">
-              <li *ngFor="let v of values">{{ v }}</li>
+              <li *ngFor="let v of values()">{{ v }}</li>
             </ul>
           </div>
         </div>
@@ -53,13 +80,13 @@ import { RouterLink } from '@angular/router';
       <div class="wrap">
         <div class="cta-strip">
           <div>
-            <span class="eyebrow" style="color:var(--gold)">Engage with UKIA</span>
-            <h2 style="margin-top:18px">Invest in <em>transformational excellence</em>.</h2>
-            <p>We welcome conversations with institutional leaders, senior executives, and decision-makers ready to discuss bespoke partnerships and strategic advisory.</p>
+            <span class="eyebrow" style="color:var(--gold)">{{ c('cta.eyebrow') }}</span>
+            <h2 style="margin-top:18px">{{ c('cta.titleLine1') }} <em>{{ c('cta.titleLine2') }}</em></h2>
+            <p>{{ c('cta.body') }}</p>
           </div>
           <div class="cta-form">
-            <a class="btn btn-gold btn-lg" routerLink="/contact">Contact our team</a>
-            <a class="btn btn-ghost btn-lg" routerLink="/courses" style="border-color:rgba(255,255,255,0.25);color:#fff">Explore programmes</a>
+            <a class="btn btn-gold btn-lg" [routerLink]="c('cta.primaryHref')">{{ c('cta.primaryLabel') }}</a>
+            <a class="btn btn-ghost btn-lg" [routerLink]="c('cta.secondaryHref')" style="border-color:rgba(255,255,255,0.25);color:#fff">{{ c('cta.secondaryLabel') }}</a>
           </div>
         </div>
       </div>
@@ -110,6 +137,12 @@ import { RouterLink } from '@angular/router';
     .cta-form { display: flex; flex-direction: column; gap: 12px; position: relative; z-index: 1; }
   `],
 })
-export class AboutComponent {
-  values = ['Excellence', 'Integrity', 'Innovation', 'Partnership', 'Impact'];
+export class AboutComponent implements OnInit {
+  private pages = inject(PageContentService);
+  private content = signal<Record<string, string>>({});
+
+  c(key: string): string { return this.content()[key] ?? DEFAULTS[key] ?? ''; }
+  values = computed(() => this.c('values.list').split(',').map((v) => v.trim()).filter(Boolean));
+
+  ngOnInit() { this.pages.get('about').subscribe((c) => this.content.set(c)); }
 }

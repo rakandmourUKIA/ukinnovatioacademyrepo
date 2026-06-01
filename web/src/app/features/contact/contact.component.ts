@@ -1,6 +1,22 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ContactService } from '../../core/services/contact.service';
+import { PageContentService } from '../../core/services/page-content.service';
+
+const DEFAULTS: Record<string, string> = {
+  'intro.eyebrow': 'Contact & Enquiries',
+  'intro.titleLine1': 'Plan training for',
+  'intro.titleLine2': 'your team.',
+  'intro.lead': "Tell us about your role and what you'd like to achieve — we'll send back a tailored programme outline within one working day.",
+  'side.title': 'Engage With',
+  'side.titleAccent': 'UKIA',
+  'side.lead': 'We welcome conversations with institutional leaders, senior executives, and decision-makers ready to invest in transformational excellence. Our team is available to discuss bespoke partnership arrangements, programme design, strategic advisory, and institutional engagement across all service areas.',
+  'side.location': 'Oxford, OX4 4GP, United Kingdom',
+  'side.email': 'Info@ukinnovationacademy.co.uk',
+  'side.phone': '+44 7466 818 164',
+  'side.website': 'ukinnovationacademy.co.uk',
+  'side.recognition': 'Official Cisco Networking Academy Partner',
+};
 
 @Component({
   selector: 'app-contact',
@@ -9,9 +25,9 @@ import { ContactService } from '../../core/services/contact.service';
   template: `
     <section class="page-intro">
       <div class="wrap">
-        <span class="eyebrow">Contact &amp; Enquiries</span>
-        <h1>Plan training for <em>your team</em>.</h1>
-        <p>Tell us about your role and what you'd like to achieve — we'll send back a tailored programme outline within one working day.</p>
+        <span class="eyebrow">{{ c('intro.eyebrow') }}</span>
+        <h1>{{ c('intro.titleLine1') }} <em>{{ c('intro.titleLine2') }}</em></h1>
+        <p>{{ c('intro.lead') }}</p>
       </div>
     </section>
 
@@ -43,27 +59,27 @@ import { ContactService } from '../../core/services/contact.service';
         </form>
 
         <aside class="contact-side">
-          <h3 class="contact-title">Engage With <em>UKIA</em></h3>
-          <p class="contact-lead">We welcome conversations with institutional leaders, senior executives, and decision-makers ready to invest in transformational excellence. Our team is available to discuss bespoke partnership arrangements, programme design, strategic advisory, and institutional engagement across all service areas.</p>
+          <h3 class="contact-title">{{ c('side.title') }} <em>{{ c('side.titleAccent') }}</em></h3>
+          <p class="contact-lead">{{ c('side.lead') }}</p>
           <div class="contact-row">
             <span class="label">Location</span>
-            <span class="value">Oxford, OX4 4GP, United Kingdom</span>
+            <span class="value">{{ c('side.location') }}</span>
           </div>
           <div class="contact-row">
             <span class="label">Email</span>
-            <span class="value"><a href="mailto:Info&#64;ukinnovationacademy.co.uk">Info&#64;ukinnovationacademy.co.uk</a></span>
+            <span class="value"><a [href]="'mailto:' + c('side.email')">{{ c('side.email') }}</a></span>
           </div>
           <div class="contact-row">
             <span class="label">Telephone</span>
-            <span class="value"><a href="tel:+447466818164">+44 7466 818 164</a></span>
+            <span class="value"><a [href]="'tel:' + telHref()">{{ c('side.phone') }}</a></span>
           </div>
           <div class="contact-row">
             <span class="label">Website</span>
-            <span class="value"><a href="https://ukinnovationacademy.co.uk" target="_blank" rel="noopener">ukinnovationacademy.co.uk</a></span>
+            <span class="value"><a [href]="'https://' + c('side.website')" target="_blank" rel="noopener">{{ c('side.website') }}</a></span>
           </div>
           <div class="contact-row">
             <span class="label">Recognition</span>
-            <span class="value">Official Cisco Networking Academy Partner</span>
+            <span class="value">{{ c('side.recognition') }}</span>
           </div>
         </aside>
       </div>
@@ -184,13 +200,20 @@ import { ContactService } from '../../core/services/contact.service';
     }
   `],
 })
-export class ContactComponent {
+export class ContactComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly contactService = inject(ContactService);
+  private readonly pages = inject(PageContentService);
+
+  private content = signal<Record<string, string>>({});
+  c(key: string): string { return this.content()[key] ?? DEFAULTS[key] ?? ''; }
+  telHref(): string { return (this.c('side.phone') || '').replace(/[^+\d]/g, ''); }
 
   readonly isSubmitting = signal(false);
   readonly statusMessage = signal<string | null>(null);
   readonly statusTone = signal<'success' | 'error'>('success');
+
+  ngOnInit() { this.pages.get('contact').subscribe((c) => this.content.set(c)); }
 
   readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(140)]],

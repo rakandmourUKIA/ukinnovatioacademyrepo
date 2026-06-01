@@ -1,6 +1,32 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { PageContentService } from '../../core/services/page-content.service';
+
+const DEFAULTS: Record<string, string> = {
+  'intro.eyebrow': 'Cisco Networking Academy Partner',
+  'intro.titleLine1': 'Jointly recognised',
+  'intro.titleLine2': 'certifications.',
+  'intro.lead': 'UKIA is an official member of the Cisco Networking Academy programme. Participants receive a jointly recognised certificate from both Cisco Networking Academy and UK Innovation Academy — credentials with global professional standing.',
+  'show.eyebrow': 'Why these credentials matter',
+  'show.titleLine1': 'Globally',
+  'show.titleLine2': 'portable qualifications.',
+  'show.body': 'Through our Cisco Networking Academy membership, learners gain access to internationally recognised digital learning pathways and jointly awarded certifications in AI, cybersecurity, data science, and digital transformation.',
+  'show.feature1': 'Jointly awarded by Cisco Networking Academy and UKIA',
+  'show.feature2': 'Internationally recognised digital learning pathways',
+  'show.feature3': 'Industry-recognised, globally portable qualifications',
+  'show.feature4': 'Pathways in AI, cybersecurity, data science & transformation',
+  'show.ctaLabel': 'Explore certified programmes',
+  'show.ctaHref': '/courses',
+  'cta.eyebrow': 'Engage with UKIA',
+  'cta.titleLine1': 'Build globally recognised',
+  'cta.titleLine2': 'capability.',
+  'cta.body': 'Speak with our team about Cisco-certified pathways and bespoke programme design for your organisation.',
+  'cta.primaryLabel': 'Contact our team',
+  'cta.primaryHref': '/contact',
+  'cta.secondaryLabel': 'View programmes',
+  'cta.secondaryHref': '/courses',
+};
 
 @Component({
   selector: 'app-certificates',
@@ -9,9 +35,9 @@ import { RouterLink } from '@angular/router';
   template: `
     <section class="page-intro">
       <div class="wrap">
-        <span class="eyebrow">Certificates</span>
-        <h1>Credentials that <em>land</em> on hiring managers' desks.</h1>
-        <p>Digitally signed. Blockchain-anchored. Shareable to LinkedIn in one click. Externally accredited credentials issued in parallel where applicable.</p>
+        <span class="eyebrow">{{ c('intro.eyebrow') }}</span>
+        <h1>{{ c('intro.titleLine1') }} <em>{{ c('intro.titleLine2') }}</em></h1>
+        <p>{{ c('intro.lead') }}</p>
       </div>
     </section>
 
@@ -19,16 +45,16 @@ import { RouterLink } from '@angular/router';
       <div class="wrap">
         <div class="cert-showcase">
           <div>
-            <span class="eyebrow">Why our certificates matter</span>
-            <h2>Every credential, <em>verifiable</em> for life.</h2>
-            <p>Every UK Innovation Academy certificate is digitally signed, verifiable on our public registry, and shareable directly to LinkedIn — no PDF chasing, no expired links.</p>
+            <span class="eyebrow">{{ c('show.eyebrow') }}</span>
+            <h2>{{ c('show.titleLine1') }} <em>{{ c('show.titleLine2') }}</em></h2>
+            <p>{{ c('show.body') }}</p>
             <div class="cert-features">
-              <div class="cert-feature">Issued under our own awarding body, recognised in 47 countries</div>
-              <div class="cert-feature">Blockchain-anchored verification with public unique ID</div>
-              <div class="cert-feature">One-click LinkedIn add and CV-ready PDF download</div>
-              <div class="cert-feature">Externally-accredited credentials issued in parallel</div>
+              <div class="cert-feature">{{ c('show.feature1') }}</div>
+              <div class="cert-feature">{{ c('show.feature2') }}</div>
+              <div class="cert-feature">{{ c('show.feature3') }}</div>
+              <div class="cert-feature">{{ c('show.feature4') }}</div>
             </div>
-            <a class="btn btn-gold btn-lg" routerLink="/courses">Browse certified courses</a>
+            <a class="btn btn-gold btn-lg" [routerLink]="c('show.ctaHref')">{{ c('show.ctaLabel') }}</a>
           </div>
           <div class="cert-stack">
             <div class="cert-mock cert-mock-back-1"></div>
@@ -36,24 +62,24 @@ import { RouterLink } from '@angular/router';
             <div class="cert-mock cert-mock-front">
               <div class="cert-mock-head">
                 <span>UK Innovation Academy</span>
-                <span>UIA-2026-05-7421</span>
+                <span>Cisco Networking Academy</span>
               </div>
               <img class="cert-mock-crest" src="assets/uia-mark.png" alt="" />
               <div class="cert-mock-body">
-                <div class="for">This certifies that</div>
-                <div class="who">Eleanor M. Whitfield</div>
-                <div class="for">has successfully completed</div>
-                <div class="course">Applied Generative AI for Business Leaders</div>
+                <div class="for">This jointly certifies the completion of</div>
+                <div class="who">Introduction to Generative AI</div>
+                <div class="for">awarded by</div>
+                <div class="course">Cisco Networking Academy &amp; UK Innovation Academy</div>
               </div>
               <div class="cert-mock-foot">
                 <div class="left">
-                  <div class="signature">D. Pemberton</div>
-                  <div>Director, Awarding</div>
+                  <div class="signature">UKIA</div>
+                  <div>UK Innovation Academy</div>
                 </div>
-                <div class="cert-seal">UIA<br/>SEAL</div>
+                <div class="cert-seal">JOINT<br/>AWARD</div>
                 <div class="right">
-                  <div class="signature">A. Reyes</div>
-                  <div>Head, Faculty</div>
+                  <div class="signature">Cisco</div>
+                  <div>Networking Academy</div>
                 </div>
               </div>
             </div>
@@ -62,20 +88,18 @@ import { RouterLink } from '@angular/router';
       </div>
     </section>
 
-    <!-- CTA -->
     <section id="signup">
       <div class="wrap">
         <div class="cta-strip">
           <div>
-            <span class="eyebrow" style="color:var(--gold)">Get started</span>
-            <h2 style="margin-top:18px">Earn a credential that <em>actually counts</em>.</h2>
-            <p>Get £50 off your first course and a free 30-minute call with one of our learning advisors.</p>
+            <span class="eyebrow" style="color:var(--gold)">{{ c('cta.eyebrow') }}</span>
+            <h2 style="margin-top:18px">{{ c('cta.titleLine1') }} <em>{{ c('cta.titleLine2') }}</em></h2>
+            <p>{{ c('cta.body') }}</p>
           </div>
-          <form class="cta-form" (submit)="$event.preventDefault()">
-            <input type="email" placeholder="Your work email" />
-            <button type="submit" class="btn">Create my free account</button>
-            <span class="small">No card required · GDPR · UK-hosted</span>
-          </form>
+          <div class="cta-form">
+            <a class="btn btn-gold btn-lg" [routerLink]="c('cta.primaryHref')">{{ c('cta.primaryLabel') }}</a>
+            <a class="btn btn-ghost btn-lg" [routerLink]="c('cta.secondaryHref')" style="border-color:rgba(255,255,255,0.25);color:#fff">{{ c('cta.secondaryLabel') }}</a>
+          </div>
         </div>
       </div>
     </section>
@@ -94,6 +118,12 @@ import { RouterLink } from '@angular/router';
     }
     .page-intro h1 em { font-style: italic; color: var(--gold-deep); font-weight: 400; }
     .page-intro p { color: var(--ink-2); max-width: 60ch; font-size: 17px; margin: 0; }
+    .cta-form { display: flex; flex-direction: column; gap: 12px; position: relative; z-index: 1; }
   `],
 })
-export class CertificatesComponent {}
+export class CertificatesComponent implements OnInit {
+  private pages = inject(PageContentService);
+  private content = signal<Record<string, string>>({});
+  c(key: string): string { return this.content()[key] ?? DEFAULTS[key] ?? ''; }
+  ngOnInit() { this.pages.get('certificates').subscribe((c) => this.content.set(c)); }
+}

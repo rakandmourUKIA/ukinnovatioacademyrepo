@@ -1,5 +1,16 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { PageContentService } from '../core/services/page-content.service';
+
+const DEFAULTS: Record<string, string> = {
+  'contact.location': 'Oxford, OX4 4GP, United Kingdom',
+  'contact.email': 'Info@ukinnovationacademy.co.uk',
+  'contact.phone': '+44 7466 818 164',
+  'contact.website': 'ukinnovationacademy.co.uk',
+  'brand.name': 'UK Innovation Academy',
+  'brand.tagline': 'Learn · Innovate · Lead',
+  'bottom.copyright': '© 2026 UK Innovation Academy Ltd · ukinnovationacademy.co.uk',
+};
 
 @Component({
   selector: 'app-site-footer',
@@ -10,18 +21,18 @@ import { RouterLink } from '@angular/router';
       <div class="wrap">
         <div class="footer-grid">
           <div class="footer-brand">
-            <a class="brand" href="#">
+            <a class="brand" routerLink="/">
               <img class="brand-mark-img" src="assets/uia-mark.png" alt="UIA crest" />
               <span class="brand-text">
-                <span class="brand-name">UK Innovation Academy</span>
-                <span class="brand-tag">Learn · Innovate · Lead</span>
+                <span class="brand-name">{{ c('brand.name') }}</span>
+                <span class="brand-tag">{{ c('brand.tagline') }}</span>
               </span>
             </a>
             <ul class="footer-contact">
-              <li>Oxford, OX4 4GP, United Kingdom</li>
-              <li><a href="mailto:Info&#64;ukinnovationacademy.co.uk">Info&#64;ukinnovationacademy.co.uk</a></li>
-              <li><a href="tel:+447466818164">+44 7466 818 164</a></li>
-              <li><a href="https://ukinnovationacademy.co.uk" target="_blank" rel="noopener">ukinnovationacademy.co.uk</a></li>
+              <li>{{ c('contact.location') }}</li>
+              <li><a [href]="'mailto:' + c('contact.email')">{{ c('contact.email') }}</a></li>
+              <li><a [href]="'tel:' + telHref()">{{ c('contact.phone') }}</a></li>
+              <li><a [href]="'https://' + c('contact.website')" target="_blank" rel="noopener">{{ c('contact.website') }}</a></li>
             </ul>
           </div>
           <div class="footer-col">
@@ -62,7 +73,7 @@ import { RouterLink } from '@angular/router';
           </div>
         </div>
         <div class="footer-bot">
-          <span>© 2026 UK Innovation Academy Ltd · ukinnovationacademy.co.uk</span>
+          <span>{{ c('bottom.copyright') }}</span>
           <div style="display:flex;gap:18px">
             <a href="#">Privacy</a>
             <a href="#">Terms</a>
@@ -74,11 +85,8 @@ import { RouterLink } from '@angular/router';
   `,
   styles: [`
     .footer-contact {
-      list-style: none;
-      padding: 0;
-      margin: 18px 0 0;
-      display: grid;
-      gap: 8px;
+      list-style: none; padding: 0; margin: 18px 0 0;
+      display: grid; gap: 8px;
     }
     .footer-contact li {
       font-size: 13.5px;
@@ -89,4 +97,10 @@ import { RouterLink } from '@angular/router';
     .footer-contact li a:hover { color: #fff; }
   `],
 })
-export class SiteFooterComponent {}
+export class SiteFooterComponent implements OnInit {
+  private pages = inject(PageContentService);
+  private content = signal<Record<string, string>>({});
+  c(key: string): string { return this.content()[key] ?? DEFAULTS[key] ?? ''; }
+  telHref(): string { return (this.c('contact.phone') || '').replace(/[^+\d]/g, ''); }
+  ngOnInit() { this.pages.get('footer').subscribe((c) => this.content.set(c)); }
+}
