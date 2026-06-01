@@ -10,56 +10,46 @@
     <div class="hx-copy">
       <span class="hx-eyebrow">
         <span class="dot"></span>
-        Established 2011 · Oxford, United Kingdom
+        {{ c('hero.eyebrow') }}
       </span>
       <h1 class="hx-title">
-        Excellence
-        <span class="hx-accent">Without Borders</span>
+        {{ c('hero.titleLine1') }}
+        <span class="hx-accent">{{ c('hero.titleLine2') }}</span>
       </h1>
-      <p class="hx-lead">
-        UK Innovation Academy delivers executive education, strategic advisory and
-        innovation-led transformation for governments, universities and global
-        enterprises.
-      </p>
+      <p class="hx-lead">{{ c('hero.lead') }}</p>
       <div class="hx-actions">
-        <a class="btn btn-primary btn-lg" routerLink="/courses">Explore programmes</a>
-        <a class="btn btn-ghost btn-lg" routerLink="/partner">Why partner with UKIA</a>
+        <a class="btn btn-primary btn-lg" [routerLink]="c('hero.primaryCtaHref')">{{ c('hero.primaryCtaLabel') }}</a>
+        <a class="btn btn-ghost btn-lg" [routerLink]="c('hero.secondaryCtaHref')">{{ c('hero.secondaryCtaLabel') }}</a>
       </div>
-      <div class="hx-trust">
-        <span>Cisco Networking Academy</span>
-        <span class="sep">·</span>
-        <span>5 core service pillars</span>
-        <span class="sep">·</span>
-        <span>Global delivery network</span>
-      </div>
+      <div class="hx-trust">{{ c('hero.trustLine') }}</div>
     </div>
 
     <div class="hx-panel" aria-hidden="true">
       <div class="hx-panel-top">
         <img class="hx-crest" src="assets/uia-mark.png" alt="" />
         <div>
-          <div class="hx-panel-name">UK Innovation Academy</div>
-          <div class="hx-panel-tag">Learn · Innovate · Lead</div>
+          <div class="hx-panel-name">{{ c('panel.name') }}</div>
+          <div class="hx-panel-tag">{{ c('panel.tagline') }}</div>
         </div>
       </div>
 
       <div class="hx-badge">
         <span class="hx-badge-dot"></span>
-        Official Cisco Networking Academy Partner
+        {{ c('panel.badge') }}
       </div>
 
       <div class="hx-rows">
         <div class="hx-row">
-          <span class="hx-row-k">Programmes</span>
-          <span class="hx-row-v">AI · Data · Cybersecurity · Transformation</span>
+          <span class="hx-row-k">{{ c('panel.row1Key') }}</span>
+          <span class="hx-row-v">{{ c('panel.row1Value') }}</span>
         </div>
         <div class="hx-row">
-          <span class="hx-row-k">Credentials</span>
-          <span class="hx-row-v">Jointly awarded — Cisco + UKIA</span>
+          <span class="hx-row-k">{{ c('panel.row2Key') }}</span>
+          <span class="hx-row-v">{{ c('panel.row2Value') }}</span>
         </div>
         <div class="hx-row">
-          <span class="hx-row-k">Reach</span>
-          <span class="hx-row-v">UK · Middle East · International</span>
+          <span class="hx-row-k">{{ c('panel.row3Key') }}</span>
+          <span class="hx-row-v">{{ c('panel.row3Value') }}</span>
         </div>
       </div>
     </div>
@@ -67,10 +57,10 @@
 
   <div class="wrap">
     <div class="hx-stats">
-      <div><div class="num">2011</div><div class="lbl">Established</div></div>
-      <div><div class="num">5</div><div class="lbl">Core service pillars</div></div>
-      <div><div class="num">Oxford</div><div class="lbl">United Kingdom HQ</div></div>
-      <div><div class="num">Cisco</div><div class="lbl">Networking Academy Partner</div></div>
+      <div><div class="num">{{ c('stat1.num') }}</div><div class="lbl">{{ c('stat1.lbl') }}</div></div>
+      <div><div class="num">{{ c('stat2.num') }}</div><div class="lbl">{{ c('stat2.lbl') }}</div></div>
+      <div><div class="num">{{ c('stat3.num') }}</div><div class="lbl">{{ c('stat3.lbl') }}</div></div>
+      <div><div class="num">{{ c('stat4.num') }}</div><div class="lbl">{{ c('stat4.lbl') }}</div></div>
     </div>
   </div>
 </section>
@@ -80,35 +70,35 @@
   <div class="wrap">
     <div class="section-head">
       <div>
-        <span class="eyebrow">Featured · May 2026</span>
-        <h2 style="margin-top:18px">This month's <em>most-enrolled</em> programmes.</h2>
+        <span class="eyebrow">{{ c('courses.eyebrow') }}</span>
+        <h2 style="margin-top:18px">{{ c('courses.titleLine1') }} <em>{{ c('courses.titleLine2') }}</em></h2>
       </div>
-      <p>Six trending courses across our most popular pathways. New cohorts opening monthly across all training centres.</p>
+      <p>{{ c('courses.subhead') }}</p>
     </div>
     <div class="courses" [attr.data-style]="cardStyle()">
-      <a *ngFor="let c of courses()" class="card" [attr.data-style]="cardStyle()" routerLink="/courses">
+      <a *ngFor="let course of courses()" class="card" [attr.data-style]="cardStyle()" routerLink="/courses">
         <div class="thumb">
-          <div class="thumb-fill" [attr.data-tone]="c.tone">
-            <div class="glyph">{{ c.glyph }}</div>
-            <span class="tag" *ngIf="c.tag">{{ c.tag }}</span>
+          <div class="thumb-fill" [attr.data-tone]="course.tone">
+            <div class="glyph">{{ course.glyph }}</div>
+            <span class="tag" *ngIf="course.tag">{{ course.tag }}</span>
           </div>
         </div>
         <div class="body">
           <div class="meta-row">
-            <span class="pill">{{ c.category }}</span>
+            <span class="pill">{{ course.category }}</span>
           </div>
-          <h3>{{ c.title }}</h3>
-          <p>{{ c.summary }}</p>
+          <h3>{{ course.title }}</h3>
+          <p>{{ course.summary }}</p>
           <div class="footer">
-            <span class="price">{{ c.priceLabel }}</span>
-            <span class="duration">{{ c.durationLabel }}</span>
+            <span class="price">{{ course.priceLabel }}</span>
+            <span class="duration">{{ course.durationLabel }}</span>
           </div>
         </div>
       </a>
     </div>
     <p *ngIf="!loading() && courses().length === 0" style="color:var(--ink-3)">No courses published yet.</p>
     <div style="margin-top:40px;display:flex;justify-content:center">
-      <a class="btn btn-ghost btn-lg" routerLink="/courses">View full catalogue · 240+ courses →</a>
+      <a class="btn btn-ghost btn-lg" routerLink="/courses">{{ c('courses.viewAllLabel') }}</a>
     </div>
   </div>
 </section>

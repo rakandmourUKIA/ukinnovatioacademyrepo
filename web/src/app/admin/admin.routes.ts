@@ -25,6 +25,14 @@ export const adminRoutes: Routes = [
         loadComponent: () => import('./courses/courses-admin.component').then((m) => m.CoursesAdminComponent),
       },
       {
+        path: 'pages',
+        loadComponent: () => import('./pages/pages-list.component').then((m) => m.PagesListComponent),
+      },
+      {
+        path: 'pages/:key',
+        loadComponent: () => import('./pages/page-edit.component').then((m) => m.PageEditComponent),
+      },
+      {
         path: 'ticker',
         loadComponent: () => import('./ticker/ticker-admin.component').then((m) => m.TickerAdminComponent),
       },

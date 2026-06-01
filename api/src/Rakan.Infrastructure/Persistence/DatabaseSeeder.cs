@@ -164,6 +164,16 @@ public sealed class DatabaseSeeder(
                 "UpdatedAtUtc" timestamp with time zone NULL
             );
 
+            CREATE TABLE IF NOT EXISTS page_contents (
+                "Id" uuid NOT NULL PRIMARY KEY,
+                "PageKey" character varying(80) NOT NULL,
+                "ContentJson" text NOT NULL,
+                "CreatedAtUtc" timestamp with time zone NOT NULL,
+                "UpdatedAtUtc" timestamp with time zone NULL
+            );
+
+            CREATE UNIQUE INDEX IF NOT EXISTS "IX_page_contents_PageKey" ON page_contents ("PageKey");
+
             CREATE TABLE IF NOT EXISTS contact_submissions (
                 "Id" uuid NOT NULL PRIMARY KEY,
                 "Name" character varying(140) NOT NULL,

@@ -2,6 +2,44 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CatalogService, CourseCard } from '../../core/services/catalog.service';
+import { PageContentService } from '../../core/services/page-content.service';
+
+const HOME_DEFAULTS: Record<string, string> = {
+  'hero.eyebrow': 'Established 2011 · Oxford, United Kingdom',
+  'hero.titleLine1': 'Excellence',
+  'hero.titleLine2': 'Without Borders',
+  'hero.lead': 'UK Innovation Academy delivers executive education, strategic advisory and innovation-led transformation for governments, universities and global enterprises.',
+  'hero.primaryCtaLabel': 'Explore programmes',
+  'hero.primaryCtaHref': '/courses',
+  'hero.secondaryCtaLabel': 'Why partner with UKIA',
+  'hero.secondaryCtaHref': '/partner',
+  'hero.trustLine': 'Cisco Networking Academy · 5 core service pillars · Global delivery network',
+
+  'panel.name': 'UK Innovation Academy',
+  'panel.tagline': 'Learn · Innovate · Lead',
+  'panel.badge': 'Official Cisco Networking Academy Partner',
+  'panel.row1Key': 'Programmes',
+  'panel.row1Value': 'AI · Data · Cybersecurity · Transformation',
+  'panel.row2Key': 'Credentials',
+  'panel.row2Value': 'Jointly awarded — Cisco + UKIA',
+  'panel.row3Key': 'Reach',
+  'panel.row3Value': 'UK · Middle East · International',
+
+  'stat1.num': '2011',
+  'stat1.lbl': 'Established',
+  'stat2.num': '5',
+  'stat2.lbl': 'Core service pillars',
+  'stat3.num': 'Oxford',
+  'stat3.lbl': 'United Kingdom HQ',
+  'stat4.num': 'Cisco',
+  'stat4.lbl': 'Networking Academy Partner',
+
+  'courses.eyebrow': 'AI & Data Training Portfolio',
+  'courses.titleLine1': 'Future-focused',
+  'courses.titleLine2': 'programmes.',
+  'courses.subhead': 'Practical, applied capabilities in artificial intelligence, analytics and data-driven decision-making — delivered in partnership with Cisco Networking Academy.',
+  'courses.viewAllLabel': 'View the full programme catalogue →',
+};
 
 @Component({
   selector: 'app-home',
@@ -169,13 +207,23 @@ import { CatalogService, CourseCard } from '../../core/services/catalog.service'
 })
 export class HomeComponent implements OnInit {
   private catalog = inject(CatalogService);
+  private pages = inject(PageContentService);
 
   courses = signal<CourseCard[]>([]);
   loading = signal(true);
 
   cardStyle = signal<'classic' | 'minimal' | 'editorial'>('classic');
 
+  private content = signal<Record<string, string>>({});
+
+  /** Look up an admin-edited value, falling back to the hard-coded default. */
+  c(key: string): string {
+    return this.content()[key] ?? HOME_DEFAULTS[key] ?? '';
+  }
+
   ngOnInit() {
+    this.pages.get('home').subscribe((c) => this.content.set(c));
+
     this.catalog.courses().subscribe({
       next: (list) => {
         const featured = list.filter((c) => c.isFeatured);
