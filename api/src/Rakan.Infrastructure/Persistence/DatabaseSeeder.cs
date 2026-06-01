@@ -195,6 +195,17 @@ public sealed class DatabaseSeeder(
             );
 
             CREATE UNIQUE INDEX IF NOT EXISTS "IX_users_Email" ON users ("Email");
+
+            CREATE TABLE IF NOT EXISTS people (
+                "Id" uuid NOT NULL PRIMARY KEY,
+                "Name" character varying(160) NOT NULL,
+                "Role" character varying(180) NOT NULL DEFAULT '',
+                "Bio" character varying(2000) NOT NULL DEFAULT '',
+                "ImageUrl" text NULL,
+                "SortOrder" integer NOT NULL DEFAULT 0,
+                "CreatedAtUtc" timestamp with time zone NOT NULL,
+                "UpdatedAtUtc" timestamp with time zone NULL
+            );
             """,
             cancellationToken);
     }

@@ -84,6 +84,7 @@ export const MENU_LINKS: MenuLink[] = [
   { label: 'Courses', path: '/courses' },
   { label: 'Certificates', path: '/certificates' },
   { label: 'About', path: '/about' },
+  { label: 'Our People', path: '/our-people' },
   { label: 'Contact', path: '/contact' },
 ];
 

@@ -1,0 +1,224 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { CatalogService, PublicPerson } from '../../core/services/catalog.service';
+import { PageContentService } from '../../core/services/page-content.service';
+import { CustomSectionsComponent } from '../../shared/custom-sections.component';
+import { SafeHtmlPipe } from '../../shared/safe-html.pipe';
+
+const DEFAULTS: Record<string, string> = {
+  'intro.eyebrow': 'Our People',
+  'intro.titleLine1': 'Our team —',
+  'intro.titleLine2': 'premium professionals from every domain.',
+  'intro.lead': 'A multidisciplinary team of senior practitioners drawn from executive leadership, strategy, technology, and academia — selected for depth, impact, and the breadth of sectors they have shaped.',
+  'block.eyebrow': 'The collective',
+  'block.title': 'Built around an idea: every engagement is led by people who have actually done the work.',
+  'block.body': 'From government and multinational corporations to high-growth ventures and academic institutions, our team brings together decades of cross-sector experience. Each member contributes a distinct discipline — and together they form the depth that underpins every UKIA programme, advisory mandate, and transformation engagement.',
+  'cta.eyebrow': 'Engage with UKIA',
+  'cta.titleLine1': 'Work with',
+  'cta.titleLine2': 'our team.',
+  'cta.body': 'Talk to us about bespoke programmes, advisory mandates, and institutional partnerships across all service areas.',
+  'cta.primaryLabel': 'Contact our team',
+  'cta.primaryHref': '/contact',
+  'cta.secondaryLabel': 'Why partner with UKIA',
+  'cta.secondaryHref': '/partner',
+};
+
+@Component({
+  selector: 'app-our-people',
+  standalone: true,
+  imports: [CommonModule, RouterLink, CustomSectionsComponent, SafeHtmlPipe],
+  template: `
+    <section class="page-intro">
+      <div class="wrap">
+        <span class="eyebrow">{{ c('intro.eyebrow') }}</span>
+        <h1>
+          <span class="rich-inline" [innerHTML]="c('intro.titleLine1') | safeHtml"></span>
+          <span class="rich-inline" [innerHTML]="c('intro.titleLine2') | safeHtml"></span>
+        </h1>
+        <div class="rich-block" [innerHTML]="c('intro.lead') | safeHtml"></div>
+      </div>
+    </section>
+
+    <section id="team-intro" style="padding-top:0">
+      <div class="wrap">
+        <div class="team-block">
+          <span class="eyebrow" style="color:var(--gold)">{{ c('block.eyebrow') }}</span>
+          <h2 class="rich-inline" [innerHTML]="c('block.title') | safeHtml"></h2>
+          <div class="rich-block team-body" [innerHTML]="c('block.body') | safeHtml"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="team" style="padding-top:0">
+      <div class="wrap">
+        @if (loading()) {
+          <p class="muted">Loading team…</p>
+        } @else if (people().length === 0) {
+          <div class="empty">Team members will appear here once added in the admin.</div>
+        } @else {
+          <div class="people">
+            @for (p of people(); track p.id) {
+              <article class="person">
+                <div class="photo">
+                  @if (p.imageUrl) {
+                    <img [src]="p.imageUrl" [alt]="p.name" />
+                  } @else {
+                    <div class="photo-fallback">{{ initials(p.name) }}</div>
+                  }
+                </div>
+                <div class="person-body">
+                  <h3>{{ p.name }}</h3>
+                  @if (p.role) { <span class="role">{{ p.role }}</span> }
+                  <p>{{ p.bio }}</p>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <section id="signup" style="padding-top:0">
+      <div class="wrap">
+        <div class="cta-strip">
+          <div>
+            <span class="eyebrow" style="color:var(--gold)">{{ c('cta.eyebrow') }}</span>
+            <h2 style="margin-top:18px">
+              <span class="rich-inline" [innerHTML]="c('cta.titleLine1') | safeHtml"></span>
+              <span class="rich-inline" [innerHTML]="c('cta.titleLine2') | safeHtml"></span>
+            </h2>
+            <div class="rich-block" [innerHTML]="c('cta.body') | safeHtml"></div>
+          </div>
+          <div class="cta-form">
+            <a class="btn btn-gold btn-lg" [routerLink]="c('cta.primaryHref')">{{ c('cta.primaryLabel') }}</a>
+            <a class="btn btn-ghost btn-lg" [routerLink]="c('cta.secondaryHref')" style="border-color:rgba(255,255,255,0.25);color:#fff">{{ c('cta.secondaryLabel') }}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <app-custom-sections [data]="c('_sections')" />
+  `,
+  styles: [`
+    .page-intro { padding: clamp(48px, 7vw, 104px) 0 clamp(28px, 4vw, 48px); }
+    .page-intro h1 { font-size: clamp(40px, 5vw, 72px); line-height: 1.04; letter-spacing: -0.03em; margin: 18px 0 18px; font-weight: 400; max-width: 22ch; }
+    .page-intro h1 em { font-style: italic; font-weight: 400; }
+    .page-intro .rich-block { color: var(--ink-2); max-width: 70ch; font-size: 17px; line-height: 1.6; }
+
+    .team-block {
+      background: var(--bg-2);
+      border: 1px solid var(--line-2);
+      border-radius: 18px;
+      padding: clamp(32px, 4vw, 56px);
+      display: grid;
+      gap: 16px;
+      max-width: 920px;
+    }
+    .team-block h2 {
+      font-family: var(--f-display);
+      font-size: clamp(26px, 3vw, 38px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      font-weight: 500;
+      margin: 0;
+    }
+    .team-body { color: var(--ink-2); font-size: 16px; line-height: 1.65; max-width: 64ch; }
+
+    .people {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    @media (max-width: 1000px) { .people { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .people { grid-template-columns: 1fr; } }
+
+    .person {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      transition: transform 0.22s cubic-bezier(.3,.7,.4,1), box-shadow 0.22s, border-color 0.22s;
+    }
+    .person:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold);
+      box-shadow: 0 28px 56px -32px rgba(20,30,80,0.22);
+    }
+
+    .photo {
+      aspect-ratio: 4 / 3;
+      position: relative;
+      background: linear-gradient(160deg, oklch(0.24 0.07 260), oklch(0.14 0.04 260));
+      overflow: hidden;
+    }
+    .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-fallback {
+      position: absolute; inset: 0;
+      display: grid; place-items: center;
+      font-family: var(--f-display);
+      font-size: 56px; font-weight: 500;
+      letter-spacing: -0.03em;
+      color: var(--gold);
+      opacity: 0.85;
+    }
+
+    .person-body { padding: 22px 24px 26px; display: flex; flex-direction: column; gap: 10px; }
+    .person-body h3 {
+      font-family: var(--f-display);
+      font-size: 20px; font-weight: 500;
+      letter-spacing: -0.015em; line-height: 1.2;
+      margin: 0;
+    }
+    .role {
+      font-family: var(--f-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-deep);
+    }
+    .person-body p {
+      color: var(--ink-2);
+      font-size: 14.5px;
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    .empty {
+      border: 1px dashed var(--line);
+      border-radius: 14px;
+      padding: 56px;
+      text-align: center;
+      color: var(--ink-3);
+    }
+    .muted { color: var(--ink-3); }
+
+    .cta-form { display: flex; flex-direction: column; gap: 12px; position: relative; z-index: 1; }
+  `],
+})
+export class OurPeopleComponent implements OnInit {
+  private catalog = inject(CatalogService);
+  private pages = inject(PageContentService);
+  private content = signal<Record<string, string>>({});
+
+  loading = signal(true);
+  people = signal<PublicPerson[]>([]);
+
+  c(key: string): string { return this.content()[key] ?? DEFAULTS[key] ?? ''; }
+
+  initials(name: string): string {
+    const parts = name.trim().split(/\s+/);
+    if (parts.length === 0) return '?';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  ngOnInit() {
+    this.pages.get('our-people').subscribe((c) => this.content.set(c));
+    this.catalog.people().subscribe({
+      next: (list) => { this.people.set(list); this.loading.set(false); },
+      error: () => this.loading.set(false),
+    });
+  }
+}

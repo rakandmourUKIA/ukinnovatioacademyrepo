@@ -542,6 +542,48 @@ export const PAGE_DEFS: PageDef[] = [
     },
   },
 
+  // ─────────────────────────  OUR PEOPLE  ─────────────────────────
+  {
+    key: 'our-people',
+    label: 'Our People',
+    icon: 'groups',
+    description: 'Intro, the team block, and CTA. The actual people cards are managed under the Our People admin (not here).',
+    fields: [
+      { section: 'Intro', key: 'intro.eyebrow', label: 'Eyebrow', type: 'text' },
+      { section: 'Intro', key: 'intro.titleLine1', label: 'Title — line 1', type: 'rich' },
+      { section: 'Intro', key: 'intro.titleLine2', label: 'Title — line 2', type: 'rich' },
+      { section: 'Intro', key: 'intro.lead', label: 'Lead paragraph', type: 'rich', rows: 3 },
+      { section: 'Team block', key: 'block.eyebrow', label: 'Eyebrow', type: 'text' },
+      { section: 'Team block', key: 'block.title', label: 'Title', type: 'rich', rows: 2 },
+      { section: 'Team block', key: 'block.body', label: 'Body', type: 'rich', rows: 4 },
+      { section: 'CTA strip', key: 'cta.eyebrow', label: 'Eyebrow', type: 'text' },
+      { section: 'CTA strip', key: 'cta.titleLine1', label: 'Title — line 1', type: 'rich' },
+      { section: 'CTA strip', key: 'cta.titleLine2', label: 'Title — line 2', type: 'rich' },
+      { section: 'CTA strip', key: 'cta.body', label: 'Body', type: 'rich', rows: 3 },
+      { section: 'CTA strip', key: 'cta.primaryLabel', label: 'Primary CTA label', type: 'text' },
+      { section: 'CTA strip', key: 'cta.primaryHref', label: 'Primary CTA link', type: 'url' },
+      { section: 'CTA strip', key: 'cta.secondaryLabel', label: 'Secondary CTA label', type: 'text' },
+      { section: 'CTA strip', key: 'cta.secondaryHref', label: 'Secondary CTA link', type: 'url' },
+    ],
+    defaults: {
+      'intro.eyebrow': 'Our People',
+      'intro.titleLine1': 'Our team —',
+      'intro.titleLine2': 'premium professionals from every domain.',
+      'intro.lead': 'A multidisciplinary team of senior practitioners drawn from executive leadership, strategy, technology, and academia — selected for depth, impact, and the breadth of sectors they have shaped.',
+      'block.eyebrow': 'The collective',
+      'block.title': 'Built around an idea: every engagement is led by people who have actually done the work.',
+      'block.body': 'From government and multinational corporations to high-growth ventures and academic institutions, our team brings together decades of cross-sector experience. Each member contributes a distinct discipline — and together they form the depth that underpins every UKIA programme, advisory mandate, and transformation engagement.',
+      'cta.eyebrow': 'Engage with UKIA',
+      'cta.titleLine1': 'Work with',
+      'cta.titleLine2': 'our team.',
+      'cta.body': 'Talk to us about bespoke programmes, advisory mandates, and institutional partnerships across all service areas.',
+      'cta.primaryLabel': 'Contact our team',
+      'cta.primaryHref': '/contact',
+      'cta.secondaryLabel': 'Why partner with UKIA',
+      'cta.secondaryHref': '/partner',
+    },
+  },
+
   // ─────────────────────────  FOOTER  ─────────────────────────
   {
     key: 'footer',

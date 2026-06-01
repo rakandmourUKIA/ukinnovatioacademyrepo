@@ -97,4 +97,17 @@ export class CatalogService {
       `${environment.apiUrl}/ticker`,
     );
   }
+
+  people(): Observable<PublicPerson[]> {
+    return this.http.get<PublicPerson[]>(`${environment.apiUrl}/people`);
+  }
+}
+
+export interface PublicPerson {
+  id: string;
+  name: string;
+  role: string;
+  bio: string;
+  imageUrl: string | null;
+  sortOrder: number;
 }
