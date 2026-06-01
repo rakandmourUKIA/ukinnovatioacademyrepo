@@ -57,7 +57,9 @@ const DEFAULTS: Record<string, string> = {
             <h5>Company</h5>
             <ul>
               <li><a routerLink="/about">About</a></li>
+              <li><a routerLink="/our-people">Our People</a></li>
               <li><a routerLink="/presence">Centres</a></li>
+              <li><a routerLink="/visitor-map">Visitor map</a></li>
               <li><a href="#">Careers</a></li>
               <li><a href="#">Press</a></li>
             </ul>

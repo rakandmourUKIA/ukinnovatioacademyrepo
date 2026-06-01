@@ -26,6 +26,7 @@ const PAGE_TO_PATH: Record<string, string> = {
   consultancy: '/consultancy',
   faq: '/faq',
   'our-people': '/our-people',
+  'visitor-map': '/visitor-map',
   footer: '/',
 };
 

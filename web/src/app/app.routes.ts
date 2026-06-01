@@ -47,6 +47,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/our-people/our-people.component').then((m) => m.OurPeopleComponent),
   },
   {
+    path: 'visitor-map',
+    loadComponent: () => import('./features/visitor-map/visitor-map.component').then((m) => m.VisitorMapComponent),
+  },
+  {
     path: 'contact',
     loadComponent: () => import('./features/contact/contact.component').then((m) => m.ContactComponent),
   },

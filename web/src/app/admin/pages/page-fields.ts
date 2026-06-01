@@ -584,6 +584,48 @@ export const PAGE_DEFS: PageDef[] = [
     },
   },
 
+  // ─────────────────────────  VISITOR MAP  ─────────────────────────
+  {
+    key: 'visitor-map',
+    label: 'Visitor map',
+    icon: 'public',
+    description: 'Intro, the surrounding text for the live MapMyVisitors widget, and the CTA strip.',
+    fields: [
+      { section: 'Intro', key: 'intro.eyebrow', label: 'Eyebrow', type: 'text' },
+      { section: 'Intro', key: 'intro.titleLine1', label: 'Title — line 1', type: 'rich' },
+      { section: 'Intro', key: 'intro.titleLine2', label: 'Title — line 2', type: 'rich' },
+      { section: 'Intro', key: 'intro.lead', label: 'Lead paragraph', type: 'rich', rows: 3 },
+      { section: 'Map block', key: 'block.eyebrow', label: 'Eyebrow', type: 'text' },
+      { section: 'Map block', key: 'block.title', label: 'Title', type: 'rich', rows: 2 },
+      { section: 'Map block', key: 'block.body', label: 'Body (above the map)', type: 'rich', rows: 4 },
+      { section: 'CTA strip', key: 'cta.eyebrow', label: 'Eyebrow', type: 'text' },
+      { section: 'CTA strip', key: 'cta.titleLine1', label: 'Title — line 1', type: 'rich' },
+      { section: 'CTA strip', key: 'cta.titleLine2', label: 'Title — line 2', type: 'rich' },
+      { section: 'CTA strip', key: 'cta.body', label: 'Body', type: 'rich', rows: 3 },
+      { section: 'CTA strip', key: 'cta.primaryLabel', label: 'Primary CTA label', type: 'text' },
+      { section: 'CTA strip', key: 'cta.primaryHref', label: 'Primary CTA link', type: 'url' },
+      { section: 'CTA strip', key: 'cta.secondaryLabel', label: 'Secondary CTA label', type: 'text' },
+      { section: 'CTA strip', key: 'cta.secondaryHref', label: 'Secondary CTA link', type: 'url' },
+    ],
+    defaults: {
+      'intro.eyebrow': 'Live Visitor Map',
+      'intro.titleLine1': 'A truly global',
+      'intro.titleLine2': 'audience.',
+      'intro.lead': 'UK Innovation Academy reaches learners, advisors and partners across every continent. The live map below plots, in real time, where visitors to ukinnovationacademy.co.uk are coming from.',
+      'block.eyebrow': 'How to read the map',
+      'block.title': 'Every dot is a real visit.',
+      'block.body': 'Dots are placed at approximate visitor locations (derived from anonymised IP geolocation). The brighter the cluster, the more interest from that region. The map updates continuously as new visitors arrive — it is a candid snapshot of where the UKIA conversation is happening right now.',
+      'cta.eyebrow': 'Engage with UKIA',
+      'cta.titleLine1': 'Join the',
+      'cta.titleLine2': 'global conversation.',
+      'cta.body': 'Talk to us about programmes, advisory and partnerships in your region — anywhere our reach extends.',
+      'cta.primaryLabel': 'Contact our team',
+      'cta.primaryHref': '/contact',
+      'cta.secondaryLabel': 'Global presence',
+      'cta.secondaryHref': '/presence',
+    },
+  },
+
   // ─────────────────────────  FOOTER  ─────────────────────────
   {
     key: 'footer',
