@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ContactService } from '../../core/services/contact.service';
 import { PageContentService } from '../../core/services/page-content.service';
 import { CustomSectionsComponent } from '../../shared/custom-sections.component';
+import { SafeHtmlPipe } from '../../shared/safe-html.pipe';
 
 const DEFAULTS: Record<string, string> = {
   'intro.eyebrow': 'Contact & Enquiries',
@@ -22,13 +23,16 @@ const DEFAULTS: Record<string, string> = {
 @Component({
   selector: 'app-contact',
   standalone: true,
-  imports: [ReactiveFormsModule, CustomSectionsComponent],
+  imports: [ReactiveFormsModule, CustomSectionsComponent, SafeHtmlPipe],
   template: `
     <section class="page-intro">
       <div class="wrap">
         <span class="eyebrow">{{ c('intro.eyebrow') }}</span>
-        <h1>{{ c('intro.titleLine1') }} <em>{{ c('intro.titleLine2') }}</em></h1>
-        <p>{{ c('intro.lead') }}</p>
+        <h1>
+          <span class="rich-inline" [innerHTML]="c('intro.titleLine1') | safeHtml"></span>
+          <span class="rich-inline" [innerHTML]="c('intro.titleLine2') | safeHtml"></span>
+        </h1>
+        <div class="rich-block" [innerHTML]="c('intro.lead') | safeHtml"></div>
       </div>
     </section>
 
@@ -60,8 +64,11 @@ const DEFAULTS: Record<string, string> = {
         </form>
 
         <aside class="contact-side">
-          <h3 class="contact-title">{{ c('side.title') }} <em>{{ c('side.titleAccent') }}</em></h3>
-          <p class="contact-lead">{{ c('side.lead') }}</p>
+          <h3 class="contact-title">
+            <span class="rich-inline" [innerHTML]="c('side.title') | safeHtml"></span>
+            <span class="rich-inline" [innerHTML]="c('side.titleAccent') | safeHtml"></span>
+          </h3>
+          <div class="contact-lead rich-block" [innerHTML]="c('side.lead') | safeHtml"></div>
           <div class="contact-row">
             <span class="label">Location</span>
             <span class="value">{{ c('side.location') }}</span>
@@ -100,7 +107,7 @@ const DEFAULTS: Record<string, string> = {
       font-weight: 400;
       max-width: 16ch;
     }
-    .page-intro h1 em { font-style: italic; color: var(--gold-deep); font-weight: 400; }
+    .page-intro h1 em { font-style: italic; font-weight: 400; }
     .page-intro p { color: var(--ink-2); max-width: 60ch; font-size: 17px; margin: 0; }
 
     .contact-grid {

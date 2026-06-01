@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { PageContentService } from '../../core/services/page-content.service';
 import { CustomSectionsComponent } from '../../shared/custom-sections.component';
+import { SafeHtmlPipe } from '../../shared/safe-html.pipe';
 
 interface Region { name: string; tag: string; body: string; }
 
@@ -29,14 +30,17 @@ const DEFAULTS: Record<string, string> = {
 @Component({
   selector: 'app-presence',
   standalone: true,
-  imports: [CommonModule, RouterLink, CustomSectionsComponent],
+  imports: [CommonModule, RouterLink, CustomSectionsComponent, SafeHtmlPipe],
   template: `
     <section class="page-intro">
       <div class="wrap">
         <span class="eyebrow">{{ c('intro.eyebrow') }}</span>
-        <h1>{{ c('intro.titleLine1') }} <em>{{ c('intro.titleLine2') }}</em></h1>
-        <p>{{ c('intro.lead') }}</p>
-        <p class="sub">{{ c('intro.sub') }}</p>
+        <h1>
+          <span class="rich-inline" [innerHTML]="c('intro.titleLine1') | safeHtml"></span>
+          <span class="rich-inline" [innerHTML]="c('intro.titleLine2') | safeHtml"></span>
+        </h1>
+        <div class="rich-block" [innerHTML]="c('intro.lead') | safeHtml"></div>
+        <div class="sub rich-block" [innerHTML]="c('intro.sub') | safeHtml"></div>
       </div>
     </section>
 
@@ -46,7 +50,7 @@ const DEFAULTS: Record<string, string> = {
           <div *ngFor="let g of regions()" class="region">
             <h3>{{ g.name }}</h3>
             <span class="region-tag">{{ g.tag }}</span>
-            <p>{{ g.body }}</p>
+            <div class="rich-block" [innerHTML]="g.body | safeHtml"></div>
           </div>
         </div>
       </div>
@@ -57,8 +61,11 @@ const DEFAULTS: Record<string, string> = {
         <div class="cta-strip">
           <div>
             <span class="eyebrow" style="color:var(--gold)">{{ c('cta.eyebrow') }}</span>
-            <h2 style="margin-top:18px">{{ c('cta.titleLine1') }} <em>{{ c('cta.titleLine2') }}</em></h2>
-            <p>{{ c('cta.body') }}</p>
+            <h2 style="margin-top:18px">
+              <span class="rich-inline" [innerHTML]="c('cta.titleLine1') | safeHtml"></span>
+              <span class="rich-inline" [innerHTML]="c('cta.titleLine2') | safeHtml"></span>
+            </h2>
+            <div class="rich-block" [innerHTML]="c('cta.body') | safeHtml"></div>
           </div>
           <div class="cta-form">
             <a class="btn btn-gold btn-lg" [routerLink]="c('cta.primaryHref')">{{ c('cta.primaryLabel') }}</a>
@@ -73,7 +80,7 @@ const DEFAULTS: Record<string, string> = {
   styles: [`
     .page-intro { padding: clamp(48px, 7vw, 104px) 0 clamp(28px, 4vw, 48px); }
     .page-intro h1 { font-size: clamp(40px, 5vw, 72px); line-height: 1.04; letter-spacing: -0.03em; margin: 18px 0 18px; font-weight: 400; max-width: 16ch; }
-    .page-intro h1 em { font-style: italic; color: var(--gold-deep); font-weight: 400; }
+    .page-intro h1 em { font-style: italic; font-weight: 400; }
     .page-intro p { color: var(--ink-2); max-width: 70ch; font-size: 17px; margin: 0; line-height: 1.6; }
     .page-intro .sub { margin-top: 14px; font-size: 15px; color: var(--ink-3); }
     .regions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }

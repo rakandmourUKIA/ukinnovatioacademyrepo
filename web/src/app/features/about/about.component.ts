@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { PageContentService } from '../../core/services/page-content.service';
 import { CustomSectionsComponent } from '../../shared/custom-sections.component';
+import { SafeHtmlPipe } from '../../shared/safe-html.pipe';
 
 const DEFAULTS: Record<string, string> = {
   'intro.eyebrow': 'Executive Summary',
@@ -33,13 +34,16 @@ const DEFAULTS: Record<string, string> = {
 @Component({
   selector: 'app-about',
   standalone: true,
-  imports: [CommonModule, RouterLink, CustomSectionsComponent],
+  imports: [CommonModule, RouterLink, CustomSectionsComponent, SafeHtmlPipe],
   template: `
     <section class="page-intro">
       <div class="wrap intro-copy">
         <span class="eyebrow">{{ c('intro.eyebrow') }}</span>
-        <h1>{{ c('intro.titleLine1') }} <em>{{ c('intro.titleLine2') }}</em></h1>
-        <p>{{ c('intro.lead') }}</p>
+        <h1>
+          <span class="rich-inline" [innerHTML]="c('intro.titleLine1') | safeHtml"></span>
+          <span class="rich-inline" [innerHTML]="c('intro.titleLine2') | safeHtml"></span>
+        </h1>
+        <div class="rich-block" [innerHTML]="c('intro.lead') | safeHtml"></div>
       </div>
     </section>
 
@@ -47,25 +51,28 @@ const DEFAULTS: Record<string, string> = {
       <div class="wrap about">
         <div>
           <span class="eyebrow">{{ c('story.eyebrow') }}</span>
-          <h2 style="margin-top:18px">{{ c('story.titleLine1') }} <em>{{ c('story.titleLine2') }}</em></h2>
-          <p>{{ c('story.para1') }}</p>
-          <p style="margin-top:16px">{{ c('story.para2') }}</p>
-          <p style="margin-top:16px">{{ c('story.para3') }}</p>
+          <h2 style="margin-top:18px">
+            <span class="rich-inline" [innerHTML]="c('story.titleLine1') | safeHtml"></span>
+            <span class="rich-inline" [innerHTML]="c('story.titleLine2') | safeHtml"></span>
+          </h2>
+          <div class="rich-block" [innerHTML]="c('story.para1') | safeHtml"></div>
+          <div class="rich-block" style="margin-top:16px" [innerHTML]="c('story.para2') | safeHtml"></div>
+          <div class="rich-block" style="margin-top:16px" [innerHTML]="c('story.para3') | safeHtml"></div>
 
           <div class="cisco-callout">
             <span class="eyebrow" style="color:var(--gold)">{{ c('cisco.eyebrow') }}</span>
-            <p>{{ c('cisco.body') }}</p>
+            <div class="rich-block" [innerHTML]="c('cisco.body') | safeHtml"></div>
           </div>
         </div>
 
         <div class="mv">
           <div class="mv-block">
             <span class="eyebrow">Mission</span>
-            <p>{{ c('mission.body') }}</p>
+            <div class="rich-block" [innerHTML]="c('mission.body') | safeHtml"></div>
           </div>
           <div class="mv-block">
             <span class="eyebrow">Vision</span>
-            <p>{{ c('vision.body') }}</p>
+            <div class="rich-block" [innerHTML]="c('vision.body') | safeHtml"></div>
           </div>
           <div class="mv-block">
             <span class="eyebrow">Core values</span>
@@ -82,8 +89,11 @@ const DEFAULTS: Record<string, string> = {
         <div class="cta-strip">
           <div>
             <span class="eyebrow" style="color:var(--gold)">{{ c('cta.eyebrow') }}</span>
-            <h2 style="margin-top:18px">{{ c('cta.titleLine1') }} <em>{{ c('cta.titleLine2') }}</em></h2>
-            <p>{{ c('cta.body') }}</p>
+            <h2 style="margin-top:18px">
+              <span class="rich-inline" [innerHTML]="c('cta.titleLine1') | safeHtml"></span>
+              <span class="rich-inline" [innerHTML]="c('cta.titleLine2') | safeHtml"></span>
+            </h2>
+            <div class="rich-block" [innerHTML]="c('cta.body') | safeHtml"></div>
           </div>
           <div class="cta-form">
             <a class="btn btn-gold btn-lg" [routerLink]="c('cta.primaryHref')">{{ c('cta.primaryLabel') }}</a>
@@ -102,10 +112,13 @@ const DEFAULTS: Record<string, string> = {
     }
     .intro-copy { width: 100%; }
     .page-intro h1 { font-size: clamp(44px, 6vw, 88px); line-height: 1.02; letter-spacing: -0.035em; margin: 18px 0 20px; font-weight: 400; max-width: 22ch; }
-    .page-intro h1 em { font-style: italic; color: var(--gold-deep); font-weight: 400; }
+    .page-intro h1 em { font-style: italic; font-weight: 400; }
     .page-intro p { color: var(--ink-2); max-width: 72ch; font-size: 18px; margin: 0; line-height: 1.55; }
+    .page-intro .rich-block { color: var(--ink-2); max-width: 72ch; font-size: 18px; margin: 0; line-height: 1.55; }
+    .page-intro .rich-block p { margin: 0 0 12px; }
 
-    .about h2 em { font-style: italic; color: var(--gold-deep); font-weight: 400; }
+    .about h2 em { font-style: italic; font-weight: 400; }
+    .about .rich-block p { margin: 0 0 16px; }
     .about p { color: var(--ink-2); font-size: 16px; line-height: 1.6; }
 
     .cisco-callout {

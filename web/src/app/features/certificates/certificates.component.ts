@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { PageContentService } from '../../core/services/page-content.service';
 import { CustomSectionsComponent } from '../../shared/custom-sections.component';
+import { SafeHtmlPipe } from '../../shared/safe-html.pipe';
 
 const DEFAULTS: Record<string, string> = {
   'intro.eyebrow': 'Cisco Networking Academy Partner',
@@ -32,13 +33,16 @@ const DEFAULTS: Record<string, string> = {
 @Component({
   selector: 'app-certificates',
   standalone: true,
-  imports: [CommonModule, RouterLink, CustomSectionsComponent],
+  imports: [CommonModule, RouterLink, CustomSectionsComponent, SafeHtmlPipe],
   template: `
     <section class="page-intro">
       <div class="wrap">
         <span class="eyebrow">{{ c('intro.eyebrow') }}</span>
-        <h1>{{ c('intro.titleLine1') }} <em>{{ c('intro.titleLine2') }}</em></h1>
-        <p>{{ c('intro.lead') }}</p>
+        <h1>
+          <span class="rich-inline" [innerHTML]="c('intro.titleLine1') | safeHtml"></span>
+          <span class="rich-inline" [innerHTML]="c('intro.titleLine2') | safeHtml"></span>
+        </h1>
+        <div class="rich-block" [innerHTML]="c('intro.lead') | safeHtml"></div>
       </div>
     </section>
 
@@ -47,8 +51,11 @@ const DEFAULTS: Record<string, string> = {
         <div class="cert-showcase">
           <div>
             <span class="eyebrow">{{ c('show.eyebrow') }}</span>
-            <h2>{{ c('show.titleLine1') }} <em>{{ c('show.titleLine2') }}</em></h2>
-            <p>{{ c('show.body') }}</p>
+            <h2>
+              <span class="rich-inline" [innerHTML]="c('show.titleLine1') | safeHtml"></span>
+              <span class="rich-inline" [innerHTML]="c('show.titleLine2') | safeHtml"></span>
+            </h2>
+            <div class="rich-block" [innerHTML]="c('show.body') | safeHtml"></div>
             <div class="cert-features">
               <div class="cert-feature">{{ c('show.feature1') }}</div>
               <div class="cert-feature">{{ c('show.feature2') }}</div>
@@ -94,8 +101,11 @@ const DEFAULTS: Record<string, string> = {
         <div class="cta-strip">
           <div>
             <span class="eyebrow" style="color:var(--gold)">{{ c('cta.eyebrow') }}</span>
-            <h2 style="margin-top:18px">{{ c('cta.titleLine1') }} <em>{{ c('cta.titleLine2') }}</em></h2>
-            <p>{{ c('cta.body') }}</p>
+            <h2 style="margin-top:18px">
+              <span class="rich-inline" [innerHTML]="c('cta.titleLine1') | safeHtml"></span>
+              <span class="rich-inline" [innerHTML]="c('cta.titleLine2') | safeHtml"></span>
+            </h2>
+            <div class="rich-block" [innerHTML]="c('cta.body') | safeHtml"></div>
           </div>
           <div class="cta-form">
             <a class="btn btn-gold btn-lg" [routerLink]="c('cta.primaryHref')">{{ c('cta.primaryLabel') }}</a>
@@ -119,7 +129,7 @@ const DEFAULTS: Record<string, string> = {
       font-weight: 400;
       max-width: 16ch;
     }
-    .page-intro h1 em { font-style: italic; color: var(--gold-deep); font-weight: 400; }
+    .page-intro h1 em { font-style: italic; font-weight: 400; }
     .page-intro p { color: var(--ink-2); max-width: 60ch; font-size: 17px; margin: 0; }
     .cta-form { display: flex; flex-direction: column; gap: 12px; position: relative; z-index: 1; }
   `],

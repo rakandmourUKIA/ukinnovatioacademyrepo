@@ -7,6 +7,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { QuillModule } from 'ngx-quill';
 
 import { AdminPagesService } from './admin-pages.service';
 import { getPageDef, PageField } from './page-fields';
@@ -30,7 +31,7 @@ const PAGE_TO_PATH: Record<string, string> = {
 @Component({
   selector: 'app-page-edit',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, MatIconModule, MatButtonModule, MatProgressBarModule, MatSnackBarModule, MatTooltipModule],
+  imports: [CommonModule, FormsModule, RouterLink, MatIconModule, MatButtonModule, MatProgressBarModule, MatSnackBarModule, MatTooltipModule, QuillModule],
   template: `
     <a routerLink="/admin/pages" class="back">
       <mat-icon>arrow_back</mat-icon> All pages
@@ -65,9 +66,16 @@ const PAGE_TO_PATH: Record<string, string> = {
             <h2>{{ section }}</h2>
             <div class="grid">
               @for (f of fieldsBySection()[section]; track f.key) {
-                <label class="field" [class.full]="f.type === 'textarea'">
+                <label class="field" [class.full]="f.type === 'rich' || f.type === 'textarea'">
                   <span class="lbl">{{ f.label }}</span>
-                  @if (f.type === 'textarea') {
+                  @if (f.type === 'rich') {
+                    <quill-editor
+                      class="quill"
+                      [ngModel]="values[f.key]"
+                      (ngModelChange)="values[f.key] = $event"
+                      [styles]="{ 'min-height': (f.rows || 3) * 24 + 'px' }"
+                    ></quill-editor>
+                  } @else if (f.type === 'textarea') {
                     <textarea [(ngModel)]="values[f.key]" [rows]="f.rows || 4"></textarea>
                   } @else {
                     <input type="text" [(ngModel)]="values[f.key]" />
@@ -110,17 +118,17 @@ const PAGE_TO_PATH: Record<string, string> = {
                   <span class="lbl">CTA label (optional)</span>
                   <input type="text" [ngModel]="s.ctaLabel" (ngModelChange)="updateSection(i, 'ctaLabel', $event)" />
                 </label>
-                <label class="field">
+                <label class="field full">
                   <span class="lbl">Title — line 1</span>
-                  <input type="text" [ngModel]="s.titleLine1" (ngModelChange)="updateSection(i, 'titleLine1', $event)" />
-                </label>
-                <label class="field">
-                  <span class="lbl">Title — line 2 (gold italic)</span>
-                  <input type="text" [ngModel]="s.titleLine2" (ngModelChange)="updateSection(i, 'titleLine2', $event)" />
+                  <quill-editor class="quill" [ngModel]="s.titleLine1" (ngModelChange)="updateSection(i, 'titleLine1', $event)" [styles]="{ 'min-height': '60px' }"></quill-editor>
                 </label>
                 <label class="field full">
-                  <span class="lbl">Body (split paragraphs with a blank line)</span>
-                  <textarea rows="5" [ngModel]="s.body" (ngModelChange)="updateSection(i, 'body', $event)"></textarea>
+                  <span class="lbl">Title — line 2 (accent)</span>
+                  <quill-editor class="quill" [ngModel]="s.titleLine2" (ngModelChange)="updateSection(i, 'titleLine2', $event)" [styles]="{ 'min-height': '60px' }"></quill-editor>
+                </label>
+                <label class="field full">
+                  <span class="lbl">Body</span>
+                  <quill-editor class="quill" [ngModel]="s.body" (ngModelChange)="updateSection(i, 'body', $event)" [styles]="{ 'min-height': '140px' }"></quill-editor>
                 </label>
                 <label class="field full">
                   <span class="lbl">CTA link (if CTA label set)</span>
@@ -172,6 +180,19 @@ const PAGE_TO_PATH: Record<string, string> = {
       box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 12%, transparent);
     }
     .hint { font-size: 12px; color: var(--ink-3); }
+
+    .quill { display: block; }
+    :host ::ng-deep .ql-toolbar.ql-snow {
+      border: 1px solid var(--line); border-radius: 9px 9px 0 0;
+      background: var(--bg);
+    }
+    :host ::ng-deep .ql-container.ql-snow {
+      border: 1px solid var(--line); border-top: 0;
+      border-radius: 0 0 9px 9px; font: inherit; font-size: 14px;
+      background: white; color: var(--ink);
+    }
+    :host ::ng-deep .ql-editor { min-height: 80px; line-height: 1.55; }
+    :host ::ng-deep .ql-editor.ql-blank::before { color: var(--ink-3); font-style: normal; }
 
     .sect-hint { color: var(--ink-3); font-size: 13px; margin: -10px 0 18px; max-width: 70ch; line-height: 1.5; }
     .cs-row {

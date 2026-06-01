@@ -13,10 +13,10 @@
         {{ c('hero.eyebrow') }}
       </span>
       <h1 class="hx-title">
-        {{ c('hero.titleLine1') }}
-        <span class="hx-accent">{{ c('hero.titleLine2') }}</span>
+        <span class="rich-inline" [innerHTML]="c('hero.titleLine1') | safeHtml"></span>
+        <span class="hx-accent rich-inline" [innerHTML]="c('hero.titleLine2') | safeHtml"></span>
       </h1>
-      <p class="hx-lead">{{ c('hero.lead') }}</p>
+      <div class="hx-lead rich-block" [innerHTML]="c('hero.lead') | safeHtml"></div>
       <div class="hx-actions">
         <a class="btn btn-primary btn-lg" [routerLink]="c('hero.primaryCtaHref')">{{ c('hero.primaryCtaLabel') }}</a>
         <a class="btn btn-ghost btn-lg" [routerLink]="c('hero.secondaryCtaHref')">{{ c('hero.secondaryCtaLabel') }}</a>
@@ -71,9 +71,12 @@
     <div class="section-head">
       <div>
         <span class="eyebrow">{{ c('courses.eyebrow') }}</span>
-        <h2 style="margin-top:18px">{{ c('courses.titleLine1') }} <em>{{ c('courses.titleLine2') }}</em></h2>
+        <h2 style="margin-top:18px">
+          <span class="rich-inline" [innerHTML]="c('courses.titleLine1') | safeHtml"></span>
+          <span class="rich-inline" [innerHTML]="c('courses.titleLine2') | safeHtml"></span>
+        </h2>
       </div>
-      <p>{{ c('courses.subhead') }}</p>
+      <div class="rich-block" [innerHTML]="c('courses.subhead') | safeHtml"></div>
     </div>
     <div class="courses" [attr.data-style]="cardStyle()">
       <a *ngFor="let course of courses()" class="card" [attr.data-style]="cardStyle()" routerLink="/courses">

@@ -76,6 +76,37 @@ h1, h2, h3, h4, h5 {
 }
 p { text-wrap: pretty; }
 
+/* ───── Rich text (Quill output via [innerHTML]) ───── */
+/* rich-inline: used inside h1/h2/h3 so Quill's wrapper <p> behaves like a span */
+.rich-inline { display: inline; }
+.rich-inline p { display: inline; margin: 0; }
+.rich-inline > p:only-child { display: inline; }
+
+/* rich-block: used for body / lead / paragraph content */
+.rich-block { color: var(--ink-2); }
+.rich-block p { margin: 0 0 14px; line-height: 1.6; }
+.rich-block p:last-child { margin-bottom: 0; }
+.rich-block ul, .rich-block ol { margin: 0 0 14px; padding-left: 1.4em; }
+.rich-block li { margin: 0 0 6px; }
+.rich-block a { color: var(--primary); text-decoration: underline; }
+.rich-block blockquote {
+  border-left: 3px solid var(--gold);
+  padding: 4px 0 4px 16px;
+  margin: 12px 0;
+  color: var(--ink);
+  font-style: italic;
+}
+
+/* Quill's font-size classes — needed for the .ql-size-* output the editor saves */
+.ql-size-small { font-size: 0.75em; }
+.ql-size-large { font-size: 1.5em; }
+.ql-size-huge { font-size: 2.5em; }
+
+/* Quill alignment classes */
+.ql-align-center { text-align: center; }
+.ql-align-right { text-align: right; }
+.ql-align-justify { text-align: justify; }
+
 .eyebrow {
   display: inline-flex; align-items: center; gap: 10px;
   font-family: var(--f-mono);
@@ -222,11 +253,7 @@ section + section { padding-top: 0; }
   line-height: 1.02;
   max-width: 16ch;
 }
-.section-head h2 em {
-  font-style: italic;
-  color: var(--gold-deep);
-  font-weight: 400;
-}
+.section-head h2 em { font-style: italic; font-weight: 400; }
 .section-head p {
   color: var(--ink-2);
   max-width: 40ch;
@@ -270,11 +297,7 @@ section + section { padding-top: 0; }
   font-weight: 400;
   max-width: 14ch;
 }
-.hero-copy h1 em {
-  font-style: italic;
-  color: var(--gold-deep);
-  font-weight: 400;
-}
+.hero-copy h1 em { font-style: italic; font-weight: 400; }
 .hero-copy h1 .accent {
   position: relative;
   display: inline-block;
@@ -769,7 +792,7 @@ section + section { padding-top: 0; }
   font-size: clamp(32px, 3.8vw, 52px);
   margin: 18px 0 18px; line-height: 1.0; letter-spacing: -0.03em;
 }
-.cert-showcase h2 em { font-style: italic; color: var(--gold); font-weight: 400; }
+.cert-showcase h2 em { font-style: italic; font-weight: 400; }
 .cert-showcase > div:first-child > p {
   color: oklch(0.78 0.02 260);
   font-size: 16.5px; max-width: 44ch; margin: 0 0 32px; line-height: 1.55;
@@ -1016,7 +1039,7 @@ section + section { padding-top: 0; }
   font-size: clamp(32px, 3.8vw, 48px);
   margin-bottom: 20px; line-height: 1.04; letter-spacing: -0.03em;
 }
-.about h2 em { font-style: italic; color: var(--gold-deep); font-weight: 400; }
+.about h2 em { font-style: italic; font-weight: 400; }
 .about p { color: var(--ink-2); font-size: 16px; }
 .about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 36px; }
 .about-stat .num {
@@ -1106,7 +1129,7 @@ section + section { padding-top: 0; }
   pointer-events: none;
 }
 .cta-strip h2 { font-size: clamp(32px, 4vw, 52px); line-height: 1.0; letter-spacing: -0.03em; }
-.cta-strip h2 em { font-style: italic; color: var(--gold); font-weight: 400; }
+.cta-strip h2 em { font-style: italic; font-weight: 400; }
 .cta-strip > div:first-child > p {
   color: rgba(255,255,255,0.78);
   margin: 18px 0 0; max-width: 44ch; font-size: 16px;
