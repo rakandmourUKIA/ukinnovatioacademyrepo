@@ -6,10 +6,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { AdminPagesService } from './admin-pages.service';
 import { getPageDef, PageField } from './page-fields';
 import { PageContentService } from '../../core/services/page-content.service';
+import { CustomSection } from '../../shared/custom-sections.component';
 
 const PAGE_TO_PATH: Record<string, string> = {
   home: '/',
@@ -28,7 +30,7 @@ const PAGE_TO_PATH: Record<string, string> = {
 @Component({
   selector: 'app-page-edit',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, MatIconModule, MatButtonModule, MatProgressBarModule, MatSnackBarModule],
+  imports: [CommonModule, FormsModule, RouterLink, MatIconModule, MatButtonModule, MatProgressBarModule, MatSnackBarModule, MatTooltipModule],
   template: `
     <a routerLink="/admin/pages" class="back">
       <mat-icon>arrow_back</mat-icon> All pages
@@ -76,6 +78,62 @@ const PAGE_TO_PATH: Record<string, string> = {
             </div>
           </section>
         }
+
+        <section class="sect">
+          <h2>Custom sections (appended to this page)</h2>
+          <p class="sect-hint">
+            Add extra sections to this page — each one renders at the bottom of the public page, after the standard content.
+            Use the Preview button to see them before saving.
+          </p>
+
+          @for (s of customSections(); track s; let i = $index) {
+            <div class="cs-row">
+              <div class="cs-head">
+                <span class="cs-no">Section {{ i + 1 }}</span>
+                <span class="spacer"></span>
+                <button mat-icon-button (click)="moveSection(i, -1)" [disabled]="i === 0" matTooltip="Move up">
+                  <mat-icon>arrow_upward</mat-icon>
+                </button>
+                <button mat-icon-button (click)="moveSection(i, 1)" [disabled]="i === customSections().length - 1" matTooltip="Move down">
+                  <mat-icon>arrow_downward</mat-icon>
+                </button>
+                <button mat-icon-button color="warn" (click)="deleteSection(i)" matTooltip="Delete">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+              <div class="grid">
+                <label class="field">
+                  <span class="lbl">Eyebrow</span>
+                  <input type="text" [ngModel]="s.eyebrow" (ngModelChange)="updateSection(i, 'eyebrow', $event)" />
+                </label>
+                <label class="field">
+                  <span class="lbl">CTA label (optional)</span>
+                  <input type="text" [ngModel]="s.ctaLabel" (ngModelChange)="updateSection(i, 'ctaLabel', $event)" />
+                </label>
+                <label class="field">
+                  <span class="lbl">Title — line 1</span>
+                  <input type="text" [ngModel]="s.titleLine1" (ngModelChange)="updateSection(i, 'titleLine1', $event)" />
+                </label>
+                <label class="field">
+                  <span class="lbl">Title — line 2 (gold italic)</span>
+                  <input type="text" [ngModel]="s.titleLine2" (ngModelChange)="updateSection(i, 'titleLine2', $event)" />
+                </label>
+                <label class="field full">
+                  <span class="lbl">Body (split paragraphs with a blank line)</span>
+                  <textarea rows="5" [ngModel]="s.body" (ngModelChange)="updateSection(i, 'body', $event)"></textarea>
+                </label>
+                <label class="field full">
+                  <span class="lbl">CTA link (if CTA label set)</span>
+                  <input type="text" [ngModel]="s.ctaHref" (ngModelChange)="updateSection(i, 'ctaHref', $event)" />
+                </label>
+              </div>
+            </div>
+          }
+
+          <button mat-stroked-button color="primary" class="cs-add" (click)="addSection()">
+            <mat-icon>add</mat-icon> Add section
+          </button>
+        </section>
       </div>
     }
   `,
@@ -114,6 +172,21 @@ const PAGE_TO_PATH: Record<string, string> = {
       box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 12%, transparent);
     }
     .hint { font-size: 12px; color: var(--ink-3); }
+
+    .sect-hint { color: var(--ink-3); font-size: 13px; margin: -10px 0 18px; max-width: 70ch; line-height: 1.5; }
+    .cs-row {
+      background: var(--bg); border: 1px solid var(--line);
+      border-radius: 12px; padding: 18px 20px; margin-bottom: 14px;
+    }
+    .cs-head { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; }
+    .cs-head .spacer { flex: 1; }
+    .cs-no {
+      font-family: var(--f-mono); font-size: 11px;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--gold-deep);
+    }
+    .cs-add { margin-top: 4px; }
+    .cs-add mat-icon { margin-right: 4px; font-size: 18px; }
   `],
 })
 export class PageEditComponent implements OnInit {
@@ -126,6 +199,7 @@ export class PageEditComponent implements OnInit {
   saving = signal(false);
   def = computed(() => getPageDef(this.key()));
   values: Record<string, string> = {};
+  customSections = signal<CustomSection[]>([]);
 
   sections = computed(() => {
     const d = this.def();
@@ -164,24 +238,54 @@ export class PageEditComponent implements OnInit {
     this.loading.set(true);
     this.api.get(this.key()).subscribe({
       next: (saved) => {
-        // start from defaults, override with anything saved
         this.values = { ...d.defaults, ...saved };
+        this.customSections.set(this.parseSections(this.values['_sections']));
         this.loading.set(false);
       },
       error: (err) => {
         this.loading.set(false);
         this.values = { ...d.defaults };
+        this.customSections.set([]);
         this.snack.open('Load failed, showing defaults: ' + (err?.error?.message || err.message), 'Dismiss', { duration: 4000 });
       },
     });
   }
 
+  private parseSections(raw: string | undefined): CustomSection[] {
+    if (!raw) return [];
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch { return []; }
+  }
+
+  addSection() {
+    this.customSections.update((s) => [...s, { eyebrow: '', titleLine1: '', titleLine2: '', body: '', ctaLabel: '', ctaHref: '' }]);
+  }
+  deleteSection(i: number) {
+    this.customSections.update((s) => s.filter((_, idx) => idx !== i));
+  }
+  moveSection(i: number, delta: number) {
+    this.customSections.update((arr) => {
+      const j = i + delta;
+      if (j < 0 || j >= arr.length) return arr;
+      const next = [...arr];
+      [next[i], next[j]] = [next[j], next[i]];
+      return next;
+    });
+  }
+  updateSection(i: number, key: keyof CustomSection, value: string) {
+    this.customSections.update((arr) => arr.map((s, idx) => idx === i ? { ...s, [key]: value } : s));
+  }
+
   save() {
     if (this.saving()) return;
     this.saving.set(true);
-    this.api.save(this.key(), this.values).subscribe({
+    const payload = { ...this.values, '_sections': JSON.stringify(this.customSections()) };
+    this.api.save(this.key(), payload).subscribe({
       next: () => {
         this.saving.set(false);
+        this.values = payload; // keep local in sync
         PageContentService.clearPreview(this.key());
         this.snack.open('Saved — refresh the public page to see changes.', 'Dismiss', { duration: 3000 });
       },
@@ -198,7 +302,8 @@ export class PageEditComponent implements OnInit {
 
   preview() {
     const key = this.key();
-    PageContentService.stashPreview(key, this.values);
+    const stashed = { ...this.values, '_sections': JSON.stringify(this.customSections()) };
+    PageContentService.stashPreview(key, stashed);
     const path = PAGE_TO_PATH[key] ?? '/';
     const url = `${window.location.origin}${path}?preview=1`;
     window.open(url, '_blank', 'noopener');

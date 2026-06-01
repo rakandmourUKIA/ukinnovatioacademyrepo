@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { PageContentService } from '../../core/services/page-content.service';
+import { CustomSectionsComponent } from '../../shared/custom-sections.component';
 
 interface Pillar { no: string; title: string; points: string[]; }
 
@@ -31,7 +32,7 @@ const DEFAULTS: Record<string, string> = {
 @Component({
   selector: 'app-services',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, CustomSectionsComponent],
   template: `
     <section class="page-intro">
       <div class="wrap">
@@ -70,6 +71,8 @@ const DEFAULTS: Record<string, string> = {
         </div>
       </div>
     </section>
+
+    <app-custom-sections [data]="c('_sections')" />
   `,
   styles: [`
     .page-intro { padding: clamp(48px, 7vw, 104px) 0 clamp(28px, 4vw, 48px); }

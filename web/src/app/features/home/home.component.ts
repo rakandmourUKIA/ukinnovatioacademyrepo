@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CatalogService, CourseCard } from '../../core/services/catalog.service';
 import { PageContentService } from '../../core/services/page-content.service';
+import { CustomSectionsComponent } from '../../shared/custom-sections.component';
 
 const HOME_DEFAULTS: Record<string, string> = {
   'hero.eyebrow': 'Established 2011 · Oxford, United Kingdom',
@@ -44,7 +45,7 @@ const HOME_DEFAULTS: Record<string, string> = {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, CustomSectionsComponent],
   templateUrl: './home.component.html',
   styles: [`
     .hx {

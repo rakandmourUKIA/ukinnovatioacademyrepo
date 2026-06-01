@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FAQS } from '../home/data';
 import { PageContentService } from '../../core/services/page-content.service';
+import { CustomSectionsComponent } from '../../shared/custom-sections.component';
 
 const DEFAULTS: Record<string, string> = {
   'intro.eyebrow': 'FAQ',
@@ -22,7 +23,7 @@ const DEFAULTS: Record<string, string> = {
 @Component({
   selector: 'app-faq',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, CustomSectionsComponent],
   template: `
     <section class="page-intro">
       <div class="wrap">
@@ -58,6 +59,8 @@ const DEFAULTS: Record<string, string> = {
         </div>
       </div>
     </section>
+
+    <app-custom-sections [data]="c('_sections')" />
   `,
   styles: [`
     .page-intro { padding: clamp(48px, 7vw, 104px) 0 clamp(28px, 4vw, 48px); }

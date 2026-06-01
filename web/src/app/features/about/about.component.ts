@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { PageContentService } from '../../core/services/page-content.service';
+import { CustomSectionsComponent } from '../../shared/custom-sections.component';
 
 const DEFAULTS: Record<string, string> = {
   'intro.eyebrow': 'Executive Summary',
@@ -32,7 +33,7 @@ const DEFAULTS: Record<string, string> = {
 @Component({
   selector: 'app-about',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, CustomSectionsComponent],
   template: `
     <section class="page-intro">
       <div class="wrap intro-copy">
@@ -91,6 +92,8 @@ const DEFAULTS: Record<string, string> = {
         </div>
       </div>
     </section>
+
+    <app-custom-sections [data]="c('_sections')" />
   `,
   styles: [`
     .page-intro {

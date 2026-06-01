@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ContactService } from '../../core/services/contact.service';
 import { PageContentService } from '../../core/services/page-content.service';
+import { CustomSectionsComponent } from '../../shared/custom-sections.component';
 
 const DEFAULTS: Record<string, string> = {
   'intro.eyebrow': 'Contact & Enquiries',
@@ -21,7 +22,7 @@ const DEFAULTS: Record<string, string> = {
 @Component({
   selector: 'app-contact',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, CustomSectionsComponent],
   template: `
     <section class="page-intro">
       <div class="wrap">
@@ -84,6 +85,8 @@ const DEFAULTS: Record<string, string> = {
         </aside>
       </div>
     </section>
+
+    <app-custom-sections [data]="c('_sections')" />
   `,
   styles: [`
     .page-intro {
