@@ -183,13 +183,15 @@ import { SafeHtmlPipe } from '../../shared/safe-html.pipe';
     .cd-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 
     .cd-hero-image {
-      aspect-ratio: 4 / 3;
+      aspect-ratio: 16 / 9;
       border-radius: 18px;
       overflow: hidden;
       background: linear-gradient(160deg, oklch(0.24 0.07 260), oklch(0.14 0.04 260));
       position: relative;
     }
-    .cd-hero-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    /* contain (not cover) — admin's uploaded image is shown in full, no zoom / no crop.
+       The dark gradient behind fills any letterbox space cleanly. */
+    .cd-hero-image img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .cd-hero-fallback {
       position: absolute; inset: 0;
       display: grid; place-items: center;
@@ -218,10 +220,10 @@ import { SafeHtmlPipe } from '../../shared/safe-html.pipe';
       margin: 16px 0; color: var(--ink); font-style: italic;
     }
 
-    /* ENQUIRY */
+    /* ENQUIRY — white panel for clear contrast with the tinted hero above */
     .cd-enquiry {
       padding: clamp(40px, 6vw, 88px) 0;
-      background: var(--bg-2);
+      background: white;
       border-top: 1px solid var(--line-2);
     }
     .cd-enquiry-grid {
@@ -250,7 +252,10 @@ import { SafeHtmlPipe } from '../../shared/safe-html.pipe';
       background: white; border: 1px solid var(--line);
       border-radius: 18px; padding: clamp(24px, 3vw, 36px);
       display: grid; gap: 16px;
+      box-shadow: 0 30px 60px -40px rgba(15, 25, 60, 0.18);
     }
+    .cd-enquiry-form .field input,
+    .cd-enquiry-form .field textarea { background: var(--bg-2); }
     .cd-enquiry-context {
       display: grid; gap: 6px;
       padding: 16px 18px;
