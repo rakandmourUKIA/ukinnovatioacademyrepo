@@ -47,8 +47,8 @@ const MAX_INPUT_BYTES = 10 * 1024 * 1024; // 10MB raw upload limit
 
           <mat-form-field appearance="outline" class="half">
             <mat-label>Slug</mat-label>
-            <input matInput formControlName="slug" required />
-            <mat-hint>URL-friendly, e.g. applied-gen-ai</mat-hint>
+            <input matInput formControlName="slug" (blur)="onSlugBlur()" required />
+            <mat-hint>URL-friendly, e.g. applied-gen-ai. Auto-filled from the title.</mat-hint>
           </mat-form-field>
 
           <mat-form-field appearance="outline" class="half">
@@ -206,6 +206,15 @@ export class CourseFormDialogComponent implements OnInit {
       showPrice: [c?.showPrice ?? true],
     });
     this.imageUrl.set(c?.imageUrl ?? null);
+
+    // Auto-suggest a URL-safe slug from the title — only while the slug is
+    // empty (so we never overwrite something the admin already typed).
+    this.form.controls.title.valueChanges.subscribe((title) => {
+      if (!this.form.controls.slug.value || this.form.controls.slug.value.trim() === '') {
+        const suggested = slugify(title);
+        if (suggested) this.form.controls.slug.setValue(suggested, { emitEvent: false });
+      }
+    });
   }
 
   ngOnInit() {
@@ -213,6 +222,11 @@ export class CourseFormDialogComponent implements OnInit {
       next: (cats) => this.categories.set(cats),
       error: () => this.categories.set([]),
     });
+  }
+
+  onSlugBlur() {
+    const slug = this.form.controls.slug.value;
+    if (slug) this.form.controls.slug.setValue(slugify(slug));
   }
 
   async onFile(ev: Event) {
@@ -293,4 +307,15 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     img.onerror = () => reject(new Error('Could not decode image.'));
     img.src = src;
   });
+}
+
+/** Convert any string into a URL-safe slug (lowercase, hyphens, no punctuation). */
+function slugify(value: string | null | undefined): string {
+  return (value ?? '')
+    .toString()
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')   // strip accents
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')         // any run of non-alphanumerics → single hyphen
+    .replace(/^-+|-+$/g, '');             // trim leading/trailing hyphens
 }
