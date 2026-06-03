@@ -119,10 +119,9 @@ const DEFAULTS: Record<string, string> = {
     .page-intro .rich-block { color: var(--ink-2); max-width: 72ch; font-size: 18px; margin: 0; line-height: 1.55; }
     .page-intro .rich-block p { margin: 0 0 12px; }
 
-    .about-story { max-width: 80ch; }
     .about-story h2 { font-size: clamp(32px, 3.8vw, 48px); line-height: 1.04; letter-spacing: -0.025em; font-weight: 500; }
     .about-story h2 em { font-style: italic; font-weight: 400; }
-    .about-story .rich-block { color: var(--ink-2); font-size: 16px; line-height: 1.65; }
+    .about-story .rich-block { color: var(--ink-2); font-size: 16px; line-height: 1.65; max-width: 78ch; }
     .about-story .rich-block p { margin: 0 0 16px; }
 
     .about-cisco { margin-top: clamp(36px, 4.5vw, 64px); }
