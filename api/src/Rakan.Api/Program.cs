@@ -88,10 +88,21 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
+// Seeding runs on every boot but a transient failure here should NOT kill the
+// API process — that would put us in a Railway crash loop and serve 502s for
+// every request. Log loudly and keep going.
 using (var scope = app.Services.CreateScope())
 {
-    var seeder = scope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
-    await seeder.SeedAsync();
+    var logger = scope.ServiceProvider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<Program>>();
+    try
+    {
+        var seeder = scope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
+        await seeder.SeedAsync();
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "Database seeding failed at startup. The API will continue serving requests against the existing schema.");
+    }
 }
 
 app.Run();
