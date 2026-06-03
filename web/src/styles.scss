@@ -89,9 +89,18 @@ p { text-wrap: pretty; }
 .rich-inline + .rich-inline { margin-left: 0.3em; }
 
 /* rich-block: used for body / lead / paragraph content */
-.rich-block { color: var(--ink-2); }
-.rich-block p { margin: 0 0 14px; line-height: 1.6; }
+.rich-block {
+  color: var(--ink-2);
+  /* Defensive: admin paste from Word / Office often carries inline styles
+     and non-breaking sequences that push the container past its max-width
+     and out of the viewport. Force normal wrapping. */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+}
+.rich-block p { margin: 0 0 14px; line-height: 1.6; white-space: normal; max-width: 100%; }
 .rich-block p:last-child { margin-bottom: 0; }
+.rich-block img, .rich-block table, .rich-block iframe { max-width: 100%; }
 .rich-block ul, .rich-block ol { margin: 0 0 14px; padding-left: 1.4em; }
 .rich-block li { margin: 0 0 6px; }
 .rich-block a { color: var(--primary); text-decoration: underline; }

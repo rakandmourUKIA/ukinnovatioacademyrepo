@@ -205,8 +205,11 @@ import { SafeHtmlPipe } from '../../shared/safe-html.pipe';
       padding: clamp(36px, 5vw, 72px) 0;
     }
     .cd-desc .eyebrow { margin-bottom: 18px; }
-    .cd-description { font-size: 16.5px; color: var(--ink-2); line-height: 1.7; max-width: 72ch; }
-    .cd-description p { margin: 0 0 16px; }
+    .cd-description {
+      font-size: 16.5px; color: var(--ink-2); line-height: 1.7; max-width: 72ch;
+      overflow-wrap: anywhere; word-break: break-word; min-width: 0;
+    }
+    .cd-description p { margin: 0 0 16px; max-width: 100%; }
     .cd-description p:last-child { margin-bottom: 0; }
     .cd-description h2, .cd-description h3 { color: var(--ink); margin: 24px 0 10px; line-height: 1.2; font-family: var(--f-display); font-weight: 500; }
     .cd-description h2 { font-size: 26px; letter-spacing: -0.02em; }
