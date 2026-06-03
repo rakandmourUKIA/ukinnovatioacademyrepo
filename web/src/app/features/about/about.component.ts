@@ -107,7 +107,7 @@ const DEFAULTS: Record<string, string> = {
   `,
   styles: [`
     .page-intro {
-      padding: clamp(48px, 7vw, 104px) 0 clamp(36px, 5vw, 64px);
+      padding: clamp(48px, 7vw, 104px) 0 clamp(20px, 2.5vw, 32px);
       border-bottom: 1px solid var(--line-2);
     }
     .intro-copy { width: 100%; }
