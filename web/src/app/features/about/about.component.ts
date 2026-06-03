@@ -16,6 +16,7 @@ const DEFAULTS: Record<string, string> = {
   'story.para1': 'Founded as the international expansion of PCT Group — established in Jordan in 2011 — UKIA brings together decades of cross-sector expertise with UK standards of excellence to deliver programmes and solutions that are globally relevant and locally impactful.',
   'story.para2': 'The Academy partners with governments, universities, multinational corporations, and professional communities across the United Kingdom, the Middle East, and international markets to deliver high-impact outcomes that strengthen capability, advance institutional performance, and accelerate sustainable growth.',
   'story.para3': 'UKIA is an official member of the Cisco Networking Academy programme, enabling access to internationally recognised digital learning pathways and jointly awarded certifications in AI, cybersecurity, data science, and digital transformation.',
+  'story.para4': 'UKIA partners with English Path (EP), headquartered in London, United Kingdom, an international provider of English language learning operating across global markets. EP delivers high-quality programmes tailored to academic, professional, and industry-specific needs, alongside pathway programmes and corporate education services.',
   'cisco.eyebrow': 'Official Cisco Networking Academy Partner',
   'cisco.body': 'Participants in UKIA programmes receive a jointly recognised certificate from both Cisco Networking Academy and UK Innovation Academy — providing credentials with global professional standing.',
   'mission.body': 'To empower individuals and organisations through world-class training, strategic advisory, and innovation-driven solutions that deliver sustainable and measurable impact.',
@@ -48,38 +49,39 @@ const DEFAULTS: Record<string, string> = {
     </section>
 
     <section id="about">
-      <div class="wrap about">
-        <div>
-          <span class="eyebrow">{{ c('story.eyebrow') }}</span>
-          <h2 style="margin-top:18px">
-            <span class="rich-inline" [innerHTML]="c('story.titleLine1') | safeHtml"></span>
-            <span class="rich-inline" [innerHTML]="c('story.titleLine2') | safeHtml"></span>
-          </h2>
-          <div class="rich-block" [innerHTML]="c('story.para1') | safeHtml"></div>
-          <div class="rich-block" style="margin-top:16px" [innerHTML]="c('story.para2') | safeHtml"></div>
-          <div class="rich-block" style="margin-top:16px" [innerHTML]="c('story.para3') | safeHtml"></div>
+      <div class="wrap about-story">
+        <span class="eyebrow">{{ c('story.eyebrow') }}</span>
+        <h2 style="margin-top:18px">
+          <span class="rich-inline" [innerHTML]="c('story.titleLine1') | safeHtml"></span>
+          <span class="rich-inline" [innerHTML]="c('story.titleLine2') | safeHtml"></span>
+        </h2>
+        <div class="rich-block" [innerHTML]="c('story.para1') | safeHtml"></div>
+        <div class="rich-block" style="margin-top:16px" [innerHTML]="c('story.para2') | safeHtml"></div>
+        <div class="rich-block" style="margin-top:16px" [innerHTML]="c('story.para3') | safeHtml"></div>
+        <div class="rich-block" style="margin-top:16px" [innerHTML]="c('story.para4') | safeHtml"></div>
+      </div>
 
-          <div class="cisco-callout">
-            <span class="eyebrow" style="color:var(--gold)">{{ c('cisco.eyebrow') }}</span>
-            <div class="rich-block" [innerHTML]="c('cisco.body') | safeHtml"></div>
-          </div>
+      <div class="wrap about-cisco">
+        <div class="cisco-callout">
+          <span class="eyebrow" style="color:var(--gold)">{{ c('cisco.eyebrow') }}</span>
+          <div class="rich-block" [innerHTML]="c('cisco.body') | safeHtml"></div>
         </div>
+      </div>
 
-        <div class="mv">
-          <div class="mv-block">
-            <span class="eyebrow">Mission</span>
-            <div class="rich-block" [innerHTML]="c('mission.body') | safeHtml"></div>
-          </div>
-          <div class="mv-block">
-            <span class="eyebrow">Vision</span>
-            <div class="rich-block" [innerHTML]="c('vision.body') | safeHtml"></div>
-          </div>
-          <div class="mv-block">
-            <span class="eyebrow">Core values</span>
-            <ul class="values">
-              <li *ngFor="let v of values()">{{ v }}</li>
-            </ul>
-          </div>
+      <div class="wrap about-mv">
+        <div class="mv-block">
+          <span class="eyebrow">Mission</span>
+          <div class="rich-block" [innerHTML]="c('mission.body') | safeHtml"></div>
+        </div>
+        <div class="mv-block">
+          <span class="eyebrow">Vision</span>
+          <div class="rich-block" [innerHTML]="c('vision.body') | safeHtml"></div>
+        </div>
+        <div class="mv-block">
+          <span class="eyebrow">Core values</span>
+          <ul class="values">
+            <li *ngFor="let v of values()">{{ v }}</li>
+          </ul>
         </div>
       </div>
     </section>
@@ -117,12 +119,23 @@ const DEFAULTS: Record<string, string> = {
     .page-intro .rich-block { color: var(--ink-2); max-width: 72ch; font-size: 18px; margin: 0; line-height: 1.55; }
     .page-intro .rich-block p { margin: 0 0 12px; }
 
-    .about h2 em { font-style: italic; font-weight: 400; }
-    .about .rich-block p { margin: 0 0 16px; }
-    .about p { color: var(--ink-2); font-size: 16px; line-height: 1.6; }
+    .about-story { max-width: 80ch; }
+    .about-story h2 { font-size: clamp(32px, 3.8vw, 48px); line-height: 1.04; letter-spacing: -0.025em; font-weight: 500; }
+    .about-story h2 em { font-style: italic; font-weight: 400; }
+    .about-story .rich-block { color: var(--ink-2); font-size: 16px; line-height: 1.65; }
+    .about-story .rich-block p { margin: 0 0 16px; }
+
+    .about-cisco { margin-top: clamp(36px, 4.5vw, 64px); }
+
+    .about-mv {
+      margin-top: clamp(40px, 5vw, 72px);
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: clamp(28px, 3vw, 48px);
+      align-items: start;
+    }
+    @media (max-width: 800px) { .about-mv { grid-template-columns: 1fr; } }
 
     .cisco-callout {
-      margin-top: 28px;
       background: var(--ink);
       color: #fff;
       border-radius: 16px;
