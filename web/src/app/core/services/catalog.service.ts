@@ -67,18 +67,31 @@ function durationLabel(hours: number): string {
   return `${hours} hrs`;
 }
 
-/** Strip HTML, collapse whitespace and cut to ~30 words for a card preview. */
+/** Decode &nbsp; / &amp; / &lt; etc. that come back from Quill or Word-pasted HTML. */
+function decodeHtmlEntities(s: string): string {
+  if (!s) return '';
+  if (typeof document === 'undefined') return s;
+  const el = document.createElement('textarea');
+  el.innerHTML = s;
+  return el.value;
+}
+
+/** Strip HTML, decode entities, collapse whitespace, cut to ~30 words for a card preview. */
 function summaryToTagline(html: string): string {
   if (!html) return '';
-  const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  const words = text.split(' ');
-  if (words.length <= 30) return text;
+  const stripped = html.replace(/<[^>]+>/g, ' ');
+  const decoded = decodeHtmlEntities(stripped);
+  //   is a non-breaking space — admin paste from Word frequently injects these
+  const text = decoded.replace(/[ \s]+/g, ' ').trim();
+  const words = text.split(' ').filter(Boolean);
+  if (words.length <= 30) return words.join(' ');
   return words.slice(0, 30).join(' ') + '…';
 }
 
 export function toCard(c: ApiCourse): CourseCard {
   const showPrice = c.showPrice !== false;
-  const tagline = (c.tagline || '').trim();
+  // Decode entities + collapse nbsp in case the admin pasted into Tagline directly
+  const tagline = decodeHtmlEntities((c.tagline || '').trim()).replace(/[ \s]+/g, ' ').trim();
   return {
     ...c,
     imageUrl: c.imageUrl ?? null,
