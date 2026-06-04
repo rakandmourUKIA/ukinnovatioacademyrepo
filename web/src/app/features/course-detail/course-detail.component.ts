@@ -207,7 +207,7 @@ import { SafeHtmlPipe } from '../../shared/safe-html.pipe';
     .cd-desc .eyebrow { margin-bottom: 18px; }
     .cd-description {
       font-size: 16.5px; color: var(--ink-2); line-height: 1.7; max-width: 72ch;
-      overflow-wrap: anywhere; word-break: break-word; min-width: 0;
+      overflow-wrap: break-word; min-width: 0;
     }
     .cd-description p { margin: 0 0 16px; max-width: 100%; }
     .cd-description p:last-child { margin-bottom: 0; }

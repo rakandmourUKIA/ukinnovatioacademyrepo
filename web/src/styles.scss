@@ -91,11 +91,12 @@ p { text-wrap: pretty; }
 /* rich-block: used for body / lead / paragraph content */
 .rich-block {
   color: var(--ink-2);
-  /* Defensive: admin paste from Word / Office often carries inline styles
-     and non-breaking sequences that push the container past its max-width
-     and out of the viewport. Force normal wrapping. */
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  /* Defensive: admin paste from Word / Office can include very long
+     unbreakable tokens that push the container past its max-width. Use
+     break-word (NOT 'anywhere'): the browser only breaks mid-word when
+     there's no other option, so normal sentences keep wrapping cleanly
+     at spaces. */
+  overflow-wrap: break-word;
   min-width: 0;
 }
 .rich-block p { margin: 0 0 14px; line-height: 1.6; white-space: normal; max-width: 100%; }
