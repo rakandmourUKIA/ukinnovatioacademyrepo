@@ -108,3 +108,4 @@ using (var scope = app.Services.CreateScope())
 app.Run();
 
 public partial class Program;
+// trigger redeploy 20260604145857
