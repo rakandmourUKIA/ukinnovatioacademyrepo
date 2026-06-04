@@ -526,31 +526,170 @@ dotnet test                                 # xUnit
 
 ## 6. Deployment (Railway)
 
-Three Railway services in the same project:
+### 6.1 Topology
 
-1. **Postgres** — Railway's managed PG plugin.
-2. **API service** — root `/api`, builds from `api/Dockerfile`. Variables
-   per § 5. The connection string references `${{Postgres.DATABASE_URL}}`.
-   The API container binds `http://+:${PORT}` (Railway's internal network is
-   IPv6-only, so binding `0.0.0.0` would fail — `+` covers both).
-3. **Web service** — root `/web`, builds from `web/Dockerfile`. Nginx
-   reverse-proxies `/api/*` to the internal API service via
-   `WEB_API_PROXY_URL=http://${{api.RAILWAY_PRIVATE_DOMAIN}}:${{api.PORT}}`.
+Three Railway services in a single Railway project, sharing one private
+network:
 
-GitHub → Railway is the deploy mechanism. Both services rebuild on push to
-`main`. Schema changes flow through `DatabaseSeeder.EnsureRequiredTablesAsync`
-on boot; data inserts are gated on `Any/AnyAsync` checks so production rows
-are never overwritten.
+| Service | Source | Build | Runtime | Port |
+|---|---|---|---|---|
+| `postgres` | Railway managed PG plugin (image `postgres:16`) | — | — | `5432` (internal only) |
+| `api` | `bontester03/rktrainingwebapp` branch `main`, root `/api` | Multi-stage `api/Dockerfile` (`mcr.microsoft.com/dotnet/sdk:8.0` → `aspnet:8.0`) | `dotnet Rakan.Api.dll` | `${PORT}` (Railway-injected), bound as `http://+:${PORT}` |
+| `web` | Same repo, root `/web` | Multi-stage `web/Dockerfile` (Node 22 → `nginx:alpine`) | Nginx serving the Angular build + reverse-proxying `/api/*` | `${PORT}` (Railway-injected) |
 
-### Deploy invariants
+The web container's Nginx template substitutes `WEB_API_PROXY_URL` at boot,
+so `/api/*` requests from the browser go to the public Nginx and are
+forwarded over Railway's internal network to the API container — the
+browser never talks to the API service directly.
 
-- `CREATE TABLE IF NOT EXISTS` / `ADD COLUMN IF NOT EXISTS` — schema migrations
-  are forward-only and idempotent.
-- All seed inserts are guarded (`if (!await ctx.X.AnyAsync(...)) { ... }`).
-  Customers, enrolments, courses, categories etc. on production are never
-  touched after the first boot.
-- Seeder failure is caught at `Program.cs` level — API still starts and
-  serves requests.
+### 6.2 How a deploy is triggered
+
+Both `api` and `web` are configured with **Railway's GitHub source
+integration** (set originally via the `serviceConnect` GraphQL mutation —
+service ID → repo `bontester03/rktrainingwebapp` → branch `main`). That
+means every push to `main` automatically triggers a build for both services.
+
+```
+┌─ developer push ─────────────────────────────────────────────────────────┐
+│                                                                          │
+│  git commit -m "..."                                                     │
+│  git push origin main                                                    │
+│                                                                          │
+└──┬───────────────────────────────────────────────────────────────────────┘
+   │
+   ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│  GitHub                                                                  │
+│  - receives push to refs/heads/main                                      │
+│  - fires the Railway-installed webhook                                   │
+└──┬───────────────────────────────────────────────────────────────────────┘
+   │
+   ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│  Railway control plane                                                   │
+│  - matches webhook against every service watching this repo + branch     │
+│  - for each match (api, web): enqueues a build job                       │
+└──┬───────────────────────────────────────────────────────────────────────┘
+   │
+   ▼  (independent, parallel builds — order is non-deterministic)
+   │
+   ├──► api build              ├──► web build
+   │   - clone repo at SHA     │   - clone repo at SHA
+   │   - cd /api               │   - cd /web
+   │   - docker build .        │   - docker build .
+   │   - push image to         │   - push image to
+   │     Railway's registry    │     Railway's registry
+   │   - run new container     │   - run new container
+   │   - health-check          │   - health-check
+   │   - swap traffic when     │   - swap traffic when
+   │     healthy; previous     │     healthy; previous
+   │     container drained     │     container drained
+   │
+   ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│  On boot, the API:                                                       │
+│   1. Reads env vars (ConnectionStrings__DefaultConnection, Jwt__*,       │
+│      Cors__*, Seed__*, ASPNETCORE_URLS resolved from ${PORT})            │
+│   2. Asserts Jwt:Secret ≥ 32 chars — refuses to start otherwise          │
+│   3. Configures JWT bearer + CORS allowlist + Swagger (Dev only)         │
+│   4. Calls DatabaseSeeder.SeedAsync (inside try/catch in Program.cs):    │
+│        - dbContext.Database.MigrateAsync() (no-op without migrations)    │
+│        - EnsureRequiredTablesAsync: idempotent raw SQL                   │
+│          (CREATE TABLE IF NOT EXISTS / ADD COLUMN IF NOT EXISTS)         │
+│        - Guarded inserts: each Categories/Tickers/Courses/Users seed     │
+│          only runs when target table is empty                            │
+│        - SeedStandardContentPagesAsync: per-slug existence check —       │
+│          never overwrites admin edits to /about, /services, …            │
+│   5. app.Run() — listens on http://+:${PORT}                             │
+└──────────────────────────────────────────────────────────────────────────┘
+```
+
+End-to-end takes ~3–6 minutes depending on Docker layer cache hits. The
+old containers keep serving traffic the whole time; cutover is atomic.
+
+### 6.3 Build mechanics
+
+- **Dockerfile-based.** Railway detects each service's root directory
+  (`/api` and `/web`), looks for a `Dockerfile`, and runs `docker build`
+  against it. There is no Nixpacks autodetect involved.
+- **Image registry.** Railway hosts the built image internally; you don't
+  manage it. Each successful build produces a new immutable image tagged
+  with the build ID.
+- **Layer cache.** Railway caches Docker layers per service. Restoring NuGet
+  packages or `npm ci` only re-runs when the lockfiles change.
+- **Build args.** Neither Dockerfile takes build-args today; everything is
+  configured at runtime via env vars.
+- **Rollouts.** Railway uses a build-then-swap deploy. The new container is
+  started, given a healthcheck grace period, then traffic is moved from the
+  old container in one step. Failed builds or unhealthy containers leave
+  the previous version serving — failed deploys do not take the site down.
+
+### 6.4 Triggers — every way to deploy
+
+| Trigger | How it fires |
+|---|---|
+| **Git push to `main`** | The default path. `git push origin main` → GitHub webhook → Railway builds both services. |
+| **Empty commit** | `git commit --allow-empty -m "redeploy"` then push. Useful for nudging Railway when a build appears stuck without any code change. |
+| **Manual redeploy** | Railway dashboard → service → Deployments → "Redeploy" on a previous build. Skips build, just re-runs the last successful image. |
+| **Env var change** | Editing variables on a service in the Railway dashboard triggers an automatic restart of that service (no rebuild). Used for rotating `Jwt:Secret`, swapping `Cors:Origins`, etc. |
+| **Service restart** | Dashboard → service → "Restart". Restarts the running container without rebuild. Use to force the seeder to run again. |
+
+### 6.5 Rollback
+
+Railway dashboard → service → Deployments → find the previous green
+deploy → "Redeploy". The previous image is republished and traffic
+swapped back. Because our schema changes are forward-only and idempotent
+(`CREATE TABLE IF NOT EXISTS` etc.), rolling the app back does not
+require rolling the DB back — the older binary continues to run cleanly
+against any forward-compatible schema. Schema rollback would need to be
+done manually via `psql` if a column or table truly had to be removed,
+but no such migration exists in this codebase today.
+
+### 6.6 Deploy invariants
+
+- **Schema is forward-only and idempotent.** `CREATE TABLE IF NOT EXISTS`,
+  `ADD COLUMN IF NOT EXISTS`, `ALTER COLUMN ... TYPE text`. Re-running the
+  seeder a hundred times produces the same end state.
+- **Seed inserts are guarded.** `if (!await ctx.X.AnyAsync(...)) ctx.X.AddRange(...)`
+  for `categories`, `ticker_items`, `courses`, `users`. The `content_pages`
+  standard-page seeder checks `AnyAsync(p => p.Slug == seed.Slug)` per slug,
+  so an admin's edits to `/about` or any seeded page are never overwritten
+  on next deploy.
+- **Seeder failure is non-fatal.** `Program.cs` wraps the seeder call in
+  `try/catch`, logs the exception, and lets the API start anyway. A bad
+  seeder cannot crash-loop the container.
+- **Database connection is read at startup, not build time.** Build does
+  not need network access to Postgres. Image is portable.
+
+### 6.7 First-time service wiring (only needed when adding a new Railway
+project)
+
+If the project is rebuilt from scratch, the API + web services need to be
+GitHub-connected. The original setup used Railway's `serviceConnect`
+GraphQL mutation:
+
+```graphql
+mutation {
+  serviceConnect(id: "<service-id>", input: {
+    repo: "bontester03/rktrainingwebapp",
+    branch: "main"
+  }) { id }
+}
+```
+
+Plus `serviceInstanceUpdate` to set the root directory:
+
+```graphql
+mutation {
+  serviceInstanceUpdate(serviceId: "<api-service-id>", environmentId: "<env-id>", input: {
+    source: { repo: "bontester03/rktrainingwebapp" },
+    rootDirectory: "/api"
+  }) { id }
+}
+```
+
+After the connection is established, the GitHub push trigger is automatic
+and no further configuration is required.
 
 ---
 
