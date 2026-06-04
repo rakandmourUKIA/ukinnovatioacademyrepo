@@ -21,7 +21,7 @@ import { PillarsContent } from './block-types';
             </h2>
           </header>
         }
-        <div class="pb-grid">
+        <div class="pb-grid" [attr.data-count]="(data?.items || []).length">
           @for (p of data?.items || []; track $index) {
             <div class="pb-item">
               <span class="pb-no">{{ pad($index + 1) }}</span>
@@ -46,14 +46,61 @@ import { PillarsContent } from './block-types';
       line-height: 1.05; max-width: 16ch;
     }
     .pb-accent { font-style: italic; color: var(--gold-deep); font-weight: 400; }
-    .pb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 800px) { .pb-grid { grid-template-columns: 1fr; } }
-    .pb-item { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 32px 30px; }
-    .pb-no { font-family: var(--f-display); font-size: 30px; font-weight: 600; color: var(--gold-deep); letter-spacing: -0.03em; line-height: 1; }
-    .pb-item h3 { font-family: var(--f-display); font-size: 21px; font-weight: 500; letter-spacing: -0.015em; margin: 14px 0 16px; }
-    .pb-item ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; }
-    .pb-item li { color: var(--ink-3); font-size: 14px; line-height: 1.5; padding-left: 18px; position: relative; }
-    .pb-item li::before { content: "—"; position: absolute; left: 0; color: var(--gold-deep); }
+    /* Pick the column count from the data attribute on the grid — looks clean
+       across 2, 3, 4 and 6 item layouts without ever orphaning a single card. */
+    .pb-grid {
+      display: grid;
+      gap: clamp(32px, 4vw, 64px);
+      grid-template-columns: repeat(3, 1fr);  /* sensible default */
+    }
+    .pb-grid[data-count="1"] { grid-template-columns: 1fr; }
+    .pb-grid[data-count="2"] { grid-template-columns: repeat(2, 1fr); }
+    .pb-grid[data-count="4"] { grid-template-columns: repeat(2, 1fr); }
+    .pb-grid[data-count="5"], .pb-grid[data-count="6"] { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 900px) {
+      .pb-grid, .pb-grid[data-count] { grid-template-columns: repeat(2, 1fr); gap: 32px; }
+    }
+    @media (max-width: 600px) {
+      .pb-grid, .pb-grid[data-count] { grid-template-columns: 1fr; gap: 28px; }
+    }
+
+    /* Flat, editorial styling — no card chrome. A hairline rule on top
+       separates each pillar; the big gold numeral anchors it. */
+    .pb-item {
+      padding: 24px 0 0;
+      border-top: 1px solid var(--line);
+    }
+    .pb-no {
+      display: block;
+      font-family: var(--f-display);
+      font-size: 38px;
+      font-weight: 500;
+      color: var(--gold-deep);
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .pb-item h3 {
+      font-family: var(--f-display);
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      margin: 18px 0 18px;
+      color: var(--ink);
+    }
+    .pb-item ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .pb-item li {
+      color: var(--ink-2);
+      font-size: 14.5px;
+      line-height: 1.55;
+      padding-left: 20px;
+      position: relative;
+    }
+    .pb-item li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      color: var(--gold-deep);
+    }
   `],
 })
 export class PillarsBlockComponent {
