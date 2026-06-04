@@ -34,7 +34,7 @@ public sealed class TickerController(IApplicationDbContext dbContext) : Controll
         return item is null ? NotFound() : Ok(item);
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<ActionResult<TickerItemDto>> Create(CreateTickerItemRequest request, CancellationToken cancellationToken)
     {
@@ -50,7 +50,7 @@ public sealed class TickerController(IApplicationDbContext dbContext) : Controll
         return CreatedAtAction(nameof(GetById), new { id = item.Id }, ToDto(item));
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<TickerItemDto>> Update(Guid id, UpdateTickerItemRequest request, CancellationToken cancellationToken)
     {
@@ -67,7 +67,7 @@ public sealed class TickerController(IApplicationDbContext dbContext) : Controll
         return Ok(ToDto(item));
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {

@@ -17,6 +17,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<Person> People => Set<Person>();
     public DbSet<CourseEnquiry> CourseEnquiries => Set<CourseEnquiry>();
     public DbSet<ContentPage> ContentPages => Set<ContentPage>();
+    public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<Enrollment> Enrollments => Set<Enrollment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

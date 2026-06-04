@@ -45,7 +45,7 @@ public sealed class CoursesController(IApplicationDbContext dbContext) : Control
         return course is null ? NotFound() : Ok(course);
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<ActionResult<CourseDto>> Create(CreateCourseRequest request, CancellationToken cancellationToken)
     {
@@ -81,7 +81,7 @@ public sealed class CoursesController(IApplicationDbContext dbContext) : Control
         return CreatedAtAction(nameof(GetById), new { id = course.Id }, ToDto(course));
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<CourseDto>> Update(Guid id, UpdateCourseRequest request, CancellationToken cancellationToken)
     {
@@ -174,7 +174,7 @@ public sealed class CoursesController(IApplicationDbContext dbContext) : Control
         return sb.ToString().Trim('-');
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {

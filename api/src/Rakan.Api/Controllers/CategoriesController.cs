@@ -34,7 +34,7 @@ public sealed class CategoriesController(IApplicationDbContext dbContext) : Cont
         return category is null ? NotFound() : Ok(category);
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<ActionResult<CategoryDto>> Create(CreateCategoryRequest request, CancellationToken cancellationToken)
     {
@@ -52,7 +52,7 @@ public sealed class CategoriesController(IApplicationDbContext dbContext) : Cont
         return CreatedAtAction(nameof(GetById), new { id = category.Id }, ToDto(category));
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<CategoryDto>> Update(Guid id, UpdateCategoryRequest request, CancellationToken cancellationToken)
     {
@@ -71,7 +71,7 @@ public sealed class CategoriesController(IApplicationDbContext dbContext) : Cont
         return Ok(ToDto(category));
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {

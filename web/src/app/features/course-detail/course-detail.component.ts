@@ -1,9 +1,11 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CatalogService, ApiCourse } from '../../core/services/catalog.service';
 import { SafeHtmlPipe } from '../../shared/safe-html.pipe';
+import { CustomerAuthService } from '../../core/customer-auth/customer-auth.service';
+import { EnrollmentsService } from '../../core/customer-auth/enrollments.service';
 
 @Component({
   selector: 'app-course-detail',
@@ -44,9 +46,17 @@ import { SafeHtmlPipe } from '../../shared/safe-html.pipe';
               }
             </div>
             <div class="cd-actions">
-              <a class="btn btn-primary btn-lg" href="#enquire">Enquire about this course</a>
+              <button type="button" class="btn btn-primary btn-lg" (click)="enroll()" [disabled]="enrolling()">
+                {{ enrollButtonLabel() }}
+              </button>
+              <a class="btn btn-ghost btn-lg" href="#enquire">Enquire</a>
               <a class="btn btn-ghost btn-lg" routerLink="/courses">All courses</a>
             </div>
+            @if (enrollStatus()) {
+              <p class="cd-enroll-status" [class.ok]="enrollStatusTone() === 'ok'" [class.err]="enrollStatusTone() === 'err'">
+                {{ enrollStatus() }}
+              </p>
+            }
           </div>
 
           <div class="cd-hero-image">
@@ -315,18 +325,42 @@ import { SafeHtmlPipe } from '../../shared/safe-html.pipe';
     .cd-enquiry-form button[disabled] { opacity: 0.6; cursor: not-allowed; }
     .cd-enquiry-form .status { margin: 0; font-size: 14px; color: var(--gold-deep); }
     .cd-enquiry-form .status.error { color: oklch(0.5 0.18 25); }
+
+    .cd-enroll-status {
+      margin: 14px 0 0;
+      padding: 10px 14px; border-radius: 10px;
+      font-size: 13.5px; line-height: 1.5;
+      max-width: 60ch;
+    }
+    .cd-enroll-status.ok  { background: color-mix(in oklab, var(--gold) 14%, white); color: var(--gold-deep); border: 1px solid color-mix(in oklab, var(--gold) 30%, white); }
+    .cd-enroll-status.err { background: color-mix(in oklab, oklch(0.65 0.18 25) 10%, white); color: oklch(0.45 0.18 25); border: 1px solid color-mix(in oklab, oklch(0.65 0.18 25) 22%, white); }
   `],
 })
 export class CourseDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private catalog = inject(CatalogService);
   private fb = inject(FormBuilder);
+  private customerAuth = inject(CustomerAuthService);
+  private enrollments = inject(EnrollmentsService);
 
   loading = signal(true);
   course = signal<ApiCourse | null>(null);
   sending = signal(false);
   statusMessage = signal<string | null>(null);
   statusTone = signal<'success' | 'error'>('success');
+
+  enrolling = signal(false);
+  enrollStatus = signal<string | null>(null);
+  enrollStatusTone = signal<'ok' | 'err'>('ok');
+  /** Once enrolled / requested, label changes to "View in dashboard". */
+  private justEnrolled = signal(false);
+
+  enrollButtonLabel(): string {
+    if (this.enrolling()) return 'Sending…';
+    if (this.justEnrolled()) return 'View in dashboard →';
+    return this.customerAuth.isAuthenticated() ? 'Request enrolment' : 'Sign in to enrol';
+  }
 
   form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(140)]],
@@ -401,6 +435,43 @@ export class CourseDetailComponent implements OnInit {
         this.statusTone.set('error');
         this.statusMessage.set('Sorry — ' + (err?.error?.message || err.message || 'something went wrong.'));
         this.sending.set(false);
+      },
+    });
+  }
+
+  /**
+   * Request enrolment in this course. Anonymous visitors are sent to /login
+   * with a returnUrl so they come straight back here after authenticating.
+   */
+  enroll() {
+    const c = this.course();
+    if (!c) return;
+
+    // If we already submitted in this visit, the button should jump to the dashboard.
+    if (this.justEnrolled()) {
+      this.router.navigate(['/dashboard']);
+      return;
+    }
+
+    if (!this.customerAuth.isAuthenticated()) {
+      const returnUrl = `/courses/${c.slug}`;
+      this.router.navigate(['/login'], { queryParams: { returnUrl } });
+      return;
+    }
+
+    this.enrolling.set(true);
+    this.enrollStatus.set(null);
+    this.enrollments.request(c.slug).subscribe({
+      next: () => {
+        this.enrolling.set(false);
+        this.justEnrolled.set(true);
+        this.enrollStatusTone.set('ok');
+        this.enrollStatus.set('Enrolment requested — the team will review and respond. Track it in your dashboard.');
+      },
+      error: (err) => {
+        this.enrolling.set(false);
+        this.enrollStatusTone.set('err');
+        this.enrollStatus.set(err?.error?.message || 'Could not submit enrolment. Please try again.');
       },
     });
   }

@@ -33,6 +33,10 @@ export const adminRoutes: Routes = [
         loadComponent: () => import('./course-enquiries/course-enquiries-admin.component').then((m) => m.CourseEnquiriesAdminComponent),
       },
       {
+        path: 'enrollments',
+        loadComponent: () => import('./enrollments/enrollments-admin.component').then((m) => m.EnrollmentsAdminComponent),
+      },
+      {
         path: 'pages',
         loadComponent: () => import('./pages/pages-list.component').then((m) => m.PagesListComponent),
       },

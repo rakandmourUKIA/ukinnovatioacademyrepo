@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { MENU_LINKS } from '../features/home/data';
 import { CatalogService } from '../core/services/catalog.service';
+import { CustomerAuthService } from '../core/customer-auth/customer-auth.service';
 
 const DEFAULT_TICKER = [
   'Official Cisco Networking Academy Partner',
@@ -48,8 +49,13 @@ const DEFAULT_TICKER = [
           >{{ l.label }}</a>
         </div>
         <div class="nav-cta">
-          <a class="btn btn-ghost btn-sm" routerLink="/contact">Sign in</a>
-          <a class="btn btn-primary btn-sm" routerLink="/courses">Enrol now</a>
+          @if (auth.isAuthenticated()) {
+            <a class="btn btn-ghost btn-sm" routerLink="/dashboard">My dashboard</a>
+            <a class="btn btn-primary btn-sm" routerLink="/courses">Enrol now</a>
+          } @else {
+            <a class="btn btn-ghost btn-sm" routerLink="/login">Sign in</a>
+            <a class="btn btn-primary btn-sm" routerLink="/signup">Enrol now</a>
+          }
         </div>
       </div>
     </nav>
@@ -60,6 +66,7 @@ const DEFAULT_TICKER = [
 })
 export class SiteHeaderComponent implements OnInit {
   private catalog = inject(CatalogService);
+  auth = inject(CustomerAuthService);
   menuLinks = MENU_LINKS;
 
   private items = signal<string[]>(DEFAULT_TICKER);

@@ -28,7 +28,7 @@ public sealed class ContactController(IApplicationDbContext dbContext) : Control
         return Accepted(new { submission.Id });
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpGet("submissions")]
     public async Task<ActionResult<IReadOnlyList<ContactSubmission>>> GetSubmissions(CancellationToken cancellationToken)
     {

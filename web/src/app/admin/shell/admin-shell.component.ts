@@ -149,6 +149,7 @@ export class AdminShellComponent {
     { path: '/admin/categories', label: 'Categories', icon: 'category' },
     { path: '/admin/courses', label: 'Courses', icon: 'school' },
     { path: '/admin/course-enquiries', label: 'Course enquiries', icon: 'forum' },
+    { path: '/admin/enrollments', label: 'Enrolments', icon: 'how_to_reg' },
     { path: '/admin/people', label: 'Our People', icon: 'groups' },
     { path: '/admin/pages', label: 'Pages (legacy)', icon: 'web' },
     { path: '/admin/content-pages', label: 'Site pages', icon: 'auto_stories' },

@@ -655,6 +655,39 @@ public sealed class DatabaseSeeder(
                 "UpdatedAtUtc" timestamp with time zone NULL
             );
             CREATE UNIQUE INDEX IF NOT EXISTS "IX_content_pages_Slug" ON content_pages ("Slug");
+
+            CREATE TABLE IF NOT EXISTS customers (
+                "Id" uuid NOT NULL PRIMARY KEY,
+                "Name" character varying(140) NOT NULL,
+                "Email" character varying(220) NOT NULL,
+                "DateOfBirth" date NOT NULL,
+                "Mobile" character varying(60) NOT NULL,
+                "PasswordHash" character varying(500) NOT NULL,
+                "CreatedAtUtc" timestamp with time zone NOT NULL,
+                "UpdatedAtUtc" timestamp with time zone NULL
+            );
+            CREATE UNIQUE INDEX IF NOT EXISTS "IX_customers_Email" ON customers ("Email");
+
+            CREATE TABLE IF NOT EXISTS enrollments (
+                "Id" uuid NOT NULL PRIMARY KEY,
+                "CustomerId" uuid NOT NULL,
+                "CustomerName" character varying(140) NOT NULL,
+                "CustomerEmail" character varying(220) NOT NULL,
+                "CourseId" uuid NOT NULL,
+                "CourseTitle" character varying(220) NOT NULL,
+                "CourseSlug" character varying(220) NOT NULL,
+                "Status" character varying(20) NOT NULL DEFAULT 'pending',
+                "Message" character varying(2000) NULL,
+                "CouponCode" character varying(120) NULL,
+                "AdminNote" character varying(2000) NULL,
+                "DecidedAtUtc" timestamp with time zone NULL,
+                "CreatedAtUtc" timestamp with time zone NOT NULL,
+                "UpdatedAtUtc" timestamp with time zone NULL
+            );
+            CREATE INDEX IF NOT EXISTS "IX_enrollments_CustomerId" ON enrollments ("CustomerId");
+            CREATE INDEX IF NOT EXISTS "IX_enrollments_CourseId" ON enrollments ("CourseId");
+            CREATE UNIQUE INDEX IF NOT EXISTS "IX_enrollments_CustomerId_CourseId"
+              ON enrollments ("CustomerId", "CourseId");
             """,
             cancellationToken);
     }

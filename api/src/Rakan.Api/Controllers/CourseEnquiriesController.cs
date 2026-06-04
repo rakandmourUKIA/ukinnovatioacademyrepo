@@ -42,7 +42,7 @@ public sealed class CourseEnquiriesController(IApplicationDbContext dbContext) :
         return Ok(ToDto(enquiry));
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpGet("course-enquiries")]
     public async Task<ActionResult<IReadOnlyList<CourseEnquiryDto>>> GetAll(CancellationToken cancellationToken)
     {
@@ -54,7 +54,7 @@ public sealed class CourseEnquiriesController(IApplicationDbContext dbContext) :
         return Ok(list);
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpDelete("course-enquiries/{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {

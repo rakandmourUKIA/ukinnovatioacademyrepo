@@ -34,7 +34,7 @@ public sealed class PeopleController(IApplicationDbContext dbContext) : Controll
         return person is null ? NotFound() : Ok(person);
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<ActionResult<PersonDto>> Create(CreatePersonRequest request, CancellationToken cancellationToken)
     {
@@ -53,7 +53,7 @@ public sealed class PeopleController(IApplicationDbContext dbContext) : Controll
         return CreatedAtAction(nameof(GetById), new { id = person.Id }, ToDto(person));
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<PersonDto>> Update(Guid id, UpdatePersonRequest request, CancellationToken cancellationToken)
     {
@@ -73,7 +73,7 @@ public sealed class PeopleController(IApplicationDbContext dbContext) : Controll
         return Ok(ToDto(person));
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {

@@ -12,7 +12,7 @@ namespace Rakan.Api.Controllers;
 public sealed class ContentPagesController(IApplicationDbContext dbContext) : ControllerBase
 {
     /// <summary>Admin listing — returns drafts and published.</summary>
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<ContentPageSummaryDto>>> GetAll(CancellationToken cancellationToken)
     {
@@ -25,7 +25,7 @@ public sealed class ContentPagesController(IApplicationDbContext dbContext) : Co
     }
 
     /// <summary>Admin single fetch by id — returns the full blocks JSON.</summary>
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<ContentPageDto>> GetById(Guid id, CancellationToken cancellationToken)
     {
@@ -49,7 +49,7 @@ public sealed class ContentPagesController(IApplicationDbContext dbContext) : Co
         return page is null ? NotFound() : Ok(page);
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<ActionResult<ContentPageDto>> Create(CreateContentPageRequest request, CancellationToken cancellationToken)
     {
@@ -80,7 +80,7 @@ public sealed class ContentPagesController(IApplicationDbContext dbContext) : Co
         return CreatedAtAction(nameof(GetById), new { id = page.Id }, ToDto(page));
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<ContentPageDto>> Update(Guid id, UpdateContentPageRequest request, CancellationToken cancellationToken)
     {
@@ -109,7 +109,7 @@ public sealed class ContentPagesController(IApplicationDbContext dbContext) : Co
         return Ok(ToDto(page));
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {

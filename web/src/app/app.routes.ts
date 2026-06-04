@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { customerAuthGuard } from './core/customer-auth/customer-auth.guard';
 
 export const routes: Routes = [
   {
@@ -73,6 +74,26 @@ export const routes: Routes = [
     path: 'p/:slug',
     loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent),
   },
+
+  // ───── Customer accounts ─────
+  {
+    path: 'signup',
+    loadComponent: () => import('./features/account/signup.component').then((m) => m.SignupComponent),
+  },
+  {
+    path: 'login',
+    loadComponent: () => import('./features/account/login.component').then((m) => m.LoginComponent),
+  },
+  {
+    path: 'forgot-password',
+    loadComponent: () => import('./features/account/forgot-password.component').then((m) => m.ForgotPasswordComponent),
+  },
+  {
+    path: 'dashboard',
+    canActivate: [customerAuthGuard],
+    loadComponent: () => import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+  },
+
   {
     path: 'admin',
     loadChildren: () => import('./admin/admin.routes').then((m) => m.adminRoutes),

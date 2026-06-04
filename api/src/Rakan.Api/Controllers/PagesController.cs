@@ -32,7 +32,7 @@ public sealed class PagesController(IApplicationDbContext dbContext) : Controlle
         return page is null ? NotFound() : Ok(page);
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpPut("{key}")]
     public async Task<ActionResult<PageContentDto>> Upsert(string key, UpsertPageContentRequest request, CancellationToken cancellationToken)
     {
