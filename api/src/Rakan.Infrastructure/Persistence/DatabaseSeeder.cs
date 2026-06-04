@@ -126,7 +126,419 @@ public sealed class DatabaseSeeder(
             logger.LogInformation("Seeded development admin user {Email}", email);
         }
 
+        await SeedStandardContentPagesAsync(cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Migrated pages: seed a ContentPage per standard slug if none exists yet.
+    /// Idempotent — only inserts the slug if it's missing, so subsequent boots
+    /// (and admin edits) are never overwritten.
+    /// </summary>
+    private async Task SeedStandardContentPagesAsync(CancellationToken cancellationToken)
+    {
+        foreach (var seed in GetStandardContentPageSeeds())
+        {
+            var exists = await dbContext.ContentPages.AnyAsync(p => p.Slug == seed.Slug, cancellationToken);
+            if (exists) continue;
+
+            dbContext.ContentPages.Add(new ContentPage
+            {
+                Slug = seed.Slug,
+                Title = seed.Title,
+                Status = "published",
+                Template = seed.Template,
+                SeoTitle = seed.SeoTitle,
+                SeoDescription = seed.SeoDescription,
+                BlocksJson = seed.BlocksJson,
+            });
+            logger.LogInformation("Seeded standard content page {Slug}", seed.Slug);
+        }
+    }
+
+    private record StandardPageSeed(
+        string Slug,
+        string Title,
+        string Template,
+        string SeoTitle,
+        string SeoDescription,
+        string BlocksJson);
+
+    private static IEnumerable<StandardPageSeed> GetStandardContentPageSeeds()
+    {
+        // Helper — wraps any block JSON in a fresh GUID so block IDs are unique.
+        static string Id() => Guid.NewGuid().ToString();
+
+        // ───────────────────────── /about ─────────────────────────
+        yield return new StandardPageSeed(
+            "about",
+            "About",
+            "about",
+            "About — UK Innovation Academy",
+            "UK Innovation Academy (UKIA) is a United Kingdom–based international organisation at the forefront of executive education, professional development, strategic advisory, and innovation-led transformation.",
+            $$"""
+            [
+              {
+                "id": "{{Id()}}",
+                "type": "hero",
+                "content": {
+                  "eyebrow": "EXECUTIVE SUMMARY",
+                  "titleLine1": "About",
+                  "titleLine2": "UK Innovation Academy.",
+                  "lead": "<p>UK Innovation Academy (UKIA) is a United Kingdom–based international organisation at the forefront of executive education, professional development, strategic advisory, and innovation-led transformation.</p>",
+                  "primaryCtaLabel": "Contact our team",
+                  "primaryCtaHref": "/contact",
+                  "secondaryCtaLabel": "Explore programmes",
+                  "secondaryCtaHref": "/courses",
+                  "imageUrl": null
+                }
+              },
+              {
+                "id": "{{Id()}}",
+                "type": "richText",
+                "content": {
+                  "html": "<h2>Excellence without borders.</h2><p>Founded as the international expansion of PCT Group — established in Jordan in 2011 — UKIA brings together decades of cross-sector expertise with UK standards of excellence to deliver programmes and solutions that are globally relevant and locally impactful.</p><p>The Academy partners with governments, universities, multinational corporations, and professional communities across the United Kingdom, the Middle East, and international markets to deliver high-impact outcomes that strengthen capability, advance institutional performance, and accelerate sustainable growth.</p><p>UKIA is an official member of the Cisco Networking Academy programme, enabling access to internationally recognised digital learning pathways and jointly awarded certifications in AI, cybersecurity, data science, and digital transformation.</p><p>UKIA partners with English Path (EP), headquartered in London, United Kingdom, an international provider of English language learning operating across global markets. EP delivers high-quality programmes tailored to academic, professional, and industry-specific needs, alongside pathway programmes and corporate education services.</p>",
+                  "maxWidth": "default"
+                }
+              },
+              {
+                "id": "{{Id()}}",
+                "type": "pillars",
+                "content": {
+                  "eyebrow": "OUR FOUNDATIONS",
+                  "titleLine1": "Mission,",
+                  "titleLine2": "vision, values.",
+                  "items": [
+                    { "title": "Mission", "bullets": "Empower individuals and organisations through world-class training, strategic advisory, and innovation-driven solutions that deliver sustainable and measurable impact." },
+                    { "title": "Vision", "bullets": "To be a globally recognised, UK-based leader in learning, advisory, and transformation — shaping the future of organisations and economies through excellence." },
+                    { "title": "Core values", "bullets": "Excellence\nIntegrity\nInnovation\nPartnership\nImpact" }
+                  ]
+                }
+              },
+              {
+                "id": "{{Id()}}",
+                "type": "ctaStrip",
+                "content": {
+                  "eyebrow": "ENGAGE WITH UKIA",
+                  "titleLine1": "Invest in",
+                  "titleLine2": "transformational excellence.",
+                  "body": "<p>We welcome conversations with institutional leaders, senior executives, and decision-makers ready to discuss bespoke partnerships and strategic advisory.</p>",
+                  "primaryCtaLabel": "Contact our team",
+                  "primaryCtaHref": "/contact",
+                  "secondaryCtaLabel": "Explore programmes",
+                  "secondaryCtaHref": "/courses"
+                }
+              }
+            ]
+            """);
+
+        // ───────────────────────── /services ─────────────────────────
+        yield return new StandardPageSeed(
+            "services",
+            "Services",
+            "service",
+            "Core Service Pillars — UKIA",
+            "Integrated service pillars spanning executive education, advisory, transformation, and international engagement.",
+            $$"""
+            [
+              {
+                "id": "{{Id()}}",
+                "type": "hero",
+                "content": {
+                  "eyebrow": "CORE SERVICE PILLARS",
+                  "titleLine1": "What we",
+                  "titleLine2": "deliver.",
+                  "lead": "<p>Integrated service pillars spanning executive education, advisory, transformation, and international engagement — designed around measurable institutional outcomes for teams and organisations.</p>",
+                  "primaryCtaLabel": "Contact our team",
+                  "primaryCtaHref": "/contact",
+                  "secondaryCtaLabel": "",
+                  "secondaryCtaHref": "",
+                  "imageUrl": null
+                }
+              },
+              {
+                "id": "{{Id()}}",
+                "type": "pillars",
+                "content": {
+                  "eyebrow": "WHAT WE DELIVER",
+                  "titleLine1": "Four",
+                  "titleLine2": "service pillars.",
+                  "items": [
+                    { "title": "Executive Education & Professional Development", "bullets": "Senior leadership and executive development programmes\nTechnical and management capacity-building\nCisco Networking Academy certified pathways\nBespoke corporate training solutions\nWorkshops, seminars, and immersive learning labs" },
+                    { "title": "Consultancy & Strategic Advisory", "bullets": "Corporate and public sector strategic advisory\nOrganisational strategy design and execution\nTransformation and performance improvement\nGovernance, compliance, and risk frameworks\nInstitutional development and accreditation support" },
+                    { "title": "Innovation & Digital Transformation", "bullets": "Enterprise innovation strategy and design\nEnd-to-end digital transformation programmes\nBusiness process optimisation\nTechnology advisory and implementation support\nChange leadership and adoption frameworks" },
+                    { "title": "Partnerships & International Engagement", "bullets": "Strategic institutional and corporate partnerships\nInternational collaboration and exchange programmes\nHigh-level conferences, forums, and summits\nInvestment facilitation and introductions\nTrade missions and governmental delegations" }
+                  ]
+                }
+              },
+              {
+                "id": "{{Id()}}",
+                "type": "ctaStrip",
+                "content": {
+                  "eyebrow": "ENGAGE WITH UKIA",
+                  "titleLine1": "Build capability for",
+                  "titleLine2": "your team.",
+                  "body": "<p>Talk to our team about bespoke programmes, advisory mandates, and institutional engagement across all service areas.</p>",
+                  "primaryCtaLabel": "Contact our team",
+                  "primaryCtaHref": "/contact",
+                  "secondaryCtaLabel": "Why partner with UKIA",
+                  "secondaryCtaHref": "/partner"
+                }
+              }
+            ]
+            """);
+
+        // ───────────────────────── /partner ─────────────────────────
+        yield return new StandardPageSeed(
+            "partner",
+            "Partner with UKIA",
+            "partner",
+            "Why Partner with UK Innovation Academy",
+            "A long-term institutional partner supporting an organisation's trajectory of growth.",
+            $$"""
+            [
+              {
+                "id": "{{Id()}}",
+                "type": "hero",
+                "content": {
+                  "eyebrow": "STRATEGIC PARTNERSHIP RATIONALE",
+                  "titleLine1": "Why partner with",
+                  "titleLine2": "UKIA.",
+                  "lead": "<p>A long-term institutional partner — supporting not just a programme, but an organisation's trajectory of growth.</p>",
+                  "primaryCtaLabel": "Contact our team",
+                  "primaryCtaHref": "/contact",
+                  "secondaryCtaLabel": "About UKIA",
+                  "secondaryCtaHref": "/about",
+                  "imageUrl": null
+                }
+              },
+              {
+                "id": "{{Id()}}",
+                "type": "pillars",
+                "content": {
+                  "eyebrow": "SIX REASONS",
+                  "titleLine1": "What you",
+                  "titleLine2": "get with us.",
+                  "items": [
+                    { "title": "UK Excellence, Global Reach", "bullets": "Headquartered in Oxford with active delivery capability across the United Kingdom, the Middle East, and international partner markets." },
+                    { "title": "Outcome-Driven Engagement", "bullets": "Every programme, advisory mandate, and consultancy engagement is designed around measurable institutional outcomes — not outputs." },
+                    { "title": "Established Partnerships", "bullets": "Access to a trusted network of academic institutions, corporate partners, and governmental bodies built over more than a decade of practice." },
+                    { "title": "Cisco-Recognised Certifications", "bullets": "Jointly awarded credentials from Cisco Networking Academy and UKIA provide professionals with globally portable, industry-recognised qualifications." },
+                    { "title": "Future-Ready Methodology", "bullets": "A forward-looking, innovation-led approach integrating AI, digital transformation, and emerging best practice into every client engagement." },
+                    { "title": "Long-Term Strategic Partnership", "bullets": "UKIA positions itself as a long-term institutional partner — supporting not just a programme, but an organisation's trajectory of growth." }
+                  ]
+                }
+              },
+              {
+                "id": "{{Id()}}",
+                "type": "ctaStrip",
+                "content": {
+                  "eyebrow": "ENGAGE WITH UKIA",
+                  "titleLine1": "Build a",
+                  "titleLine2": "strategic partnership.",
+                  "body": "<p>We welcome conversations with institutional leaders, senior executives, and decision-makers ready to invest in transformational excellence.</p>",
+                  "primaryCtaLabel": "Contact our team",
+                  "primaryCtaHref": "/contact",
+                  "secondaryCtaLabel": "About UKIA",
+                  "secondaryCtaHref": "/about"
+                }
+              }
+            ]
+            """);
+
+        // ───────────────────────── /consultancy ─────────────────────────
+        yield return new StandardPageSeed(
+            "consultancy",
+            "Consultancy Services",
+            "service",
+            "Consultancy Services — UKIA",
+            "Strategic and operational advisory that strengthens governance, institutional performance, and sustainable growth.",
+            $$"""
+            [
+              {
+                "id": "{{Id()}}",
+                "type": "hero",
+                "content": {
+                  "eyebrow": "CONSULTANCY SERVICES",
+                  "titleLine1": "Driving",
+                  "titleLine2": "organisational excellence.",
+                  "lead": "<p>Strategic and operational advisory that strengthens governance, institutional performance, and sustainable growth — aligned with international benchmarks and accreditation standards.</p>",
+                  "primaryCtaLabel": "Contact our team",
+                  "primaryCtaHref": "/contact",
+                  "secondaryCtaLabel": "What we deliver",
+                  "secondaryCtaHref": "/services",
+                  "imageUrl": null
+                }
+              },
+              {
+                "id": "{{Id()}}",
+                "type": "cards",
+                "content": {
+                  "eyebrow": "ADVISORY OFFERINGS",
+                  "title": "Four consultancy services",
+                  "subhead": "Tailored to institutional maturity and the outcomes you are pursuing.",
+                  "items": [
+                    { "title": "Management Consultancy", "body": "Strategic and operational advisory designed to improve governance, organisational effectiveness, efficiency, and sustainable institutional performance." },
+                    { "title": "Excellence Consultancy", "body": "Supporting organisations in designing and implementing recognised excellence frameworks, institutional development strategies, and continuous performance improvement." },
+                    { "title": "Quality Assurance & Assessment", "body": "Structured QA reviews, independent performance evaluations, and assessment frameworks aligned with international benchmarks, standards, and accreditation requirements." },
+                    { "title": "Organisational Excellence Assessment", "body": "Comprehensive assessments that evaluate organisational maturity, operational effectiveness, leadership capability, strategic alignment, and institutional performance outcomes." }
+                  ]
+                }
+              },
+              {
+                "id": "{{Id()}}",
+                "type": "ctaStrip",
+                "content": {
+                  "eyebrow": "ENGAGE WITH UKIA",
+                  "titleLine1": "Raise your",
+                  "titleLine2": "institutional performance.",
+                  "body": "<p>Talk to our advisory team about excellence frameworks, quality assurance, and organisational assessment.</p>",
+                  "primaryCtaLabel": "Contact our team",
+                  "primaryCtaHref": "/contact",
+                  "secondaryCtaLabel": "What we deliver",
+                  "secondaryCtaHref": "/services"
+                }
+              }
+            ]
+            """);
+
+        // ───────────────────────── /our-people ─────────────────────────
+        yield return new StandardPageSeed(
+            "our-people",
+            "Our People",
+            "about",
+            "Our People — UK Innovation Academy",
+            "A multidisciplinary team of senior practitioners drawn from executive leadership, strategy, technology, and academia.",
+            $$"""
+            [
+              {
+                "id": "{{Id()}}",
+                "type": "hero",
+                "content": {
+                  "eyebrow": "OUR PEOPLE",
+                  "titleLine1": "Our team",
+                  "titleLine2": "premium professionals from every domain.",
+                  "lead": "<p>A multidisciplinary team of senior practitioners drawn from executive leadership, strategy, technology, and academia — selected for depth, impact, and the breadth of sectors they have shaped.</p>",
+                  "primaryCtaLabel": "",
+                  "primaryCtaHref": "",
+                  "secondaryCtaLabel": "",
+                  "secondaryCtaHref": "",
+                  "imageUrl": null
+                }
+              },
+              {
+                "id": "{{Id()}}",
+                "type": "ourPeople",
+                "content": {
+                  "eyebrow": "THE COLLECTIVE",
+                  "titleLine1": "Built around an idea:",
+                  "titleLine2": "every engagement is led by people who have done the work.",
+                  "lead": "<p>From government and multinational corporations to high-growth ventures and academic institutions, our team brings together decades of cross-sector experience.</p>",
+                  "limit": 0
+                }
+              },
+              {
+                "id": "{{Id()}}",
+                "type": "ctaStrip",
+                "content": {
+                  "eyebrow": "ENGAGE WITH UKIA",
+                  "titleLine1": "Work with",
+                  "titleLine2": "our team.",
+                  "body": "<p>Talk to us about bespoke programmes, advisory mandates, and institutional partnerships across all service areas.</p>",
+                  "primaryCtaLabel": "Contact our team",
+                  "primaryCtaHref": "/contact",
+                  "secondaryCtaLabel": "Why partner with UKIA",
+                  "secondaryCtaHref": "/partner"
+                }
+              }
+            ]
+            """);
+
+        // ───────────────────────── /contact ─────────────────────────
+        yield return new StandardPageSeed(
+            "contact",
+            "Contact",
+            "content",
+            "Contact UK Innovation Academy",
+            "Tell us about your role and what you would like to achieve — we will send back a tailored programme outline within one working day.",
+            $$"""
+            [
+              {
+                "id": "{{Id()}}",
+                "type": "contactForm",
+                "content": {
+                  "eyebrow": "CONTACT & ENQUIRIES",
+                  "titleLine1": "Plan training for",
+                  "titleLine2": "your team.",
+                  "lead": "<p>Tell us about your role and what you would like to achieve — we'll send back a tailored programme outline within one working day.</p>",
+                  "sideTitle": "Engage With",
+                  "sideTitleAccent": "UKIA",
+                  "sideLead": "We welcome conversations with institutional leaders, senior executives, and decision-makers ready to invest in transformational excellence. Our team is available to discuss bespoke partnership arrangements, programme design, strategic advisory, and institutional engagement across all service areas.",
+                  "sideLocation": "Oxford, OX4 4GP, United Kingdom",
+                  "sideEmail": "Info@ukinnovationacademy.co.uk",
+                  "sidePhone": "+44 7466 818 164",
+                  "sideWebsite": "ukinnovationacademy.co.uk",
+                  "sideRecognition": "Official Cisco Networking Academy Partner"
+                }
+              }
+            ]
+            """);
+
+        // ───────────────────────── /faq ─────────────────────────
+        yield return new StandardPageSeed(
+            "faq",
+            "Frequently Asked Questions",
+            "faq",
+            "FAQ — UK Innovation Academy",
+            "Common questions about UKIA programmes, certifications, and partnerships — with straight answers.",
+            $$"""
+            [
+              {
+                "id": "{{Id()}}",
+                "type": "hero",
+                "content": {
+                  "eyebrow": "FAQ",
+                  "titleLine1": "Common questions,",
+                  "titleLine2": "straight answers.",
+                  "lead": "<p>Can't see your question? Our team replies to enquiries within one working day — reach us any time at <a href='mailto:Info@ukinnovationacademy.co.uk'>Info@ukinnovationacademy.co.uk</a>.</p>",
+                  "primaryCtaLabel": "Contact us",
+                  "primaryCtaHref": "/contact",
+                  "secondaryCtaLabel": "",
+                  "secondaryCtaHref": "",
+                  "imageUrl": null
+                }
+              },
+              {
+                "id": "{{Id()}}",
+                "type": "faq",
+                "content": {
+                  "eyebrow": "",
+                  "title": "",
+                  "items": [
+                    { "question": "Are UKIA programmes accredited?", "answer": "Yes — UKIA is an official member of the Cisco Networking Academy programme. Participants receive jointly recognised certificates from Cisco Networking Academy and UK Innovation Academy." },
+                    { "question": "Who are UKIA programmes for?", "answer": "Senior professionals, executives, emerging leaders, government ministries, universities, multinational corporations, and SMEs — anyone investing in institutional capability and transformation." },
+                    { "question": "Do you offer bespoke / in-house programmes?", "answer": "Yes. Bespoke corporate training and tailored institutional engagements are a core pillar of our delivery. Contact our team with your team profile and outcomes you are pursuing." },
+                    { "question": "Where does UKIA deliver?", "answer": "Across the United Kingdom, the Middle East, and international markets through strategic partnerships, institutional collaborations, and expert delivery networks." },
+                    { "question": "How do I enquire about a specific programme?", "answer": "Use the enquire form on the course detail page, or contact us directly at Info@ukinnovationacademy.co.uk." }
+                  ]
+                }
+              },
+              {
+                "id": "{{Id()}}",
+                "type": "ctaStrip",
+                "content": {
+                  "eyebrow": "STILL HAVE QUESTIONS?",
+                  "titleLine1": "Talk to",
+                  "titleLine2": "our team.",
+                  "body": "<p>We welcome conversations with institutional leaders, senior executives, and decision-makers across all service areas.</p>",
+                  "primaryCtaLabel": "Contact us",
+                  "primaryCtaHref": "/contact",
+                  "secondaryCtaLabel": "Explore programmes",
+                  "secondaryCtaHref": "/courses"
+                }
+              }
+            ]
+            """);
     }
 
     private async Task EnsureRequiredTablesAsync(CancellationToken cancellationToken)
@@ -229,6 +641,20 @@ public sealed class DatabaseSeeder(
                 "CreatedAtUtc" timestamp with time zone NOT NULL,
                 "UpdatedAtUtc" timestamp with time zone NULL
             );
+
+            CREATE TABLE IF NOT EXISTS content_pages (
+                "Id" uuid NOT NULL PRIMARY KEY,
+                "Slug" character varying(220) NOT NULL,
+                "Title" character varying(220) NOT NULL,
+                "Status" character varying(20) NOT NULL DEFAULT 'draft',
+                "Template" character varying(80) NULL,
+                "SeoTitle" character varying(220) NULL,
+                "SeoDescription" character varying(500) NULL,
+                "BlocksJson" text NOT NULL DEFAULT '[]',
+                "CreatedAtUtc" timestamp with time zone NOT NULL,
+                "UpdatedAtUtc" timestamp with time zone NULL
+            );
+            CREATE UNIQUE INDEX IF NOT EXISTS "IX_content_pages_Slug" ON content_pages ("Slug");
             """,
             cancellationToken);
     }

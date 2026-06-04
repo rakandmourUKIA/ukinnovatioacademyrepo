@@ -41,6 +41,14 @@ export const adminRoutes: Routes = [
         loadComponent: () => import('./pages/page-edit.component').then((m) => m.PageEditComponent),
       },
       {
+        path: 'content-pages',
+        loadComponent: () => import('./content-pages/content-pages-list.component').then((m) => m.ContentPagesListComponent),
+      },
+      {
+        path: 'content-pages/:id',
+        loadComponent: () => import('./content-pages/content-page-edit.component').then((m) => m.ContentPageEditComponent),
+      },
+      {
         path: 'ticker',
         loadComponent: () => import('./ticker/ticker-admin.component').then((m) => m.TickerAdminComponent),
       },

@@ -19,13 +19,18 @@ export const routes: Routes = [
     path: 'certificates',
     loadComponent: () => import('./features/certificates/certificates.component').then((m) => m.CertificatesComponent),
   },
+  // ───── Migrated to block-based ContentPages (Phase 4) ─────
+  // URLs stay the same; rendering is now driven by the ContentPage with the
+  // matching slug. Admin edits them via /admin/content-pages.
   {
     path: 'about',
-    loadComponent: () => import('./features/about/about.component').then((m) => m.AboutComponent),
+    loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent),
+    data: { fixedSlug: 'about' },
   },
   {
     path: 'services',
-    loadComponent: () => import('./features/services/services.component').then((m) => m.ServicesComponent),
+    loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent),
+    data: { fixedSlug: 'services' },
   },
   {
     path: 'sectors',
@@ -33,11 +38,13 @@ export const routes: Routes = [
   },
   {
     path: 'consultancy',
-    loadComponent: () => import('./features/consultancy/consultancy.component').then((m) => m.ConsultancyComponent),
+    loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent),
+    data: { fixedSlug: 'consultancy' },
   },
   {
     path: 'partner',
-    loadComponent: () => import('./features/partner/partner.component').then((m) => m.PartnerComponent),
+    loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent),
+    data: { fixedSlug: 'partner' },
   },
   {
     path: 'presence',
@@ -45,11 +52,13 @@ export const routes: Routes = [
   },
   {
     path: 'faq',
-    loadComponent: () => import('./features/faq/faq.component').then((m) => m.FaqComponent),
+    loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent),
+    data: { fixedSlug: 'faq' },
   },
   {
     path: 'our-people',
-    loadComponent: () => import('./features/our-people/our-people.component').then((m) => m.OurPeopleComponent),
+    loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent),
+    data: { fixedSlug: 'our-people' },
   },
   {
     path: 'visitor-map',
@@ -57,7 +66,12 @@ export const routes: Routes = [
   },
   {
     path: 'contact',
-    loadComponent: () => import('./features/contact/contact.component').then((m) => m.ContactComponent),
+    loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent),
+    data: { fixedSlug: 'contact' },
+  },
+  {
+    path: 'p/:slug',
+    loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent),
   },
   {
     path: 'admin',

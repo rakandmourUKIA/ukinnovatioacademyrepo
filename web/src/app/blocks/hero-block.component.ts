@@ -1,0 +1,68 @@
+import { Component, Input } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { SafeHtmlPipe } from '../shared/safe-html.pipe';
+import { HeroContent } from './block-types';
+
+@Component({
+  selector: 'app-hero-block',
+  standalone: true,
+  imports: [CommonModule, RouterLink, SafeHtmlPipe],
+  template: `
+    <section class="hb">
+      <div class="wrap hb-grid" [class.hb-grid-single]="!data?.imageUrl">
+        <div class="hb-copy">
+          @if (data?.eyebrow) { <span class="eyebrow">{{ data?.eyebrow }}</span> }
+          <h1>
+            <span class="rich-inline" [innerHTML]="data?.titleLine1 | safeHtml"></span>
+            @if (data?.titleLine2) {
+              <span class="rich-inline hb-accent" [innerHTML]="data?.titleLine2 | safeHtml"></span>
+            }
+          </h1>
+          @if (data?.lead) {
+            <div class="hb-lead rich-block" [innerHTML]="data?.lead | safeHtml"></div>
+          }
+          @if (data?.primaryCtaLabel || data?.secondaryCtaLabel) {
+            <div class="hb-actions">
+              @if (data?.primaryCtaLabel) {
+                <a class="btn btn-primary btn-lg" [routerLink]="data?.primaryCtaHref || '/'">{{ data?.primaryCtaLabel }}</a>
+              }
+              @if (data?.secondaryCtaLabel) {
+                <a class="btn btn-ghost btn-lg" [routerLink]="data?.secondaryCtaHref || '/'">{{ data?.secondaryCtaLabel }}</a>
+              }
+            </div>
+          }
+        </div>
+        @if (data?.imageUrl) {
+          <div class="hb-image">
+            <img [src]="data?.imageUrl" [alt]="data?.titleLine1 || ''" />
+          </div>
+        }
+      </div>
+    </section>
+  `,
+  styles: [`
+    .hb { padding: clamp(48px, 7vw, 104px) 0 clamp(28px, 4vw, 56px); }
+    .hb-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(32px, 4vw, 64px); align-items: center; }
+    .hb-grid-single { grid-template-columns: 1fr; }
+    @media (max-width: 900px) { .hb-grid { grid-template-columns: 1fr; } }
+    .hb-copy h1 {
+      font-family: var(--f-display);
+      font-size: clamp(40px, 5.4vw, 72px);
+      line-height: 1.04; letter-spacing: -0.035em; font-weight: 400;
+      margin: 18px 0 22px; max-width: 18ch; color: var(--ink);
+    }
+    .hb-accent { font-style: italic; color: var(--gold-deep); font-weight: 400; }
+    .hb-lead { color: var(--ink-2); font-size: clamp(16px, 1.4vw, 18px); line-height: 1.55; max-width: 56ch; margin-bottom: 28px; }
+    .hb-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .hb-image {
+      aspect-ratio: 16 / 9;
+      border-radius: 18px; overflow: hidden;
+      background: linear-gradient(160deg, oklch(0.24 0.07 260), oklch(0.14 0.04 260));
+    }
+    .hb-image img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  `],
+})
+export class HeroBlockComponent {
+  @Input() data?: HeroContent;
+}
