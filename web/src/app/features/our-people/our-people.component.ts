@@ -8,7 +8,7 @@ import { SafeHtmlPipe } from '../../shared/safe-html.pipe';
 
 const DEFAULTS: Record<string, string> = {
   'intro.eyebrow': 'Our People',
-  'intro.titleLine1': 'Our team —',
+  'intro.titleLine1': 'Our team',
   'intro.titleLine2': 'premium professionals from every domain.',
   'intro.lead': 'A multidisciplinary team of senior practitioners drawn from executive leadership, strategy, technology, and academia — selected for depth, impact, and the breadth of sectors they have shaped.',
   'block.eyebrow': 'The collective',
