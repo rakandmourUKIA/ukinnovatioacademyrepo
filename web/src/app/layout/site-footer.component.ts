@@ -22,7 +22,7 @@ const DEFAULTS: Record<string, string> = {
         <div class="footer-grid">
           <div class="footer-brand">
             <a class="brand" routerLink="/">
-              <img class="brand-mark-img" src="assets/uia-mark.png" alt="UIA crest" />
+              <img class="brand-mark-img" src="assets/uk-innovation-academy-logo.png" alt="UIA crest" />
               <span class="brand-text">
                 <span class="brand-name">{{ c('brand.name') }}</span>
                 <span class="brand-tag">{{ c('brand.tagline') }}</span>

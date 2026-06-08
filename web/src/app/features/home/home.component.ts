@@ -23,7 +23,7 @@ const HOME_DEFAULTS: Record<string, string> = {
   'panel.row1Key': 'Programmes',
   'panel.row1Value': 'AI · Data · Cybersecurity · Transformation',
   'panel.row2Key': 'Credentials',
-  'panel.row2Value': 'Jointly awarded — Cisco + UKIA',
+  'panel.row2Value': 'Jointly awarded · Cisco + UKIA',
   'panel.row3Key': 'Reach',
   'panel.row3Value': 'UK · Middle East · International',
 
@@ -39,7 +39,7 @@ const HOME_DEFAULTS: Record<string, string> = {
   'courses.eyebrow': 'AI & Data Training Portfolio',
   'courses.titleLine1': 'Future-focused',
   'courses.titleLine2': 'programmes.',
-  'courses.subhead': 'Practical, applied capabilities in artificial intelligence, analytics and data-driven decision-making — delivered in partnership with Cisco Networking Academy.',
+  'courses.subhead': 'Practical, applied capabilities in artificial intelligence, analytics and data-driven decision-making delivered in partnership with Cisco Networking Academy.',
   'courses.viewAllLabel': 'View the full programme catalogue →',
 };
 
@@ -52,7 +52,7 @@ const HOME_DEFAULTS: Record<string, string> = {
     .hx {
       position: relative;
       overflow: hidden;
-      padding: clamp(56px, 8vw, 120px) 0 clamp(48px, 6vw, 88px);
+      padding: clamp(28px, 3vw, 40px) 0 clamp(40px, 6vw, 40px);
     }
     .hx-bg { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
     .hx-glow { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.55; }
@@ -85,9 +85,9 @@ const HOME_DEFAULTS: Record<string, string> = {
 
     .hx-eyebrow {
       display: inline-flex; align-items: center; gap: 10px;
-      font-family: var(--f-mono); font-size: 12px;
+      font-family: var(--f-mono); font-size: 14px;
       letter-spacing: 0.16em; text-transform: uppercase;
-      color: var(--ink-3);
+      color: var(--ink-2);
     }
     .hx-eyebrow .dot {
       width: 7px; height: 7px; border-radius: 50%;
@@ -100,13 +100,14 @@ const HOME_DEFAULTS: Record<string, string> = {
       line-height: 0.98;
       letter-spacing: -0.04em;
       font-weight: 600;
-      margin: 22px 0 0;
+      margin: 10px 0 0;
       color: var(--ink);
     }
     .hx-accent {
       display: block;
       font-style: italic;
       font-weight: 400;
+      font-size: 0.88em;
       color: var(--gold-deep);
     }
     .hx-lead {
@@ -122,8 +123,8 @@ const HOME_DEFAULTS: Record<string, string> = {
       display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
       margin-top: 26px;
       font-family: var(--f-mono);
-      font-size: 11.5px; letter-spacing: 0.06em;
-      color: var(--ink-3);
+      font-size: 12px; letter-spacing: 0.06em;
+      color: var(--ink-2);
     }
     .hx-trust .sep { color: var(--line); }
 
@@ -179,7 +180,7 @@ const HOME_DEFAULTS: Record<string, string> = {
     .hx-row-k {
       font-family: var(--f-mono); font-size: 10px;
       letter-spacing: 0.14em; text-transform: uppercase;
-      color: color-mix(in oklab, #fff 55%, transparent);
+      color: color-mix(in oklab, #fff 78%, transparent);
     }
     .hx-row-v { font-size: 13px; font-weight: 500; text-align: right; color: oklch(0.92 0.01 260); }
 
@@ -187,10 +188,10 @@ const HOME_DEFAULTS: Record<string, string> = {
       position: relative; z-index: 1;
       display: grid; grid-template-columns: repeat(4, 1fr);
       gap: 0;
-      margin-top: clamp(44px, 6vw, 72px);
+      margin-top: clamp(28px, 3vw, 40px);
       border-top: 1px solid var(--line);
     }
-    .hx-stats > div { padding: 26px 24px 0; border-right: 1px solid var(--line-2); }
+    .hx-stats > div { padding: 20px 24px 0; border-right: 1px solid var(--line-2); }
     .hx-stats > div:first-child { padding-left: 0; }
     .hx-stats > div:last-child { border-right: 0; }
     .hx-stats .num {
@@ -199,7 +200,7 @@ const HOME_DEFAULTS: Record<string, string> = {
       font-weight: 600; letter-spacing: -0.03em; line-height: 1;
       color: var(--ink);
     }
-    .hx-stats .lbl { font-size: 12.5px; color: var(--ink-3); margin-top: 10px; }
+    .hx-stats .lbl { font-size: 14px; color: var(--ink-2); margin-top: 10px; }
     @media (max-width: 720px) {
       .hx-stats { grid-template-columns: repeat(2, 1fr); gap: 24px 0; }
       .hx-stats > div:nth-child(2) { border-right: 0; }

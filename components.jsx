@@ -24,7 +24,7 @@ function Nav() {
     <nav className="nav">
       <div className="wrap nav-inner">
         <a className="brand" href="#">
-          <img className="brand-mark-img" src="assets/uia-mark.png" alt={`${b.name || ""} crest`} />
+          <img className="brand-mark-img" src="assets/uk-innovation-academy-logo.png" alt={`${b.name || ""} crest`} />
           <span className="brand-text">
             <span className="brand-name">{b.name}</span>
             <span className="brand-tag">{b.tagline}</span>
@@ -218,7 +218,7 @@ function CertShowcase() {
               <span>{(brand().name) || "Academy"}</span>
               <span>ID · UIA-2026-04-7421</span>
             </div>
-            <img className="cert-mock-crest" src="assets/uia-mark.png" alt="crest" />
+            <img className="cert-mock-crest" src="assets/uk-innovation-academy-logo.png" alt="crest" />
             <div className="cert-mock-body">
               <div className="for">This certifies that</div>
               <div className="who">Eleanor M. Whitfield</div>
@@ -473,7 +473,7 @@ function Footer() {
         <div className="footer-grid">
           <div className="footer-brand">
             <a className="brand" href="#">
-              <img className="brand-mark-img" src="assets/uia-mark.png" alt={`${b.name || ""} crest`} />
+              <img className="brand-mark-img" src="assets/uk-innovation-academy-logo.png" alt={`${b.name || ""} crest`} />
               <span className="brand-text">
                 <span className="brand-name">{b.name}</span>
                 <span className="brand-tag">{b.tagline}</span>

@@ -31,23 +31,28 @@ const DEFAULT_TICKER = [
       </div>
     </div>
 
+
     <!-- NAV -->
     <nav class="nav">
       <div class="wrap nav-inner">
-        <a class="brand" routerLink="/" aria-label="UK Innovation Academy home">
-          <img class="brand-mark-img" src="assets/uia-mark.png" alt="UIA crest" />
+        <a class="brand" routerLink="/" aria-label="UK Innovation Academy home" (click)="closeMobileMenu()">
+          <img class="brand-mark-img" src="assets/uk-innovation-academy-logo.png" alt="UIA crest" />
           <span class="brand-text">
             <span class="brand-name">UK Innovation Academy</span>
             <span class="brand-tag">Learn · Innovate · Lead</span>
           </span>
         </a>
+
         <div class="nav-links">
           <a
             *ngFor="let l of menuLinks"
             [routerLink]="l.path"
             routerLinkActive="active"
-          >{{ l.label }}</a>
+          >
+            {{ l.label }}
+          </a>
         </div>
+
         <div class="nav-cta">
           @if (auth.isAuthenticated()) {
             <a class="btn btn-ghost btn-sm" routerLink="/dashboard">My dashboard</a>
@@ -56,6 +61,42 @@ const DEFAULT_TICKER = [
             <a class="btn btn-ghost btn-sm" routerLink="/login">Sign in</a>
             <a class="btn btn-primary btn-sm" routerLink="/signup">Enrol now</a>
           }
+        </div>
+
+        <button
+          type="button"
+          class="mobile-menu-toggle"
+          aria-controls="mobile-menu"
+          [attr.aria-expanded]="mobileMenuOpen()"
+          (click)="toggleMobileMenu()"
+        >
+          Menu
+        </button>
+      </div>
+
+      <div id="mobile-menu" class="mobile-menu" *ngIf="mobileMenuOpen()">
+        <div class="wrap mobile-menu-inner">
+          <a
+            *ngFor="let l of menuLinks"
+            [routerLink]="l.path"
+            routerLinkActive="active"
+            (click)="closeMobileMenu()"
+          >
+            {{ l.label }}
+          </a>
+
+          <a
+            *ngIf="auth.isAuthenticated(); else mobileSignIn"
+            routerLink="/dashboard"
+            (click)="closeMobileMenu()"
+          >
+            My dashboard
+          </a>
+
+          <ng-template #mobileSignIn>
+            <a routerLink="/login" (click)="closeMobileMenu()">Sign in</a>
+          </ng-template>
+          <a routerLink="/signup" (click)="closeMobileMenu()">Enrol now</a>
         </div>
       </div>
     </nav>
@@ -69,7 +110,17 @@ export class SiteHeaderComponent implements OnInit {
   auth = inject(CustomerAuthService);
   menuLinks = MENU_LINKS;
 
+  mobileMenuOpen = signal(false);
+
   private items = signal<string[]>(DEFAULT_TICKER);
+
+  toggleMobileMenu() {
+    this.mobileMenuOpen.update((open) => !open);
+  }
+
+  closeMobileMenu() {
+    this.mobileMenuOpen.set(false);
+  }
 
   // Doubled so the CSS marquee (translateX(-50%)) loops seamlessly.
   marquee = computed(() => {
