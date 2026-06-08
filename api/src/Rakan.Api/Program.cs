@@ -88,22 +88,28 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
-// Seeding runs on every boot but a transient failure here should NOT kill the
-// API process — that would put us in a Railway crash loop and serve 502s for
-// every request. Log loudly and keep going.
-using (var scope = app.Services.CreateScope())
+// Seeding runs asynchronously AFTER the HTTP listener is up. This matters on
+// Railway: the platform health-check probes the port within seconds of the
+// container starting, and if the seeder is still grinding through a cold DB
+// connection / table creation, the container looks unhealthy and gets recycled.
+// Starting the listener first lets the health-check pass immediately; the
+// seeder finishes in the background and any failure is logged but never kills
+// the API process.
+_ = Task.Run(async () =>
 {
+    using var scope = app.Services.CreateScope();
     var logger = scope.ServiceProvider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<Program>>();
     try
     {
         var seeder = scope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
         await seeder.SeedAsync();
+        logger.LogInformation("Database seeding completed.");
     }
     catch (Exception ex)
     {
-        logger.LogError(ex, "Database seeding failed at startup. The API will continue serving requests against the existing schema.");
+        logger.LogError(ex, "Database seeding failed at startup. The API is up and will continue serving requests against the existing schema.");
     }
-}
+});
 
 app.Run();
 
