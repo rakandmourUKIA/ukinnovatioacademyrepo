@@ -88,22 +88,36 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
-// Seeding runs on every boot but a transient failure here should NOT kill the
-// API process — that would put us in a Railway crash loop and serve 502s for
-// every request. Log loudly and keep going.
-using (var scope = app.Services.CreateScope())
+// Seeding runs asynchronously AFTER the HTTP listener is up. Critical on
+// Railway: the web container's nginx proxies /api/* to the api container
+// at port 8080. If we run the seeder synchronously before app.Run(), the
+// process is alive but not yet listening on 8080 — nginx tries to connect,
+// fails, marks the upstream "temporarily disabled" (default cooldown 10s),
+// and serves 502s. On a cold Railway Postgres connection the seeder can
+// take 30-60s, well past nginx's tolerance, which is why we kept seeing
+// the recurring "upstream server temporarily disabled while connecting"
+// error in the proxy logs.
+//
+// Fire the seeder in a background Task so app.Run() is reached immediately
+// and the listener binds 8080 within milliseconds. The seeder still runs
+// (same scoped DI + try/catch as before) — it just no longer blocks the
+// process from accepting connections. A seeder failure is logged but never
+// kills the API.
+_ = Task.Run(async () =>
 {
+    using var scope = app.Services.CreateScope();
     var logger = scope.ServiceProvider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<Program>>();
     try
     {
         var seeder = scope.ServiceProvider.GetRequiredService<DatabaseSeeder>();
         await seeder.SeedAsync();
+        logger.LogInformation("Database seeding completed.");
     }
     catch (Exception ex)
     {
-        logger.LogError(ex, "Database seeding failed at startup. The API will continue serving requests against the existing schema.");
+        logger.LogError(ex, "Database seeding failed at startup. The API is up and will continue serving requests against the existing schema.");
     }
-}
+});
 
 app.Run();
 
