@@ -13,3 +13,10 @@ codex-dotnet-home/
 codex-npm-cache/
 .dotnet-home/
 .npm-cache/
+
+# Local-only helpers (admin tokens, prod data snapshots, compose overrides,
+# import scripts). Committing these is always a mistake.
+.admin-token.txt
+.prod-snapshot.json
+.import-prod-courses.py
+docker-compose.override.yml
