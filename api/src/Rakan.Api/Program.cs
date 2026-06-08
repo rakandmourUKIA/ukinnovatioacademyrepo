@@ -75,6 +75,15 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+// Log the resolved DB target (host/port/db/user only, password redacted) so a
+// "can't connect to DB" production issue is one log line, not three hours of
+// guessing whether the env var is set correctly.
+{
+    var resolvedConn = Rakan.Infrastructure.DependencyInjection.ResolveConnectionString(builder.Configuration);
+    var safe = System.Text.RegularExpressions.Regex.Replace(resolvedConn, @"Password=[^;]*", "Password=***", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+    app.Logger.LogInformation("DB connection target: {ConnectionString}", safe);
+}
+
 app.UseSerilogRequestLogging();
 
 if (app.Environment.IsDevelopment())
