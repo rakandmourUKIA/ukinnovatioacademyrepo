@@ -607,7 +607,35 @@ means every push to `main` automatically triggers a build for both services.
 End-to-end takes ~3–6 minutes depending on Docker layer cache hits. The
 old containers keep serving traffic the whole time; cutover is atomic.
 
-### 6.3 Build mechanics
+### 6.3 Per-service watch paths (recommended)
+
+By default, **every** push to `main` triggers **both** services to rebuild,
+even when the commit only touches one of them. That's wasted build time
+and — more importantly — doubles the surface area on which an unrelated
+startup glitch can take a service down (e.g. the API container failing to
+start during a frontend-only PR).
+
+The fix is one setting per service. In Railway dashboard →
+**Service → Settings → Source → Watch Paths**:
+
+| Service | Watch paths |
+|---|---|
+| `api` | `api/**` |
+| `web` | `web/**` |
+
+After this is set:
+- A commit touching only `web/...` rebuilds **web only**. The api
+  container keeps running its current image, untouched.
+- A commit touching only `api/...` rebuilds **api only**. Web keeps
+  serving cached static assets.
+- A commit touching both (rare — schema + frontend at once) rebuilds
+  both, as today.
+- A docs-only commit (`README.md`, `.github/...`) rebuilds neither.
+
+This is the single biggest reliability win available, since most pushes
+are scoped to one service.
+
+### 6.4 Build mechanics
 
 - **Dockerfile-based.** Railway detects each service's root directory
   (`/api` and `/web`), looks for a `Dockerfile`, and runs `docker build`
@@ -624,7 +652,7 @@ old containers keep serving traffic the whole time; cutover is atomic.
   old container in one step. Failed builds or unhealthy containers leave
   the previous version serving — failed deploys do not take the site down.
 
-### 6.4 Triggers — every way to deploy
+### 6.5 Triggers — every way to deploy
 
 | Trigger | How it fires |
 |---|---|
@@ -634,7 +662,7 @@ old containers keep serving traffic the whole time; cutover is atomic.
 | **Env var change** | Editing variables on a service in the Railway dashboard triggers an automatic restart of that service (no rebuild). Used for rotating `Jwt:Secret`, swapping `Cors:Origins`, etc. |
 | **Service restart** | Dashboard → service → "Restart". Restarts the running container without rebuild. Use to force the seeder to run again. |
 
-### 6.5 Rollback
+### 6.6 Rollback
 
 Railway dashboard → service → Deployments → find the previous green
 deploy → "Redeploy". The previous image is republished and traffic
@@ -645,7 +673,7 @@ against any forward-compatible schema. Schema rollback would need to be
 done manually via `psql` if a column or table truly had to be removed,
 but no such migration exists in this codebase today.
 
-### 6.6 Deploy invariants
+### 6.7 Deploy invariants
 
 - **Schema is forward-only and idempotent.** `CREATE TABLE IF NOT EXISTS`,
   `ADD COLUMN IF NOT EXISTS`, `ALTER COLUMN ... TYPE text`. Re-running the
@@ -661,7 +689,7 @@ but no such migration exists in this codebase today.
 - **Database connection is read at startup, not build time.** Build does
   not need network access to Postgres. Image is portable.
 
-### 6.7 First-time service wiring (only needed when adding a new Railway
+### 6.8 First-time service wiring (only needed when adding a new Railway
 project)
 
 If the project is rebuilt from scratch, the API + web services need to be
@@ -736,20 +764,39 @@ and no further configuration is required.
 
 ## 9. Operational runbook
 
-- **API is up but `/api/*` 502** — Nginx can reach the host, the API container
-  can't reach `+:${PORT}`. Almost always means the API crashed at boot or
-  the Dockerfile entrypoint changed. The seeder is wrapped in try/catch so
-  this is rarely a seed failure; check Railway API logs for a stack trace.
+- **Pages render but data calls all time out** (`/courses` shows an empty
+  grid, `/dashboard` says "Loading…", `/admin/content-pages` table is
+  blank). Symptom is `/api/*` requests timing out with HTTP 000 while the
+  Angular shell still serves HTTP 200. Cause is the API container failing
+  to come up cleanly after a Railway deploy — most often after an unrelated
+  frontend-only PR that nonetheless triggers the api service rebuild
+  (see § 6.3 for the watch-paths fix that eliminates this entire class).
+  **Fix**: push an empty commit to nudge Railway into another deploy
+  attempt:
+    ```bash
+    git commit --allow-empty -m "Force Railway redeploy"
+    git push origin main
+    ```
+  API typically recovers within 2–4 minutes. No data is at risk; the seeder
+  is idempotent and guarded.
+- **API is up but `/api/*` 502** — distinct from the above. Nginx can reach
+  the host, the API container is running, but the request inside the
+  container is being rejected. Almost always means the API crashed at boot
+  after listening briefly, or the Dockerfile entrypoint changed and the API
+  is binding the wrong port. The seeder is wrapped in try/catch so this is
+  rarely a seed failure; check Railway API logs for a stack trace.
 - **Admin login returns 401 with the correct password** — the `users` row in
   Postgres has a stale BCrypt hash from a previous seed. Wipe and reseed:
   `DELETE FROM users;` → restart API.
 - **Customer says coupon doesn't appear** — confirm the admin's PATCH set
   `couponCode` (not just status). The dialog binds an empty string back to
   `null` server-side so visually empty = no coupon.
-- **`Customers can't sign in after registering` and the email looks lowercase
-  in the DB** — registration lower-cases the email; login also lower-cases.
+- **Customers can't sign in after registering** and the email looks lowercase
+  in the DB — registration lower-cases the email; login also lower-cases.
   Mismatch is impossible unless an external write inserted a row with a
   mixed-case email directly.
+- **A PR that only touched `web/...` rebuilt the API anyway** — Watch Paths
+  aren't configured. See § 6.3 — set `api/**` and `web/**` per service.
 
 ---
 
