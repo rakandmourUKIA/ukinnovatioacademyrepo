@@ -70,7 +70,17 @@ const DEFAULTS: Record<string, string> = {
                 <div class="person-body">
                   <h3>{{ p.name }}</h3>
                   @if (p.role) { <span class="role">{{ p.role }}</span> }
-                  <p>{{ p.bio }}</p>
+                  <p class="bio" [class.expanded]="expandedId() === p.id">{{ p.bio }}</p>
+                  @if (needsToggle(p.bio)) {
+                    <button
+                      type="button"
+                      class="bio-toggle"
+                      (click)="toggle(p.id)"
+                      [attr.aria-expanded]="expandedId() === p.id"
+                    >
+                      {{ expandedId() === p.id ? 'See less' : 'See more' }}
+                    </button>
+                  }
                 </div>
               </article>
             }
@@ -184,6 +194,40 @@ const DEFAULTS: Record<string, string> = {
       line-height: 1.55;
       margin: 0;
     }
+    .bio {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      transition: max-height 0.25s ease;
+    }
+    .bio.expanded {
+      display: block;
+      -webkit-line-clamp: unset;
+      line-clamp: unset;
+      overflow: visible;
+    }
+    .bio-toggle {
+      align-self: flex-start;
+      background: none;
+      border: 0;
+      padding: 0;
+      margin-top: 2px;
+      font-family: var(--f-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold-deep);
+      cursor: pointer;
+    }
+    .bio-toggle:hover { color: var(--primary); }
+    .bio-toggle:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
 
     .empty {
       border: 1px dashed var(--line);
@@ -204,8 +248,19 @@ export class OurPeopleComponent implements OnInit {
 
   loading = signal(true);
   people = signal<PublicPerson[]>([]);
+  expandedId = signal<string | null>(null);
 
   c(key: string): string { return this.content()[key] ?? DEFAULTS[key] ?? ''; }
+
+  /** Accordion behaviour: clicking an open card closes it, clicking another swaps. */
+  toggle(id: string): void {
+    this.expandedId.update((current) => (current === id ? null : id));
+  }
+
+  /** Don't render the toggle for genuinely short bios — they already fit in 3 lines. */
+  needsToggle(bio: string | null | undefined): boolean {
+    return !!bio && bio.length > 180;
+  }
 
   initials(name: string): string {
     const parts = name.trim().split(/\s+/);
