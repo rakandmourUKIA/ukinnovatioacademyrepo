@@ -81,7 +81,7 @@ export const PAGE_DEFS: PageDef[] = [
       'panel.row1Key': 'Programmes',
       'panel.row1Value': 'AI · Data · Cybersecurity · Transformation',
       'panel.row2Key': 'Credentials',
-      'panel.row2Value': 'Jointly awarded — Cisco + UKIA',
+      'panel.row2Value': 'Jointly awarded Cisco + UKIA',
       'panel.row3Key': 'Reach',
       'panel.row3Value': 'UK · Middle East · International',
 
@@ -97,7 +97,7 @@ export const PAGE_DEFS: PageDef[] = [
       'courses.eyebrow': 'AI & Data Training Portfolio',
       'courses.titleLine1': 'Future-focused',
       'courses.titleLine2': 'programmes.',
-      'courses.subhead': 'Practical, applied capabilities in artificial intelligence, analytics and data-driven decision-making — delivered in partnership with Cisco Networking Academy.',
+      'courses.subhead': 'Practical, applied capabilities in artificial intelligence, analytics and data-driven decision-making delivered in partnership with Cisco Networking Academy.',
       'courses.viewAllLabel': 'View the full programme catalogue →',
     },
   },

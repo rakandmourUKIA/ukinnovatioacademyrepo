@@ -29,7 +29,7 @@ import { AuthService } from '../../core/auth/auth.service';
 
       <mat-card class="login-card">
         <div class="brand">
-          <img src="assets/uia-mark.png" alt="UIA crest" />
+          <img src="assets/uk-innovation-academy-logo.png" alt="UIA crest" />
           <div>
             <h2>UK Innovation Academy</h2>
             <p class="muted">Admin console</p>

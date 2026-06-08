@@ -31,7 +31,7 @@ interface NavItem { path: string; label: string; icon: string; }
     <mat-sidenav-container class="container">
       <mat-sidenav mode="side" opened class="sidenav">
         <div class="brand">
-          <img src="assets/uia-mark.png" alt="UIA" />
+          <img src="assets/uk-innovation-academy-logo.png" alt="UIA" />
           <div class="brand-text">
             <span class="brand-name">UK Innovation</span>
             <span class="brand-sub">Admin</span>

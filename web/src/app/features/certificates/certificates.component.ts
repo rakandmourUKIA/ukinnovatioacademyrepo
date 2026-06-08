@@ -9,7 +9,7 @@ const DEFAULTS: Record<string, string> = {
   'intro.eyebrow': 'Cisco Networking Academy Partner',
   'intro.titleLine1': 'Jointly recognised',
   'intro.titleLine2': 'certifications.',
-  'intro.lead': 'UKIA is an official member of the Cisco Networking Academy programme. Participants receive a jointly recognised certificate from both Cisco Networking Academy and UK Innovation Academy — credentials with global professional standing.',
+  'intro.lead': 'UKIA is an official member of the Cisco Networking Academy programme. Participants receive a jointly recognised certificate from both Cisco Networking Academy and UK Innovation Academy credentials with global professional standing.',
   'show.eyebrow': 'Why these credentials matter',
   'show.titleLine1': 'Globally',
   'show.titleLine2': 'portable qualifications.',
@@ -72,7 +72,7 @@ const DEFAULTS: Record<string, string> = {
                 <span>UK Innovation Academy</span>
                 <span>Cisco Networking Academy</span>
               </div>
-              <img class="cert-mock-crest" src="assets/uia-mark.png" alt="" />
+              <img class="cert-mock-crest" src="assets/uk-innovation-academy-logo.png" alt="" />
               <div class="cert-mock-body">
                 <div class="for">This jointly certifies the completion of</div>
                 <div class="who">Introduction to Generative AI</div>

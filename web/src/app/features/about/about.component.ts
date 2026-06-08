@@ -18,7 +18,7 @@ const DEFAULTS: Record<string, string> = {
   'story.para3': 'UKIA is an official member of the Cisco Networking Academy programme, enabling access to internationally recognised digital learning pathways and jointly awarded certifications in AI, cybersecurity, data science, and digital transformation.',
   'story.para4': 'UKIA partners with English Path (EP), headquartered in London, United Kingdom, an international provider of English language learning operating across global markets. EP delivers high-quality programmes tailored to academic, professional, and industry-specific needs, alongside pathway programmes and corporate education services.',
   'cisco.eyebrow': 'Official Cisco Networking Academy Partner',
-  'cisco.body': 'Participants in UKIA programmes receive a jointly recognised certificate from both Cisco Networking Academy and UK Innovation Academy — providing credentials with global professional standing.',
+  'cisco.body': 'Participants in UKIA programmes receive a jointly recognised certificate from both Cisco Networking Academy and UK Innovation Academy providing credentials with global professional standing.',
   'mission.body': 'To empower individuals and organisations through world-class training, strategic advisory, and innovation-driven solutions that deliver sustainable and measurable impact.',
   'vision.body': 'To be a globally recognised, UK-based leader in learning, advisory, and transformation — shaping the future of organisations and economies through excellence.',
   'values.list': 'Excellence, Integrity, Innovation, Partnership, Impact',
