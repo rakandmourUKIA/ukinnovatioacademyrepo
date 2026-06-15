@@ -42,14 +42,14 @@ import { HeroContent } from './block-types';
     </section>
   `,
   styles: [`
-    .hb { padding: clamp(48px, 7vw, 104px) 0 clamp(28px, 4vw, 56px); }
+    .hb { padding: clamp(36px, 5vw, 72px) 0 clamp(20px, 3vw, 40px); }
     .hb-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(32px, 4vw, 64px); align-items: center; }
     .hb-grid-single { grid-template-columns: 1fr; }
     @media (max-width: 900px) { .hb-grid { grid-template-columns: 1fr; } }
     .hb-copy h1 {
       font-family: var(--f-display);
       font-size: clamp(40px, 5.4vw, 72px);
-      line-height: 1.04; letter-spacing: -0.035em; font-weight: 400;
+      line-height: 1.04; letter-spacing: -0.035em; font-weight: 700;
       margin: 18px 0 22px; max-width: 18ch; color: var(--ink);
     }
     .hb-accent { font-style: italic; color: var(--gold-deep); font-weight: 400; }
@@ -61,6 +61,29 @@ import { HeroContent } from './block-types';
       background: linear-gradient(160deg, oklch(0.24 0.07 260), oklch(0.14 0.04 260));
     }
     .hb-image img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+    /* When the hero has no image, fill the empty right column with the lead +
+       actions — heading sits left, supporting copy sits right, side by side.
+       Keeps the page visually balanced instead of leaving half the width blank. */
+    @media (min-width: 900px) {
+      .hb-grid-single .hb-copy {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        column-gap: clamp(40px, 5vw, 80px);
+        row-gap: 12px;
+        align-items: center;
+      }
+      .hb-grid-single .hb-copy .eyebrow { grid-column: 1; grid-row: 1; align-self: end; }
+      .hb-grid-single .hb-copy h1 { grid-column: 1; grid-row: 2; max-width: 16ch; margin: 0; }
+      .hb-grid-single .hb-copy .hb-lead {
+        grid-column: 2; grid-row: 1 / 3;
+        align-self: center;
+        max-width: 48ch;
+        margin: 0;
+        font-size: clamp(17px, 1.6vw, 20px);
+      }
+      .hb-grid-single .hb-copy .hb-actions { grid-column: 1 / -1; grid-row: 3; margin-top: 14px; }
+    }
   `],
 })
 export class HeroBlockComponent {

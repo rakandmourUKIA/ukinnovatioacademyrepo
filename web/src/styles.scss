@@ -753,11 +753,14 @@ section + section { padding-top: 0; }
 .card[data-style="editorial"] .thumb { display: none; }
 
 .thumb { position: relative; overflow: hidden; }
-/* contain — admin's uploaded image is shown in full inside the card thumb,
-   no zoom or crop. The dark .thumb-photo background fills any letterbox. */
+/* cover — fills the card thumb edge-to-edge. Was 'contain', which let the
+   dark background show as letterbox bars around off-aspect uploads.
+   Trade-off: heavily off-aspect (portrait / square) uploads will be cropped
+   to fit. Admin upload guidance for clean thumbs: ~4:3 landscape, minimum
+   800x600. Anything 16:9 also looks fine. */
 .thumb-img {
   width: 100%; height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   display: block;
   transition: transform 0.55s cubic-bezier(.2,.7,.3,1);
   will-change: transform;

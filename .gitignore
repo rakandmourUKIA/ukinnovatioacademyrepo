@@ -18,5 +18,8 @@ codex-npm-cache/
 # import scripts). Committing these is always a mistake.
 .admin-token.txt
 .prod-snapshot.json
+.prod-people.json
 .import-prod-courses.py
+.import-prod-people.py
+.ourpeople-page.json
 docker-compose.override.yml

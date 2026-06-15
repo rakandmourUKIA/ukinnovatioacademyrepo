@@ -48,7 +48,17 @@ import { OurPeopleContent } from './block-types';
                 <div class="person-body">
                   <h3>{{ p.name }}</h3>
                   @if (p.role) { <span class="role">{{ p.role }}</span> }
-                  <p>{{ p.bio }}</p>
+                  <p class="bio" [class.expanded]="expandedId() === p.id">{{ p.bio }}</p>
+                  @if (needsToggle(p.bio)) {
+                    <button
+                      type="button"
+                      class="bio-toggle"
+                      (click)="toggle(p.id)"
+                      [attr.aria-expanded]="expandedId() === p.id"
+                    >
+                      {{ expandedId() === p.id ? 'See less' : 'See more' }}
+                    </button>
+                  }
                 </div>
               </article>
             }
@@ -58,17 +68,37 @@ import { OurPeopleContent } from './block-types';
     </section>
   `,
   styles: [`
-    .opb { padding: clamp(40px, 6vw, 88px) 0; }
-    .opb-head { margin-bottom: clamp(28px, 4vw, 48px); max-width: 70ch; }
+    .opb { padding: clamp(28px, 4vw, 56px) 0; }
+    .opb-head { margin-bottom: clamp(28px, 4vw, 48px); }
     .opb-head h2 {
       font-family: var(--f-display);
       font-size: clamp(32px, 4vw, 56px);
-      line-height: 1.05; letter-spacing: -0.03em; font-weight: 400;
+      line-height: 1.05; letter-spacing: -0.03em; font-weight: 700;
       margin: 14px 0 14px; max-width: 22ch;
     }
     .opb-accent { font-style: italic; color: var(--gold-deep); font-weight: 400; }
     .opb-lead { color: var(--ink-2); font-size: 16.5px; line-height: 1.6; }
     .opb-lead p { margin: 0 0 12px; }
+
+    /* Two-column header: title on the left, supporting lead text on the right —
+       so the right half of the page isn't left empty above the team grid. */
+    @media (min-width: 900px) {
+      .opb-head {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        column-gap: clamp(40px, 5vw, 80px);
+        row-gap: 8px;
+        align-items: center;
+      }
+      .opb-head .eyebrow { grid-column: 1; grid-row: 1; align-self: end; }
+      .opb-head h2 { grid-column: 1; grid-row: 2; max-width: 18ch; margin: 0; }
+      .opb-head .opb-lead {
+        grid-column: 2; grid-row: 1 / 3;
+        align-self: center;
+        max-width: 50ch;
+        font-size: clamp(17px, 1.5vw, 19px);
+      }
+    }
 
     .people {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
@@ -100,6 +130,39 @@ import { OurPeopleContent } from './block-types';
     .person-body h3 { font-family: var(--f-display); font-size: 20px; font-weight: 500; letter-spacing: -0.015em; line-height: 1.2; margin: 0; }
     .role { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-deep); }
     .person-body p { color: var(--ink-2); font-size: 14.5px; line-height: 1.55; margin: 0; }
+    .bio {
+      display: -webkit-box;
+      -webkit-line-clamp: 5;
+      line-clamp: 5;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .bio.expanded {
+      display: block;
+      -webkit-line-clamp: unset;
+      line-clamp: unset;
+      overflow: visible;
+    }
+    .bio-toggle {
+      align-self: flex-start;
+      background: none;
+      border: 0;
+      padding: 0;
+      margin-top: 2px;
+      font-family: var(--f-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold-deep);
+      cursor: pointer;
+    }
+    .bio-toggle:hover { color: var(--primary); }
+    .bio-toggle:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
 
     .empty { border: 1px dashed var(--line); border-radius: 14px; padding: 56px; text-align: center; color: var(--ink-3); }
     .muted { color: var(--ink-3); }
@@ -111,12 +174,23 @@ export class OurPeopleBlockComponent implements OnInit {
   private catalog = inject(CatalogService);
   private all = signal<PublicPerson[]>([]);
   loading = signal(true);
+  expandedId = signal<string | null>(null);
 
   visible = computed(() => {
     const limit = this.data?.limit;
     const list = this.all();
     return limit && limit > 0 ? list.slice(0, limit) : list;
   });
+
+  /** Accordion: clicking an open card closes it; clicking another swaps. */
+  toggle(id: string): void {
+    this.expandedId.update((current) => (current === id ? null : id));
+  }
+
+  /** Don't render the toggle for genuinely short bios — they already fit in 5 lines. */
+  needsToggle(bio: string | null | undefined): boolean {
+    return !!bio && bio.length > 320;
+  }
 
   ngOnInit() {
     this.catalog.people().subscribe({

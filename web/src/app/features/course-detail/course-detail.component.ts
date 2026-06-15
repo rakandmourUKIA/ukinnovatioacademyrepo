@@ -199,9 +199,12 @@ import { EnrollmentsService } from '../../core/customer-auth/enrollments.service
       background: linear-gradient(160deg, oklch(0.24 0.07 260), oklch(0.14 0.04 260));
       position: relative;
     }
-    /* contain (not cover) — admin's uploaded image is shown in full, no zoom / no crop.
-       The dark gradient behind fills any letterbox space cleanly. */
-    .cd-hero-image img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    /* cover — image fills the 16:9 container edge-to-edge. Eliminates the dark
+       letterbox bars that previously appeared when an upload's aspect ratio
+       didn't match 16:9. Trade-off: portrait / square uploads get cropped to
+       fit. Admin upload guidance: 1920x1080 (or any 16:9 landscape) → no crop.
+       Anything 16:9-ish (e.g. 1600x900, 1280x720) is also safe. */
+    .cd-hero-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .cd-hero-fallback {
       position: absolute; inset: 0;
       display: grid; place-items: center;
