@@ -23,7 +23,7 @@ const HOME_DEFAULTS: Record<string, string> = {
   'panel.row1Key': 'Programmes',
   'panel.row1Value': 'AI · Data · Cybersecurity · Transformation',
   'panel.row2Key': 'Credentials',
-  'panel.row2Value': 'Jointly awarded — Cisco + UKIA',
+  'panel.row2Value': 'Jointly awarded Cisco + UKIA',
   'panel.row3Key': 'Reach',
   'panel.row3Value': 'UK · Middle East · International',
 
@@ -151,11 +151,11 @@ const HOME_DEFAULTS: Record<string, string> = {
       background: color-mix(in oklab, #fff 8%, transparent);
       padding: 6px; object-fit: contain;
     }
-    .hx-panel-name { font-family: var(--f-display); font-weight: 600; font-size: 16px; letter-spacing: -0.01em; }
+    .hx-panel-name { font-family: var(--f-display); font-weight: 700; font-size: 19px; letter-spacing: -0.01em; }
     .hx-panel-tag {
-      font-family: var(--f-mono); font-size: 10px;
-      letter-spacing: 0.16em; text-transform: uppercase;
-      color: var(--gold); margin-top: 4px;
+      font-family: var(--f-mono); font-size: 13px; font-weight: 600;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--gold); margin-top: 6px;
     }
     .hx-badge {
       display: inline-flex; align-items: center; gap: 9px;

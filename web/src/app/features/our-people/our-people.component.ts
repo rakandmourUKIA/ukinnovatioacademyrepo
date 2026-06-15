@@ -31,21 +31,20 @@ const DEFAULTS: Record<string, string> = {
   template: `
     <section class="page-intro">
       <div class="wrap">
-        <span class="eyebrow">{{ c('intro.eyebrow') }}</span>
-        <h1>
-          <span class="rich-inline" [innerHTML]="c('intro.titleLine1') | safeHtml"></span>
-          <span class="rich-inline" [innerHTML]="c('intro.titleLine2') | safeHtml"></span>
-        </h1>
-        <div class="rich-block" [innerHTML]="c('intro.lead') | safeHtml"></div>
-      </div>
-    </section>
-
-    <section id="team-intro" style="padding-top:0">
-      <div class="wrap">
-        <div class="team-block">
-          <span class="eyebrow" style="color:var(--gold)">{{ c('block.eyebrow') }}</span>
-          <h2 class="rich-inline" [innerHTML]="c('block.title') | safeHtml"></h2>
-          <div class="rich-block team-body" [innerHTML]="c('block.body') | safeHtml"></div>
+        <div class="intro-grid">
+          <div class="intro-copy">
+            <span class="eyebrow">{{ c('intro.eyebrow') }}</span>
+            <h1>
+              <span class="rich-inline" [innerHTML]="c('intro.titleLine1') | safeHtml"></span>
+              <span class="rich-inline" [innerHTML]="c('intro.titleLine2') | safeHtml"></span>
+            </h1>
+            <div class="rich-block" [innerHTML]="c('intro.lead') | safeHtml"></div>
+          </div>
+          <div class="team-block">
+            <span class="eyebrow" style="color:var(--gold)">{{ c('block.eyebrow') }}</span>
+            <h2 class="rich-inline" [innerHTML]="c('block.title') | safeHtml"></h2>
+            <div class="rich-block team-body" [innerHTML]="c('block.body') | safeHtml"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -111,29 +110,35 @@ const DEFAULTS: Record<string, string> = {
     <app-custom-sections [data]="c('_sections')" />
   `,
   styles: [`
-    .page-intro { padding: clamp(48px, 7vw, 104px) 0 clamp(28px, 4vw, 48px); }
-    .page-intro h1 { font-size: clamp(40px, 5vw, 72px); line-height: 1.04; letter-spacing: -0.03em; margin: 18px 0 18px; font-weight: 400; max-width: 22ch; }
-    .page-intro h1 em { font-style: italic; font-weight: 400; }
-    .page-intro .rich-block { color: var(--ink-2); max-width: 70ch; font-size: 17px; line-height: 1.6; }
+    .page-intro { padding: clamp(36px, 5vw, 72px) 0 clamp(20px, 3vw, 36px); }
+    .intro-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: clamp(28px, 4vw, 56px);
+      align-items: start;
+    }
+    @media (max-width: 900px) { .intro-grid { grid-template-columns: 1fr; gap: 24px; } }
+    .intro-copy h1 { font-size: clamp(40px, 5vw, 64px); line-height: 1.04; letter-spacing: -0.03em; margin: 18px 0 18px; font-weight: 700; max-width: 22ch; }
+    .intro-copy h1 em { font-style: italic; font-weight: 400; }
+    .intro-copy .rich-block { color: var(--ink-2); max-width: 60ch; font-size: 17px; line-height: 1.6; }
 
     .team-block {
       background: var(--bg-2);
       border: 1px solid var(--line-2);
       border-radius: 18px;
-      padding: clamp(32px, 4vw, 56px);
+      padding: clamp(28px, 3vw, 40px);
       display: grid;
-      gap: 16px;
-      max-width: 920px;
+      gap: 14px;
     }
     .team-block h2 {
       font-family: var(--f-display);
-      font-size: clamp(26px, 3vw, 38px);
-      line-height: 1.15;
+      font-size: clamp(22px, 2.5vw, 30px);
+      line-height: 1.2;
       letter-spacing: -0.02em;
-      font-weight: 500;
+      font-weight: 700;
       margin: 0;
     }
-    .team-body { color: var(--ink-2); font-size: 16px; line-height: 1.65; max-width: 64ch; }
+    .team-body { color: var(--ink-2); font-size: 15.5px; line-height: 1.6; }
 
     .people {
       display: grid;
@@ -196,8 +201,8 @@ const DEFAULTS: Record<string, string> = {
     }
     .bio {
       display: -webkit-box;
-      -webkit-line-clamp: 3;
-      line-clamp: 3;
+      -webkit-line-clamp: 5;
+      line-clamp: 5;
       -webkit-box-orient: vertical;
       overflow: hidden;
       transition: max-height 0.25s ease;
@@ -257,9 +262,9 @@ export class OurPeopleComponent implements OnInit {
     this.expandedId.update((current) => (current === id ? null : id));
   }
 
-  /** Don't render the toggle for genuinely short bios — they already fit in 3 lines. */
+  /** Don't render the toggle for genuinely short bios — they already fit in 5 lines. */
   needsToggle(bio: string | null | undefined): boolean {
-    return !!bio && bio.length > 180;
+    return !!bio && bio.length > 320;
   }
 
   initials(name: string): string {

@@ -38,8 +38,8 @@ html {
   --pad: clamp(20px, 4vw, 64px);
   --radius: 16px;
 
-  --f-display: "Fraunces", "Times New Roman", serif;
-  --f-body: "Inter Tight", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --f-display: "Inter", "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --f-body: "Inter", "Inter Tight", ui-sans-serif, system-ui, sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -72,11 +72,10 @@ img, svg { display: block; max-width: 100%; }
 
 h1, h2, h3, h4, h5 {
   font-family: var(--f-display);
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: -0.025em;
   margin: 0;
   text-wrap: balance;
-  font-variation-settings: "opsz" 144;
 }
 p { text-wrap: pretty; }
 
@@ -207,21 +206,21 @@ p { text-wrap: pretty; }
 }
 .brand-tag {
   font-family: var(--f-mono);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--gold-deep);
-  font-weight: 500;
+  font-weight: 600;
 }
 .nav-links {
-  display: flex; gap: 30px;
-  font-size: 14px; color: var(--ink-2);
-  font-weight: 500;
+  display: flex; gap: 32px;
+  font-size: 16px; color: var(--ink);
+  font-weight: 700;
 }
 .nav-links a:hover { color: var(--primary); }
 .nav-cta { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 
-@media (max-width: 1100px) { .nav-links { gap: 22px; font-size: 13px; } }
+@media (max-width: 1100px) { .nav-links { gap: 22px; font-size: 15px; } }
 @media (max-width: 980px) { .nav-links { display: none; } }
 @media (max-width: 640px) { .brand-tag { display: none; } .brand-mark-img { height: 38px; } }
 @media (max-width: 560px) { .nav-cta .btn-ghost { display: none; } }
@@ -254,14 +253,14 @@ p { text-wrap: pretty; }
 .btn-lg { height: 54px; padding: 0 28px; font-size: 15px; border-radius: 11px; }
 
 /* ───── SECTION ───── */
-section { padding: clamp(56px, 7vw, 96px) 0; }
+section { padding: clamp(36px, 4.5vw, 64px) 0; }
 section + section { padding-top: 0; }
 .section-head {
   display: grid;
   grid-template-columns: 1.2fr 0.8fr;
   gap: clamp(32px, 5vw, 80px);
   align-items: end;
-  margin-bottom: 56px;
+  margin-bottom: 36px;
 }
 @media (max-width: 800px) { .section-head { grid-template-columns: 1fr; } }
 .section-head h2 {
