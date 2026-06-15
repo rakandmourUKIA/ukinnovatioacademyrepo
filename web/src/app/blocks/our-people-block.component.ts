@@ -77,8 +77,9 @@ import { OurPeopleContent } from './block-types';
       margin: 12px 0 14px; max-width: 26ch;
     }
     .opb-accent { font-style: italic; color: var(--gold-deep); font-weight: 400; }
-    .opb-lead { color: var(--ink-2); font-size: 16.5px; line-height: 1.6; }
-    .opb-lead p { margin: 0 0 12px; }
+    .opb-lead { color: var(--ink-2); font-size: 14.5px; line-height: 1.6; }
+    .opb-lead p { margin: 0 0 10px; }
+    .opb-lead p:last-child { margin-bottom: 0; }
 
     /* Two-column header: title on the left, supporting lead text on the right —
        so the right half of the page isn't left empty above the team grid. */
@@ -95,8 +96,8 @@ import { OurPeopleContent } from './block-types';
       .opb-head .opb-lead {
         grid-column: 2; grid-row: 1 / 3;
         align-self: center;
-        max-width: 50ch;
-        font-size: clamp(17px, 1.5vw, 19px);
+        max-width: 56ch;
+        font-size: clamp(13px, 1.05vw, 15px);
       }
     }
 

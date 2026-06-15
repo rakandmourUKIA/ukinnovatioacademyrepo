@@ -53,7 +53,7 @@ import { HeroContent } from './block-types';
       margin: 14px 0 18px; max-width: 26ch; color: var(--ink);
     }
     .hb-accent { font-style: italic; color: var(--gold-deep); font-weight: 400; }
-    .hb-lead { color: var(--ink-2); font-size: clamp(16px, 1.4vw, 18px); line-height: 1.55; max-width: 56ch; margin-bottom: 28px; }
+    .hb-lead { color: var(--ink-2); font-size: clamp(13px, 1.05vw, 15px); line-height: 1.55; max-width: 56ch; margin-bottom: 24px; }
     .hb-actions { display: flex; flex-wrap: wrap; gap: 12px; }
     .hb-image {
       aspect-ratio: 16 / 9;
@@ -78,9 +78,9 @@ import { HeroContent } from './block-types';
       .hb-grid-single .hb-copy .hb-lead {
         grid-column: 2; grid-row: 1 / 3;
         align-self: center;
-        max-width: 48ch;
+        max-width: 56ch;
         margin: 0;
-        font-size: clamp(17px, 1.6vw, 20px);
+        font-size: clamp(13px, 1.05vw, 15px);
       }
       .hb-grid-single .hb-copy .hb-actions { grid-column: 1 / -1; grid-row: 3; margin-top: 14px; }
     }
