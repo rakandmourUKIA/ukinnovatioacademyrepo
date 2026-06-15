@@ -1200,6 +1200,18 @@ section + section { padding-top: 0; }
   color: rgba(255,255,255,0.78);
   margin: 18px 0 0; max-width: 44ch; font-size: 16px;
 }
+/* Quill-edited body text is wrapped in <div class="rich-block">, whose
+   global rule sets color: var(--ink-2) — that overrides the white inherited
+   from .cta-strip and renders the copy invisible against the dark navy
+   background. Force white inside the strip. */
+.cta-strip .rich-block {
+  color: rgba(255,255,255,0.85);
+  max-width: 50ch;
+  margin-top: 18px;
+  font-size: 16px;
+}
+.cta-strip .rich-block p { color: inherit; }
+.cta-strip .rich-block a { color: var(--gold); }
 .cta-form { display: flex; flex-direction: column; gap: 12px; position: relative; z-index: 1; }
 .cta-form input {
   height: 52px; border: 0; border-radius: 11px;

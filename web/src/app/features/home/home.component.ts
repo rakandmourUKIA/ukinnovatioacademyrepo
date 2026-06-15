@@ -197,9 +197,9 @@ const HOME_DEFAULTS: Record<string, string> = {
       font-family: var(--f-display);
       font-size: clamp(28px, 3.4vw, 44px);
       font-weight: 600; letter-spacing: -0.03em; line-height: 1;
-      color: var(--ink);
+      color: var(--gold-deep);
     }
-    .hx-stats .lbl { font-size: 12.5px; color: var(--ink-3); margin-top: 10px; }
+    .hx-stats .lbl { font-size: 12.5px; color: var(--gold-deep); margin-top: 10px; }
     @media (max-width: 720px) {
       .hx-stats { grid-template-columns: repeat(2, 1fr); gap: 24px 0; }
       .hx-stats > div:nth-child(2) { border-right: 0; }

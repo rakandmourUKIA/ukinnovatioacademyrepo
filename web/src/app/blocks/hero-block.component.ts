@@ -48,9 +48,9 @@ import { HeroContent } from './block-types';
     @media (max-width: 900px) { .hb-grid { grid-template-columns: 1fr; } }
     .hb-copy h1 {
       font-family: var(--f-display);
-      font-size: clamp(40px, 5.4vw, 72px);
-      line-height: 1.04; letter-spacing: -0.035em; font-weight: 700;
-      margin: 18px 0 22px; max-width: 18ch; color: var(--ink);
+      font-size: clamp(28px, 3.5vw, 40px);
+      line-height: 1.15; letter-spacing: -0.02em; font-weight: 700;
+      margin: 14px 0 18px; max-width: 26ch; color: var(--ink);
     }
     .hb-accent { font-style: italic; color: var(--gold-deep); font-weight: 400; }
     .hb-lead { color: var(--ink-2); font-size: clamp(16px, 1.4vw, 18px); line-height: 1.55; max-width: 56ch; margin-bottom: 28px; }

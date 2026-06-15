@@ -72,9 +72,9 @@ import { OurPeopleContent } from './block-types';
     .opb-head { margin-bottom: clamp(28px, 4vw, 48px); }
     .opb-head h2 {
       font-family: var(--f-display);
-      font-size: clamp(32px, 4vw, 56px);
-      line-height: 1.05; letter-spacing: -0.03em; font-weight: 700;
-      margin: 14px 0 14px; max-width: 22ch;
+      font-size: clamp(28px, 3.5vw, 40px);
+      line-height: 1.15; letter-spacing: -0.02em; font-weight: 700;
+      margin: 12px 0 14px; max-width: 26ch;
     }
     .opb-accent { font-style: italic; color: var(--gold-deep); font-weight: 400; }
     .opb-lead { color: var(--ink-2); font-size: 16.5px; line-height: 1.6; }
