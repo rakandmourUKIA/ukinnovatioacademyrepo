@@ -5,7 +5,7 @@ import { PageContentService } from '../../core/services/page-content.service';
 import { CustomSectionsComponent } from '../../shared/custom-sections.component';
 import { SafeHtmlPipe } from '../../shared/safe-html.pipe';
 
-const SCRIPT_SRC = 'https://mapmyvisitors.com/map.js?d=25T_6eujECXNImpcjfr-7NjiXqmCuyI8vLfHbhE526o&cl=ffffff&w=a';
+const SCRIPT_SRC = 'https://mapmyvisitors.com/map.js?d=Bbpo_GrIW1glL74OoRRIHWOlNTDJ0OUpqwyEYyLyQFw&cl=ffffff&w=a';
 const SCRIPT_ID = 'mapmyvisitors';
 
 const DEFAULTS: Record<string, string> = {

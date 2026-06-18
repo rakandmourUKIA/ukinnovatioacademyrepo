@@ -38,19 +38,32 @@
         {{ c('panel.badge') }}
       </div>
 
+      @if (c('panel.badge2')) {
+        <div class="hx-badge">
+          <span class="hx-badge-dot"></span>
+          {{ c('panel.badge2') }}
+        </div>
+      }
+
       <div class="hx-rows">
-        <div class="hx-row">
-          <span class="hx-row-k">{{ c('panel.row1Key') }}</span>
-          <span class="hx-row-v">{{ c('panel.row1Value') }}</span>
-        </div>
-        <div class="hx-row">
-          <span class="hx-row-k">{{ c('panel.row2Key') }}</span>
-          <span class="hx-row-v">{{ c('panel.row2Value') }}</span>
-        </div>
-        <div class="hx-row">
-          <span class="hx-row-k">{{ c('panel.row3Key') }}</span>
-          <span class="hx-row-v">{{ c('panel.row3Value') }}</span>
-        </div>
+        @if (c('panel.row1Key') || c('panel.row1Value')) {
+          <div class="hx-row">
+            <span class="hx-row-k">{{ c('panel.row1Key') }}</span>
+            <span class="hx-row-v">{{ c('panel.row1Value') }}</span>
+          </div>
+        }
+        @if (c('panel.row2Key') || c('panel.row2Value')) {
+          <div class="hx-row">
+            <span class="hx-row-k">{{ c('panel.row2Key') }}</span>
+            <span class="hx-row-v">{{ c('panel.row2Value') }}</span>
+          </div>
+        }
+        @if (c('panel.row3Key') || c('panel.row3Value')) {
+          <div class="hx-row">
+            <span class="hx-row-k">{{ c('panel.row3Key') }}</span>
+            <span class="hx-row-v">{{ c('panel.row3Value') }}</span>
+          </div>
+        }
       </div>
     </div>
   </div>

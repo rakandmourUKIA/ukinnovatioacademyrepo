@@ -20,10 +20,11 @@ const HOME_DEFAULTS: Record<string, string> = {
   'panel.name': 'UK Innovation Academy',
   'panel.tagline': 'Learn · Innovate · Lead',
   'panel.badge': 'Official Cisco Networking Academy Partner',
-  'panel.row1Key': 'Programmes',
-  'panel.row1Value': 'AI · Data · Cybersecurity · Transformation',
+  'panel.badge2': 'Member of The Continuing Professional Development (CPD) Certification Service (UK)',
+  'panel.row1Key': '',
+  'panel.row1Value': '',
   'panel.row2Key': 'Credentials',
-  'panel.row2Value': 'Jointly awarded Cisco + UKIA',
+  'panel.row2Value': 'Jointly awarded: Cisco & CPD',
   'panel.row3Key': 'Reach',
   'panel.row3Value': 'UK · Middle East · International',
 
@@ -162,13 +163,16 @@ const HOME_DEFAULTS: Record<string, string> = {
       background: color-mix(in oklab, var(--gold) 18%, transparent);
       border: 1px solid color-mix(in oklab, var(--gold) 45%, transparent);
       color: var(--gold);
-      font-size: 12px; font-weight: 500;
+      font-size: 12px; font-weight: 500; line-height: 1.35;
       padding: 9px 14px; border-radius: 999px;
-      margin-bottom: 22px;
+      margin-bottom: 10px;
     }
+    /* Last badge in the stack gets the full spacing before the rows below */
+    .hx-badge:last-of-type { margin-bottom: 22px; }
     .hx-badge-dot {
       width: 7px; height: 7px; border-radius: 50%; background: var(--gold);
       box-shadow: 0 0 0 4px color-mix(in oklab, var(--gold) 25%, transparent);
+      flex-shrink: 0;
     }
     .hx-rows { display: grid; gap: 1px; background: color-mix(in oklab, #fff 10%, transparent); border-radius: 12px; overflow: hidden; }
     .hx-row {

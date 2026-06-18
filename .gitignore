@@ -21,5 +21,12 @@ codex-npm-cache/
 .prod-people.json
 .import-prod-courses.py
 .import-prod-people.py
+.import-prod-page.py
 .ourpeople-page.json
+.prod-ourpeople.json
+.local-pages.json
+.local-home.json
+.local-home2.json
+.update-home-panel.py
 docker-compose.override.yml
+.claude/
