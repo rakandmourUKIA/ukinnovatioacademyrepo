@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PageContentService } from '../core/services/page-content.service';
+import { FooterColumn, NavigationService, isRouterPath } from '../core/services/navigation.service';
 
 const DEFAULTS: Record<string, string> = {
   'contact.location': 'Oxford, OX4 4GP, United Kingdom',
@@ -35,42 +36,29 @@ const DEFAULTS: Record<string, string> = {
               <li><a [href]="'https://' + c('contact.website')" target="_blank" rel="noopener">{{ c('contact.website') }}</a></li>
             </ul>
           </div>
-          <div class="footer-col">
-            <h5>Learn</h5>
-            <ul>
-              <li><a routerLink="/courses">All courses</a></li>
-              <li><a routerLink="/certificates">Certifications</a></li>
-              <li><a routerLink="/consultancy">Consultancy services</a></li>
-              <li><a routerLink="/sectors">Organisations we serve</a></li>
-            </ul>
-          </div>
-          <div class="footer-col">
-            <h5>Business</h5>
-            <ul>
-              <li><a routerLink="/services">For teams</a></li>
-              <li><a href="#">Bespoke training</a></li>
-              <li><a routerLink="/partner">Partner with us</a></li>
-              <li><a routerLink="/presence">Global presence</a></li>
-            </ul>
-          </div>
-          <div class="footer-col">
-            <h5>Company</h5>
-            <ul>
-              <li><a routerLink="/about">About</a></li>
-              <li><a routerLink="/our-people">Our People</a></li>
-              <li><a routerLink="/presence">Centres</a></li>
-              <li><a routerLink="/visitor-map">Visitor map</a></li>
-            </ul>
-          </div>
-          <div class="footer-col">
-            <h5>Support</h5>
-            <ul>
-              <li><a routerLink="/faq">FAQ</a></li>
-              <li><a routerLink="/contact">Contact</a></li>
-              <li><a href="#">Help centre</a></li>
-              <li><a href="#">Verify a certificate</a></li>
-            </ul>
-          </div>
+          @for (col of columns(); track col.heading) {
+            <div class="footer-col">
+              <h5>{{ col.heading }}</h5>
+              <ul>
+                @for (l of col.links; track l.id) {
+                  <li>
+                    @if (isRouter(l.path)) {
+                      <a
+                        [routerLink]="l.path"
+                        [attr.target]="l.opensInNewTab ? '_blank' : null"
+                      >{{ l.label }}</a>
+                    } @else {
+                      <a
+                        [href]="l.path"
+                        [attr.target]="l.opensInNewTab ? '_blank' : null"
+                        rel="noopener"
+                      >{{ l.label }}</a>
+                    }
+                  </li>
+                }
+              </ul>
+            </div>
+          }
         </div>
         <div class="footer-bot">
           <span>{{ c('bottom.copyright') }}</span>
@@ -99,8 +87,18 @@ const DEFAULTS: Record<string, string> = {
 })
 export class SiteFooterComponent implements OnInit {
   private pages = inject(PageContentService);
+  private navigation = inject(NavigationService);
   private content = signal<Record<string, string>>({});
+
+  /** CMS-managed link columns; the service falls back to the original links. */
+  columns = signal<FooterColumn[]>([]);
+  isRouter = isRouterPath;
+
   c(key: string): string { return this.content()[key] ?? DEFAULTS[key] ?? ''; }
   telHref(): string { return (this.c('contact.phone') || '').replace(/[^+\d]/g, ''); }
-  ngOnInit() { this.pages.get('footer').subscribe((c) => this.content.set(c)); }
+
+  ngOnInit() {
+    this.pages.get('footer').subscribe((c) => this.content.set(c));
+    this.navigation.footerColumns().subscribe((cols) => this.columns.set(cols));
+  }
 }

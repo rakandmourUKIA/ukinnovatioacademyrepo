@@ -40,6 +40,8 @@ public sealed class DatabaseSeeder(
                 new TickerItem { Text = "Jointly recognised Cisco + UKIA certifications", SortOrder = 5 });
         }
 
+        await SeedNavItemsAsync(cancellationToken);
+
         if (!await dbContext.Courses.AnyAsync(cancellationToken))
         {
             dbContext.Courses.AddRange(
@@ -128,6 +130,67 @@ public sealed class DatabaseSeeder(
 
         await SeedStandardContentPagesAsync(cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Seeds the header nav and footer link columns with exactly what used to be
+    /// hard-coded in the Angular header/footer, so switching the site over to
+    /// database-driven menus is a no-op visually. Runs once — if the admin has
+    /// already created any nav item, this leaves the menus alone.
+    /// </summary>
+    private async Task SeedNavItemsAsync(CancellationToken cancellationToken)
+    {
+        if (await dbContext.NavItems.AnyAsync(cancellationToken)) return;
+
+        var seeds = new (string Label, string Path, string Location, string? Group)[]
+        {
+            // Header — mirrors the former MENU_LINKS constant.
+            ("Courses", "/courses", "header", null),
+            ("Certificates", "/certificates", "header", null),
+            ("About", "/about", "header", null),
+            ("Our People", "/our-people", "header", null),
+            ("Contact", "/contact", "header", null),
+
+            // Footer columns — mirrors the former hard-coded markup.
+            ("All courses", "/courses", "footer", "Learn"),
+            ("Certifications", "/certificates", "footer", "Learn"),
+            ("Consultancy services", "/consultancy", "footer", "Learn"),
+            ("Organisations we serve", "/sectors", "footer", "Learn"),
+
+            ("For teams", "/services", "footer", "Business"),
+            ("Bespoke training", "#", "footer", "Business"),
+            ("Partner with us", "/partner", "footer", "Business"),
+            ("Global presence", "/presence", "footer", "Business"),
+
+            ("About", "/about", "footer", "Company"),
+            ("Our People", "/our-people", "footer", "Company"),
+            ("Centres", "/presence", "footer", "Company"),
+            ("Visitor map", "/visitor-map", "footer", "Company"),
+
+            ("FAQ", "/faq", "footer", "Support"),
+            ("Contact", "/contact", "footer", "Support"),
+            ("Help centre", "#", "footer", "Support"),
+            ("Verify a certificate", "#", "footer", "Support"),
+        };
+
+        var headerOrder = 0;
+        var footerOrder = 0;
+
+        foreach (var seed in seeds)
+        {
+            dbContext.NavItems.Add(new NavItem
+            {
+                Label = seed.Label,
+                Path = seed.Path,
+                Location = seed.Location,
+                Group = seed.Group,
+                SortOrder = seed.Location == "header" ? ++headerOrder : ++footerOrder,
+                IsVisible = true,
+                OpensInNewTab = false,
+            });
+        }
+
+        logger.LogInformation("Seeded {Count} default navigation items.", seeds.Length);
     }
 
     /// <summary>
@@ -684,6 +747,20 @@ public sealed class DatabaseSeeder(
                 "CreatedAtUtc" timestamp with time zone NOT NULL,
                 "UpdatedAtUtc" timestamp with time zone NULL
             );
+            CREATE TABLE IF NOT EXISTS nav_items (
+                "Id" uuid NOT NULL PRIMARY KEY,
+                "Label" character varying(80) NOT NULL,
+                "Path" character varying(300) NOT NULL,
+                "Location" character varying(20) NOT NULL DEFAULT 'header',
+                "Group" character varying(80) NULL,
+                "SortOrder" integer NOT NULL DEFAULT 0,
+                "IsVisible" boolean NOT NULL DEFAULT true,
+                "OpensInNewTab" boolean NOT NULL DEFAULT false,
+                "CreatedAtUtc" timestamp with time zone NOT NULL,
+                "UpdatedAtUtc" timestamp with time zone NULL
+            );
+            CREATE INDEX IF NOT EXISTS "IX_nav_items_Location_SortOrder" ON nav_items ("Location", "SortOrder");
+
             CREATE INDEX IF NOT EXISTS "IX_enrollments_CustomerId" ON enrollments ("CustomerId");
             CREATE INDEX IF NOT EXISTS "IX_enrollments_CourseId" ON enrollments ("CourseId");
             CREATE UNIQUE INDEX IF NOT EXISTS "IX_enrollments_CustomerId_CourseId"
