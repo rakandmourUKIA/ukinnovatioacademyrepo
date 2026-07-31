@@ -153,6 +153,7 @@ export class AdminShellComponent {
     { path: '/admin/people', label: 'Our People', icon: 'groups' },
     { path: '/admin/pages', label: 'Pages (legacy)', icon: 'web' },
     { path: '/admin/content-pages', label: 'Site pages', icon: 'auto_stories' },
+    { path: '/admin/navigation', label: 'Menus', icon: 'menu' },
     { path: '/admin/ticker', label: 'Top strip', icon: 'campaign' },
     { path: '/admin/submissions', label: 'Contact form', icon: 'mail' },
     { path: '/admin/help', label: 'Help & Learn', icon: 'help_outline' },

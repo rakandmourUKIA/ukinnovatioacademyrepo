@@ -7,11 +7,15 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { ContentPagesService, ContentPageSummary } from '../../core/services/content-pages.service';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
 import { TemplatePickerDialogComponent, TemplatePickerResult } from './template-picker-dialog.component';
 import { parseBlocks, serializeBlocks, newBlockId } from '../../blocks/block-types';
+import { AdminNavItem, AdminNavService, NavItemInput } from '../navigation/admin-nav.service';
+import { NavFormDialogComponent } from '../navigation/nav-form-dialog.component';
+import { publicPathForSlug } from '../navigation/destinations';
 
 @Component({
   selector: 'app-content-pages-list',
@@ -25,6 +29,7 @@ import { parseBlocks, serializeBlocks, newBlockId } from '../../blocks/block-typ
     MatIconModule,
     MatProgressBarModule,
     MatSnackBarModule,
+    MatTooltipModule,
   ],
   template: `
     <header class="page-head">
@@ -83,6 +88,9 @@ import { parseBlocks, serializeBlocks, newBlockId } from '../../blocks/block-typ
               <a mat-icon-button [routerLink]="['/admin/content-pages', row.id]" aria-label="Edit" matTooltip="Edit">
                 <mat-icon>edit</mat-icon>
               </a>
+              <button mat-icon-button (click)="addToMenu(row)" aria-label="Add to menu" matTooltip="Add to a menu">
+                <mat-icon>playlist_add</mat-icon>
+              </button>
               <button mat-icon-button (click)="clonePage(row)" aria-label="Duplicate" matTooltip="Duplicate">
                 <mat-icon>content_copy</mat-icon>
               </button>
@@ -116,11 +124,12 @@ import { parseBlocks, serializeBlocks, newBlockId } from '../../blocks/block-typ
     }
     .pill-pub { background: color-mix(in oklab, var(--gold) 22%, white); color: var(--gold-deep); }
     .muted { color: var(--ink-3); font-size: 12.5px; font-family: var(--f-mono); }
-    .actions-col { width: 190px; text-align: right; }
+    .actions-col { width: 232px; text-align: right; }
   `],
 })
 export class ContentPagesListComponent implements OnInit {
   private api = inject(ContentPagesService);
+  private nav = inject(AdminNavService);
   private dialog = inject(MatDialog);
   private snack = inject(MatSnackBar);
   private router = inject(Router);
@@ -167,6 +176,50 @@ export class ContentPagesListComponent implements OnInit {
           this.creating.set(false);
           this.snack.open('Failed: ' + (err?.error?.message || err.message), 'Dismiss', { duration: 5000 });
         },
+      });
+    });
+  }
+
+  /** Put this page in the header or footer menu without leaving the list. */
+  addToMenu(row: ContentPageSummary) {
+    // Existing footer column headings make the dialog's column field usable;
+    // if the lookup fails we still open the dialog, just without the hint.
+    this.nav.list().subscribe({
+      next: (items) => this.openMenuDialog(row, items),
+      error: () => this.openMenuDialog(row, []),
+    });
+  }
+
+  private openMenuDialog(row: ContentPageSummary, existing: AdminNavItem[]) {
+    const groups: string[] = [];
+    for (const item of existing) {
+      const group = (item.group ?? '').trim();
+      if (item.location === 'footer' && group && !groups.includes(group)) groups.push(group);
+    }
+
+    const ref = this.dialog.open(NavFormDialogComponent, {
+      data: {
+        item: null,
+        defaultLocation: 'header' as const,
+        groups,
+        destinations: [],
+        prefill: { label: row.title, path: publicPathForSlug(row.slug) },
+      },
+      width: '660px',
+      maxWidth: '96vw',
+    });
+
+    ref.afterClosed().subscribe((value: NavItemInput | undefined) => {
+      if (!value) return;
+      this.nav.create(value).subscribe({
+        next: (created) => {
+          const message = row.status === 'published'
+            ? `Added to the ${created.location} menu`
+            : `Added to the ${created.location} menu — publish the page so visitors can open it`;
+          this.snack.open(message, 'View menus', { duration: 6000 })
+            .onAction().subscribe(() => this.router.navigate(['/admin/navigation']));
+        },
+        error: (err) => this.snack.open('Failed: ' + (err?.error?.message || err.message), 'Dismiss', { duration: 5000 }),
       });
     });
   }

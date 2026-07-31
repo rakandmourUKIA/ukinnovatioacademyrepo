@@ -79,14 +79,8 @@ export const TICKER_ITEMS = [
   '£50 off first course',
 ];
 
-export interface MenuLink { label: string; path: string; }
-export const MENU_LINKS: MenuLink[] = [
-  { label: 'Courses', path: '/courses' },
-  { label: 'Certificates', path: '/certificates' },
-  { label: 'About', path: '/about' },
-  { label: 'Our People', path: '/our-people' },
-  { label: 'Contact', path: '/contact' },
-];
+// The header menu now comes from the CMS — see core/services/navigation.service.ts,
+// which also holds the fallback links used when the API is unreachable.
 
 // One cohort badge per course (rendered on course-card thumbs)
 export const COHORTS: string[] = COURSES.map((c) => c.cohort);

@@ -16,5 +16,6 @@ public interface IApplicationDbContext
     DbSet<ContentPage> ContentPages { get; }
     DbSet<Customer> Customers { get; }
     DbSet<Enrollment> Enrollments { get; }
+    DbSet<NavItem> NavItems { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
-import { MENU_LINKS } from '../features/home/data';
+import { NavLink, NavigationService, isRouterPath } from '../core/services/navigation.service';
 import { CatalogService } from '../core/services/catalog.service';
 import { CustomerAuthService } from '../core/customer-auth/customer-auth.service';
 
@@ -44,11 +44,21 @@ const DEFAULT_TICKER = [
           </span>
         </a>
         <div class="nav-links">
-          <a
-            *ngFor="let l of menuLinks"
-            [routerLink]="l.path"
-            routerLinkActive="active"
-          >{{ l.label }}</a>
+          @for (l of menuLinks(); track l.id) {
+            @if (isRouter(l.path)) {
+              <a
+                [routerLink]="l.path"
+                routerLinkActive="active"
+                [attr.target]="l.opensInNewTab ? '_blank' : null"
+              >{{ l.label }}</a>
+            } @else {
+              <a
+                [href]="l.path"
+                [attr.target]="l.opensInNewTab ? '_blank' : null"
+                rel="noopener"
+              >{{ l.label }}</a>
+            }
+          }
         </div>
         <div class="nav-cta">
           @if (auth.isAuthenticated()) {
@@ -91,12 +101,22 @@ const DEFAULT_TICKER = [
       [attr.aria-hidden]="!mobileOpen()"
     >
       <nav class="mobile-nav">
-        @for (l of menuLinks; track l.path) {
-          <a
-            [routerLink]="l.path"
-            routerLinkActive="active"
-            (click)="closeMobile()"
-          >{{ l.label }}</a>
+        @for (l of menuLinks(); track l.id) {
+          @if (isRouter(l.path)) {
+            <a
+              [routerLink]="l.path"
+              routerLinkActive="active"
+              [attr.target]="l.opensInNewTab ? '_blank' : null"
+              (click)="closeMobile()"
+            >{{ l.label }}</a>
+          } @else {
+            <a
+              [href]="l.path"
+              [attr.target]="l.opensInNewTab ? '_blank' : null"
+              rel="noopener"
+              (click)="closeMobile()"
+            >{{ l.label }}</a>
+          }
         }
       </nav>
       <div class="mobile-cta">
@@ -215,9 +235,13 @@ const DEFAULT_TICKER = [
 })
 export class SiteHeaderComponent implements OnInit, OnDestroy {
   private catalog = inject(CatalogService);
+  private navigation = inject(NavigationService);
   private router = inject(Router);
   auth = inject(CustomerAuthService);
-  menuLinks = MENU_LINKS;
+
+  /** CMS-managed header menu; the service falls back to the original links. */
+  menuLinks = signal<NavLink[]>([]);
+  isRouter = isRouterPath;
 
   mobileOpen = signal(false);
 
@@ -253,6 +277,8 @@ export class SiteHeaderComponent implements OnInit, OnDestroy {
     this.routerSub = this.router.events
       .pipe(filter((e) => e instanceof NavigationEnd))
       .subscribe(() => this.closeMobile());
+
+    this.navigation.header().subscribe((links) => this.menuLinks.set(links));
 
     this.catalog.ticker().subscribe({
       next: (rows) => {

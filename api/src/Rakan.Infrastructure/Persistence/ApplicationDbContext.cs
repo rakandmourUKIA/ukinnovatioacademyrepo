@@ -19,6 +19,7 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<ContentPage> ContentPages => Set<ContentPage>();
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<Enrollment> Enrollments => Set<Enrollment>();
+    public DbSet<NavItem> NavItems => Set<NavItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
