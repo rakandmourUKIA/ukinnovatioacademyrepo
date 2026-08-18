@@ -28,5 +28,8 @@ codex-npm-cache/
 .local-home.json
 .local-home2.json
 .update-home-panel.py
+.prod-home.json
+.update-prod-home-panel.py
+local-backups/
 docker-compose.override.yml
 .claude/
