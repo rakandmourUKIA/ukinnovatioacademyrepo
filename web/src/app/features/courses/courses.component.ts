@@ -105,10 +105,10 @@ import { CatalogService, CourseCard, ApiCategory } from '../../core/services/cat
     </section>
   `,
   styles: [`
-    .page-intro { padding: clamp(40px, 6vw, 88px) 0 clamp(24px, 3vw, 40px); }
-    .page-intro h1 { font-size: clamp(40px, 5vw, 72px); line-height: 1.04; letter-spacing: -0.03em; margin: 18px 0 18px; font-weight: 400; max-width: 16ch; }
+    .page-intro { padding: 40px 0 24px; }
+    .page-intro h1 { font-size: clamp(40px, 5vw, 72px); line-height: 1.04; letter-spacing: -0.03em; margin: 18px 0 18px; font-weight: 400; max-width: none; }
     .page-intro h1 em { font-style: italic; color: var(--gold-deep); font-weight: 400; }
-    .page-intro p { color: var(--ink-2); max-width: 60ch; font-size: 17px; margin: 0; }
+    .page-intro p { color: var(--ink-2); max-width: none; font-size: 17px; margin: 0; }
 
     .catalogue { display: grid; grid-template-columns: 264px 1fr; gap: clamp(28px, 4vw, 56px); align-items: start; }
     @media (max-width: 900px) { .catalogue { grid-template-columns: 1fr; } }
