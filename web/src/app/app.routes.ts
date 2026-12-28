@@ -71,6 +71,10 @@ export const routes: Routes = [
     data: { fixedSlug: 'contact' },
   },
   {
+    path: 'sitemap',
+    loadComponent: () => import('./features/sitemap/sitemap.component').then((m) => m.SitemapComponent),
+  },
+  {
     path: 'p/:slug',
     loadComponent: () => import('./features/content-page/content-page.component').then((m) => m.ContentPageComponent),
   },

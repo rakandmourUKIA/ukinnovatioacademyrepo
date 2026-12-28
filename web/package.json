@@ -5,8 +5,9 @@
   "scripts": {
     "start": "ng serve --host 0.0.0.0",
     "build": "ng build --configuration production",
-    "test": "npm run test:admin",
-    "test:admin": "node tests/run-admin-tests.mjs"
+    "test": "npm run test:admin && npm run test:sitemap",
+    "test:admin": "node tests/run-admin-tests.mjs",
+    "test:sitemap": "node tests/run-admin-tests.mjs sitemap.test.ts"
   },
   "dependencies": {
     "@angular/animations": "^19.2.0",

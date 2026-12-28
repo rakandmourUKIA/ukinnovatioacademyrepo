@@ -530,6 +530,18 @@ npm test                                    # Admin save, loading and navigation
 
 ---
 
+### Sitemaps
+
+The footer links to `/sitemap`, a browsable directory of public site pages and
+courses. `/sitemap.xml` is generated from the same data; `/robots.txt` advertises
+it. Published CMS pages and courses update automatically without rebuilding.
+Draft pages, admin routes and customer account routes are excluded. Sitemap
+requests are read-only and do not modify the database.
+
+The API setting `Site__BaseUrl` optionally overrides the canonical origin used
+in XML and robots responses (default: `https://ukinnovationacademy.co.uk`). Use
+an HTTP(S) origin only, with no path, credentials, query or fragment.
+
 ## 6. Deployment (Railway)
 
 ### 6.1 Topology

@@ -62,16 +62,18 @@ const DEFAULTS: Record<string, string> = {
         </div>
         <div class="footer-bot">
           <span>{{ c('bottom.copyright') }}</span>
-          <div style="display:flex;gap:18px">
+          <nav class="footer-legal" aria-label="Footer links">
+            <a routerLink="/sitemap">Sitemap</a>
             <a href="#">Privacy</a>
             <a href="#">Terms</a>
             <a href="#">Cookies</a>
-          </div>
+          </nav>
         </div>
       </div>
     </footer>
   `,
   styles: [`
+    .footer-legal { display: flex; flex-wrap: wrap; gap: 12px 18px; }
     .footer-contact {
       list-style: none; padding: 0; margin: 18px 0 0;
       display: grid; gap: 8px;
