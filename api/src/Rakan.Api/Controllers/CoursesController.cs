@@ -139,6 +139,7 @@ public sealed class CoursesController(IApplicationDbContext dbContext) : Control
         if ((tagline ?? string.Empty).Length > 320) return "Tagline must be 320 characters or fewer.";
         if (string.IsNullOrWhiteSpace(summary)) return "Description is required.";
         if (price < 0) return "Price cannot be negative.";
+        if (price > 99999999.99m) return "Price cannot exceed 99,999,999.99.";
         if (durationHours < 0) return "Duration cannot be negative.";
         return null;
     }

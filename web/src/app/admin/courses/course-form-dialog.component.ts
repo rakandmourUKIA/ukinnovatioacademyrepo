@@ -12,9 +12,12 @@ import { QuillModule } from 'ngx-quill';
 
 import { AdminCourse, CourseInput } from './admin-courses.service';
 import { AdminCategoriesService, AdminCategory } from '../categories/admin-categories.service';
+import { Observable } from 'rxjs';
+import { AdminDialogSave, AdminSaveErrorComponent } from '../shared/admin-dialog-save';
 
 export interface CourseDialogData {
   course: AdminCourse | null;
+  save: (value: CourseInput) => Observable<unknown>;
 }
 
 const MAX_WIDTH = 1200;
@@ -34,20 +37,24 @@ const MAX_INPUT_BYTES = 10 * 1024 * 1024; // 10MB raw upload limit
     MatSelectModule,
     MatIconModule,
     QuillModule,
+    AdminSaveErrorComponent,
   ],
   template: `
     <h2 mat-dialog-title>{{ data.course ? 'Edit course' : 'New course' }}</h2>
     <form [formGroup]="form" (ngSubmit)="save()">
       <mat-dialog-content>
+        <app-admin-save-error [message]="submission.error()" />
         <div class="grid">
           <mat-form-field appearance="outline" class="full">
             <mat-label>Title</mat-label>
-            <input matInput formControlName="title" required />
+            <input matInput formControlName="title" required maxlength="160" />
+            <mat-error>Enter a title of up to 160 characters.</mat-error>
           </mat-form-field>
 
           <mat-form-field appearance="outline" class="half">
             <mat-label>Slug</mat-label>
-            <input matInput formControlName="slug" (blur)="onSlugBlur()" required />
+            <input matInput formControlName="slug" (blur)="onSlugBlur()" required maxlength="180" />
+            <mat-error>Enter a slug of up to 180 characters.</mat-error>
             <mat-hint>URL-friendly, e.g. applied-gen-ai. Auto-filled from the title.</mat-hint>
           </mat-form-field>
 
@@ -125,9 +132,9 @@ const MAX_INPUT_BYTES = 10 * 1024 * 1024; // 10MB raw upload limit
         </div>
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" (click)="dialogRef.close()">Cancel</button>
-        <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || processing()">
-          {{ data.course ? 'Save changes' : 'Create' }}
+        <button mat-button type="button" (click)="dialogRef.close()" [disabled]="submission.saving()">Cancel</button>
+        <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || processing() || submission.saving()">
+          {{ submission.saving() ? 'Saving...' : (data.course ? 'Save changes' : 'Create') }}
         </button>
       </mat-dialog-actions>
     </form>
@@ -179,6 +186,7 @@ const MAX_INPUT_BYTES = 10 * 1024 * 1024; // 10MB raw upload limit
 })
 export class CourseFormDialogComponent implements OnInit {
   form;
+  submission: AdminDialogSave<CourseInput>;
   readonly MAX_WIDTH = MAX_WIDTH;
 
   private categoriesApi = inject(AdminCategoriesService);
@@ -193,15 +201,16 @@ export class CourseFormDialogComponent implements OnInit {
     public dialogRef: MatDialogRef<CourseFormDialogComponent, CourseInput | undefined>,
     private fb: FormBuilder,
   ) {
+    this.submission = new AdminDialogSave(dialogRef);
     const c = data.course;
     this.form = this.fb.nonNullable.group({
-      title: [c?.title ?? '', [Validators.required, Validators.maxLength(220)]],
-      slug: [c?.slug ?? '', [Validators.required, Validators.maxLength(220)]],
+      title: [c?.title ?? '', [Validators.required, Validators.maxLength(160)]],
+      slug: [c?.slug ?? '', [Validators.required, Validators.maxLength(180)]],
       tagline: [c?.tagline ?? '', [Validators.maxLength(320)]],
       summary: [c?.summary ?? '', [Validators.required]],
       category: [c?.category ?? '', [Validators.required, Validators.maxLength(120)]],
-      price: [c?.price ?? 0, [Validators.required, Validators.min(0)]],
-      durationHours: [c?.durationHours ?? 0, [Validators.required, Validators.min(0)]],
+      price: [c?.price ?? 0, [Validators.required, Validators.min(0), Validators.max(99999999.99)]],
+      durationHours: [c?.durationHours ?? 0, [Validators.required, Validators.min(0), Validators.pattern(/^\d+$/)]],
       isFeatured: [c?.isFeatured ?? false],
       showPrice: [c?.showPrice ?? true],
     });
@@ -230,6 +239,7 @@ export class CourseFormDialogComponent implements OnInit {
   }
 
   async onFile(ev: Event) {
+    if (this.submission.saving()) return;
     const file = (ev.target as HTMLInputElement).files?.[0];
     (ev.target as HTMLInputElement).value = '';
     if (!file) return;
@@ -255,18 +265,19 @@ export class CourseFormDialogComponent implements OnInit {
   }
 
   clearImage() {
+    if (this.submission.saving()) return;
     this.imageUrl.set(null);
   }
 
   save() {
-    if (this.form.invalid) return;
+    if (this.form.invalid || this.processing() || this.submission.saving()) return;
     const raw = this.form.getRawValue();
-    this.dialogRef.close({
+    this.submission.run({
       ...raw,
       price: Number(raw.price),
       durationHours: Number(raw.durationHours),
       imageUrl: this.imageUrl(),
-    });
+    }, this.data.save, this.form);
   }
 }
 

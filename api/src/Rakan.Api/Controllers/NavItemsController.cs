@@ -70,7 +70,7 @@ public sealed class NavItemsController(IApplicationDbContext dbContext) : Contro
         var path = NormalizePath(request.Path);
         var location = NormalizeLocation(request.Location);
 
-        var error = Validate(label, path);
+        var error = Validate(label, path, request.Group, request.SortOrder);
         if (error is not null) return BadRequest(new { message = error });
 
         // No sort order supplied — drop it at the end of its location.
@@ -104,7 +104,7 @@ public sealed class NavItemsController(IApplicationDbContext dbContext) : Contro
         var path = NormalizePath(request.Path);
         var location = NormalizeLocation(request.Location);
 
-        var error = Validate(label, path);
+        var error = Validate(label, path, request.Group, request.SortOrder);
         if (error is not null) return BadRequest(new { message = error });
 
         item.Label = label;
@@ -166,12 +166,14 @@ public sealed class NavItemsController(IApplicationDbContext dbContext) : Contro
     private static NavItemDto ToDto(NavItem item) =>
         new(item.Id, item.Label, item.Path, item.Location, item.Group, item.SortOrder, item.IsVisible, item.OpensInNewTab);
 
-    private static string? Validate(string label, string path)
+    private static string? Validate(string label, string path, string? group, int? sortOrder)
     {
         if (string.IsNullOrWhiteSpace(label)) return "Menu label is required.";
         if (label.Length > 80) return "Menu label must be 80 characters or fewer.";
         if (string.IsNullOrWhiteSpace(path)) return "Link target is required.";
         if (path.Length > 300) return "Link target must be 300 characters or fewer.";
+        if ((group?.Length ?? 0) > 80) return "Footer column must be 80 characters or fewer.";
+        if (sortOrder < 0) return "Sort order cannot be negative.";
         return null;
     }
 

@@ -8,9 +8,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { AdminPerson, PersonInput } from './admin-people.service';
+import { Observable } from 'rxjs';
+import { AdminDialogSave, AdminSaveErrorComponent } from '../shared/admin-dialog-save';
 
 export interface PersonDialogData {
   person: AdminPerson | null;
+  save: (value: PersonInput) => Observable<unknown>;
 }
 
 const MAX_WIDTH = 800;
@@ -27,11 +30,13 @@ const MAX_INPUT_BYTES = 10 * 1024 * 1024;
     MatInputModule,
     MatButtonModule,
     MatIconModule,
+    AdminSaveErrorComponent,
   ],
   template: `
     <h2 mat-dialog-title>{{ data.person ? 'Edit team member' : 'New team member' }}</h2>
     <form [formGroup]="form" (ngSubmit)="save()">
       <mat-dialog-content>
+        <app-admin-save-error [message]="submission.error()" />
         <div class="grid">
           <mat-form-field appearance="outline" class="full">
             <mat-label>Name</mat-label>
@@ -84,9 +89,9 @@ const MAX_INPUT_BYTES = 10 * 1024 * 1024;
         </div>
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" (click)="dialogRef.close()">Cancel</button>
-        <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || processing()">
-          {{ data.person ? 'Save changes' : 'Create' }}
+        <button mat-button type="button" (click)="dialogRef.close()" [disabled]="submission.saving()">Cancel</button>
+        <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || processing() || submission.saving()">
+          {{ submission.saving() ? 'Saving...' : (data.person ? 'Save changes' : 'Create') }}
         </button>
       </mat-dialog-actions>
     </form>
@@ -121,6 +126,7 @@ const MAX_INPUT_BYTES = 10 * 1024 * 1024;
 })
 export class PersonFormDialogComponent {
   form;
+  submission: AdminDialogSave<PersonInput>;
   readonly MAX_WIDTH = MAX_WIDTH;
 
   private snack = inject(MatSnackBar);
@@ -133,6 +139,7 @@ export class PersonFormDialogComponent {
     public dialogRef: MatDialogRef<PersonFormDialogComponent, PersonInput | undefined>,
     private fb: FormBuilder,
   ) {
+    this.submission = new AdminDialogSave(dialogRef);
     const p = data.person;
     this.form = this.fb.nonNullable.group({
       name: [p?.name ?? '', [Validators.required, Validators.maxLength(160)]],
@@ -144,6 +151,7 @@ export class PersonFormDialogComponent {
   }
 
   async onFile(ev: Event) {
+    if (this.submission.saving()) return;
     const file = (ev.target as HTMLInputElement).files?.[0];
     (ev.target as HTMLInputElement).value = '';
     if (!file) return;
@@ -169,17 +177,18 @@ export class PersonFormDialogComponent {
   }
 
   clearImage() {
+    if (this.submission.saving()) return;
     this.imageUrl.set(null);
   }
 
   save() {
-    if (this.form.invalid) return;
+    if (this.form.invalid || this.processing() || this.submission.saving()) return;
     const raw = this.form.getRawValue();
-    this.dialogRef.close({
+    this.submission.run({
       ...raw,
       sortOrder: Number(raw.sortOrder),
       imageUrl: this.imageUrl(),
-    });
+    }, this.data.save, this.form);
   }
 }
 

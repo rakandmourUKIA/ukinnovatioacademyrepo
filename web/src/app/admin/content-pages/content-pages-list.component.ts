@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { MatTableModule } from '@angular/material/table';
@@ -12,10 +12,13 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { ContentPagesService, ContentPageSummary } from '../../core/services/content-pages.service';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
 import { TemplatePickerDialogComponent, TemplatePickerResult } from './template-picker-dialog.component';
-import { parseBlocks, serializeBlocks, newBlockId } from '../../blocks/block-types';
+import { serializeBlocks, newBlockId } from '../../blocks/block-types';
 import { AdminNavItem, AdminNavService, NavItemInput } from '../navigation/admin-nav.service';
 import { NavFormDialogComponent } from '../navigation/nav-form-dialog.component';
-import { publicPathForSlug } from '../navigation/destinations';
+import { FIXED_ROUTE_SLUGS, publicPathForSlug } from '../navigation/destinations';
+import { AdminSearchComponent } from '../shared/admin-search.component';
+import { finalize, map } from 'rxjs';
+import { parseEditablePageBlocks } from '../shared/parse-editable-page-blocks';
 
 @Component({
   selector: 'app-content-pages-list',
@@ -30,6 +33,7 @@ import { publicPathForSlug } from '../navigation/destinations';
     MatProgressBarModule,
     MatSnackBarModule,
     MatTooltipModule,
+    AdminSearchComponent,
   ],
   template: `
     <header class="page-head">
@@ -53,14 +57,15 @@ import { publicPathForSlug } from '../navigation/destinations';
         <p>No pages yet. Click <b>New page</b> to build the first one.</p>
       </div>
     } @else if (pages().length) {
+      <app-admin-search label="Search pages" [query]="query()" (queryChange)="query.set($event)" [count]="filtered().length" [total]="pages().length" />
       <div class="card">
-        <table mat-table [dataSource]="pages()">
+        <table mat-table [dataSource]="filtered()">
           <ng-container matColumnDef="title">
             <th mat-header-cell *matHeaderCellDef>Title</th>
             <td mat-cell *matCellDef="let row">
               <div class="title-cell">
                 <span class="title">{{ row.title }}</span>
-                <span class="slug">/p/{{ row.slug }}</span>
+                <span class="slug">{{ publicPath(row.slug) }}</span>
               </div>
             </td>
           </ng-container>
@@ -82,19 +87,19 @@ import { publicPathForSlug } from '../navigation/destinations';
           <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef class="actions-col"></th>
             <td mat-cell *matCellDef="let row" class="actions-col">
-              <a mat-icon-button [href]="'/p/' + row.slug" target="_blank" rel="noopener" matTooltip="View public page">
-                <mat-icon>open_in_new</mat-icon>
-              </a>
+              @if (row.status === 'published') {
+                <a mat-icon-button [href]="publicPath(row.slug)" target="_blank" rel="noopener" matTooltip="View published page" aria-label="View published page"><mat-icon>open_in_new</mat-icon></a>
+              }
               <a mat-icon-button [routerLink]="['/admin/content-pages', row.id]" aria-label="Edit" matTooltip="Edit">
                 <mat-icon>edit</mat-icon>
               </a>
-              <button mat-icon-button (click)="addToMenu(row)" aria-label="Add to menu" matTooltip="Add to a menu">
+              <button mat-icon-button (click)="addToMenu(row)" [disabled]="row.status !== 'published'" aria-label="Add published page to menu" matTooltip="Add published page to a menu">
                 <mat-icon>playlist_add</mat-icon>
               </button>
-              <button mat-icon-button (click)="clonePage(row)" aria-label="Duplicate" matTooltip="Duplicate">
+              <button mat-icon-button (click)="clonePage(row)" [disabled]="cloning()" aria-label="Duplicate" matTooltip="Duplicate">
                 <mat-icon>content_copy</mat-icon>
               </button>
-              <button mat-icon-button (click)="confirmDelete(row)" aria-label="Delete" matTooltip="Delete">
+              <button mat-icon-button (click)="confirmDelete(row)" [disabled]="fixedSlugs.has(row.slug)" aria-label="Delete custom page" matTooltip="Delete custom page">
                 <mat-icon>delete</mat-icon>
               </button>
             </td>
@@ -102,6 +107,7 @@ import { publicPathForSlug } from '../navigation/destinations';
 
           <tr mat-header-row *matHeaderRowDef="columns"></tr>
           <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+          <tr *matNoDataRow><td [attr.colspan]="columns.length" class="no-results">No pages match this search.</td></tr>
         </table>
       </div>
     }
@@ -113,8 +119,10 @@ import { publicPathForSlug } from '../navigation/destinations';
     button[mat-flat-button] mat-icon { margin-right: 4px; }
     .empty { background: white; border: 1px dashed var(--line); border-radius: 14px; padding: 56px; text-align: center; color: var(--ink-3); }
     .empty mat-icon { font-size: 48px; width: 48px; height: 48px; color: var(--ink-3); margin-bottom: 8px; }
-    .card { background: white; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-top: 16px; }
-    table { width: 100%; }
+    .card { background: white; border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; margin-top: 16px; }
+    table { width: 100%; min-width: 680px; }
+    .page-head { flex-wrap: wrap; }
+    .no-results { padding: 32px; text-align: center; color: var(--ink-2); }
     .title-cell { display: flex; flex-direction: column; gap: 2px; }
     .title-cell .title { font-weight: 500; color: var(--ink); }
     .title-cell .slug { font-family: var(--f-mono); font-size: 11px; color: var(--ink-3); }
@@ -124,7 +132,7 @@ import { publicPathForSlug } from '../navigation/destinations';
     }
     .pill-pub { background: color-mix(in oklab, var(--gold) 22%, white); color: var(--gold-deep); }
     .muted { color: var(--ink-3); font-size: 12.5px; font-family: var(--f-mono); }
-    .actions-col { width: 232px; text-align: right; }
+    .actions-col { width: 240px; text-align: right; white-space: nowrap; }
   `],
 })
 export class ContentPagesListComponent implements OnInit {
@@ -136,7 +144,15 @@ export class ContentPagesListComponent implements OnInit {
 
   loading = signal(false);
   creating = signal(false);
+  cloning = signal(false);
   pages = signal<ContentPageSummary[]>([]);
+  query = signal('');
+  publicPath = publicPathForSlug;
+  fixedSlugs = FIXED_ROUTE_SLUGS;
+  filtered = computed(() => {
+    const query = this.query().trim().toLowerCase();
+    return this.pages().filter((page) => !query || [page.title, page.slug, page.status].join(' ').toLowerCase().includes(query));
+  });
   columns = ['title', 'status', 'updated', 'actions'];
 
   ngOnInit() { this.load(); }
@@ -182,6 +198,7 @@ export class ContentPagesListComponent implements OnInit {
 
   /** Put this page in the header or footer menu without leaving the list. */
   addToMenu(row: ContentPageSummary) {
+    if (row.status !== 'published') return;
     // Existing footer column headings make the dialog's column field usable;
     // if the lookup fails we still open the dialog, just without the hint.
     this.nav.list().subscribe({
@@ -203,7 +220,8 @@ export class ContentPagesListComponent implements OnInit {
         defaultLocation: 'header' as const,
         groups,
         destinations: [],
-        prefill: { label: row.title, path: publicPathForSlug(row.slug) },
+        prefill: { label: row.title.slice(0, 80), path: publicPathForSlug(row.slug) },
+        save: (value: NavItemInput) => this.nav.create(value),
       },
       width: '660px',
       maxWidth: '96vw',
@@ -211,35 +229,38 @@ export class ContentPagesListComponent implements OnInit {
 
     ref.afterClosed().subscribe((value: NavItemInput | undefined) => {
       if (!value) return;
-      this.nav.create(value).subscribe({
-        next: (created) => {
-          const message = row.status === 'published'
-            ? `Added to the ${created.location} menu`
-            : `Added to the ${created.location} menu — publish the page so visitors can open it`;
-          this.snack.open(message, 'View menus', { duration: 6000 })
-            .onAction().subscribe(() => this.router.navigate(['/admin/navigation']));
-        },
-        error: (err) => this.snack.open('Failed: ' + (err?.error?.message || err.message), 'Dismiss', { duration: 5000 }),
-      });
+      this.snack.open(`Added to the ${value.location} menu`, 'View menus', { duration: 6000 })
+        .onAction().subscribe(() => this.router.navigate(['/admin/navigation']));
     });
   }
 
   /** Duplicate an existing page: fetch full content, post a new page with fresh
    *  block IDs and a "-copy" slug suffix. Lands the admin in the new page editor. */
   clonePage(row: ContentPageSummary) {
-    this.api.get(row.id).subscribe({
-      next: (full) => {
+    if (this.cloning()) return;
+    this.cloning.set(true);
+    this.api.get(row.id).pipe(
+      map((full) => ({ full, blocks: parseEditablePageBlocks(full.blocksJson) })),
+    ).subscribe({
+      next: ({ full, blocks: originalBlocks }) => {
         // re-stamp block ids so the editor can track them independently
-        const blocks = parseBlocks(full.blocksJson).map((b) => ({ ...b, id: newBlockId() }));
+        const blocks = originalBlocks.map((b) => ({ ...b, id: newBlockId() }));
+        let index = 1;
+        let slug: string;
+        do {
+          const suffix = index === 1 ? '-copy' : '-copy-' + index;
+          slug = row.slug.slice(0, 220 - suffix.length) + suffix;
+          index++;
+        } while (this.pages().some((page) => page.slug === slug));
         this.api.create({
-          slug: row.slug + '-copy',
-          title: 'Copy of ' + (full.title || 'page'),
+          slug,
+          title: ('Copy of ' + (full.title || 'page')).slice(0, 220),
           status: 'draft',
           template: full.template,
           seoTitle: full.seoTitle,
           seoDescription: full.seoDescription,
           blocksJson: serializeBlocks(blocks),
-        }).subscribe({
+        }).pipe(finalize(() => this.cloning.set(false))).subscribe({
           next: (created) => {
             this.snack.open('Page duplicated', 'Dismiss', { duration: 2500 });
             this.router.navigate(['/admin/content-pages', created.id]);
@@ -247,7 +268,7 @@ export class ContentPagesListComponent implements OnInit {
           error: (err) => this.snack.open('Failed: ' + (err?.error?.message || err.message), 'Dismiss', { duration: 5000 }),
         });
       },
-      error: (err) => this.snack.open('Failed: ' + (err?.error?.message || err.message), 'Dismiss', { duration: 4000 }),
+      error: (err) => { this.cloning.set(false); this.snack.open('Failed: ' + (err?.error?.message || err.message), 'Dismiss', { duration: 4000 }); },
     });
   }
 

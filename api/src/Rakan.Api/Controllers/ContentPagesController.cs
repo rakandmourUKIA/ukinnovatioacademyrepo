@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Rakan.Application.Abstractions;
 using Rakan.Application.ContentPages;
 using Rakan.Domain.Entities;
+using System.Text.Json;
 
 namespace Rakan.Api.Controllers;
 
@@ -11,6 +12,7 @@ namespace Rakan.Api.Controllers;
 [Route("api/content-pages")]
 public sealed class ContentPagesController(IApplicationDbContext dbContext) : ControllerBase
 {
+    private static readonly HashSet<string> FixedSlugs = ["about", "services", "consultancy", "partner", "faq", "our-people", "contact"];
     /// <summary>Admin listing — returns drafts and published.</summary>
     [Authorize(Roles = "Admin")]
     [HttpGet]
@@ -57,7 +59,7 @@ public sealed class ContentPagesController(IApplicationDbContext dbContext) : Co
         var slug = NormalizeSlug(request.Slug, title);
         var status = NormalizeStatus(request.Status);
 
-        var error = Validate(title, slug);
+        var error = Validate(title, slug) ?? ValidateContent(request.Template, request.SeoTitle, request.SeoDescription, request.BlocksJson);
         if (error is not null) return BadRequest(new { message = error });
 
         if (await dbContext.ContentPages.AnyAsync(p => p.Slug == slug, cancellationToken))
@@ -91,7 +93,10 @@ public sealed class ContentPagesController(IApplicationDbContext dbContext) : Co
         var slug = NormalizeSlug(request.Slug, title);
         var status = NormalizeStatus(request.Status);
 
-        var error = Validate(title, slug);
+        if (FixedSlugs.Contains(page.Slug) && page.Slug != slug)
+            return BadRequest(new { message = "The address of a built-in site page cannot be changed." });
+
+        var error = Validate(title, slug) ?? ValidateContent(request.Template, request.SeoTitle, request.SeoDescription, request.BlocksJson);
         if (error is not null) return BadRequest(new { message = error });
 
         if (await dbContext.ContentPages.AnyAsync(p => p.Slug == slug && p.Id != id, cancellationToken))
@@ -116,6 +121,9 @@ public sealed class ContentPagesController(IApplicationDbContext dbContext) : Co
         var page = await dbContext.ContentPages.SingleOrDefaultAsync(p => p.Id == id, cancellationToken);
         if (page is null) return NotFound();
 
+        if (FixedSlugs.Contains(page.Slug))
+            return Conflict(new { message = "Built-in site pages cannot be deleted. Their content can be edited instead." });
+
         dbContext.ContentPages.Remove(page);
         await dbContext.SaveChangesAsync(cancellationToken);
         return NoContent();
@@ -135,6 +143,31 @@ public sealed class ContentPagesController(IApplicationDbContext dbContext) : Co
             if (!char.IsLetterOrDigit(ch) && ch != '-' && ch != '_')
                 return "Slug can only contain letters, numbers, hyphens or underscores.";
         }
+        return null;
+    }
+
+    private static string? ValidateContent(string? template, string? seoTitle, string? seoDescription, string? blocksJson)
+    {
+        if ((template?.Trim().Length ?? 0) > 80) return "Template must be 80 characters or fewer.";
+        if ((seoTitle?.Trim().Length ?? 0) > 220) return "SEO title must be 220 characters or fewer.";
+        if ((seoDescription?.Trim().Length ?? 0) > 500) return "SEO description must be 500 characters or fewer.";
+        if (string.IsNullOrWhiteSpace(blocksJson)) return null;
+        try
+        {
+            using var document = JsonDocument.Parse(blocksJson);
+            if (document.RootElement.ValueKind != JsonValueKind.Array) return "Page blocks must be a JSON array.";
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var block in document.RootElement.EnumerateArray())
+            {
+                if (block.ValueKind != JsonValueKind.Object ||
+                    !block.TryGetProperty("id", out var id) || id.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(id.GetString()) ||
+                    !block.TryGetProperty("type", out var type) || type.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(type.GetString()) ||
+                    !block.TryGetProperty("content", out var content) || content.ValueKind != JsonValueKind.Object)
+                    return "Each page block needs an id, type and content object.";
+                if (!ids.Add(id.GetString()!)) return "Each page block must have a unique id.";
+            }
+        }
+        catch (JsonException) { return "Page blocks contain invalid JSON."; }
         return null;
     }
 

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,6 +10,8 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { AdminCoursesService, AdminCourse, CourseInput } from './admin-courses.service';
 import { CourseFormDialogComponent } from './course-form-dialog.component';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { AdminSearchComponent } from '../shared/admin-search.component';
 
 @Component({
   selector: 'app-courses-admin',
@@ -22,6 +24,8 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
     MatIconModule,
     MatProgressBarModule,
     MatSnackBarModule,
+    MatTooltipModule,
+    AdminSearchComponent,
   ],
   template: `
     <header class="page-head">
@@ -45,8 +49,9 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
         <p>No courses yet. Click <b>New course</b> to add the first one.</p>
       </div>
     } @else if (courses().length) {
+      <app-admin-search label="Search courses or categories" [query]="query()" (queryChange)="query.set($event)" [count]="filtered().length" [total]="courses().length" />
       <div class="card">
-        <table mat-table [dataSource]="courses()">
+        <table mat-table [dataSource]="filtered()">
           <ng-container matColumnDef="title">
             <th mat-header-cell *matHeaderCellDef>Title</th>
             <td mat-cell *matCellDef="let row">
@@ -73,7 +78,7 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
 
           <ng-container matColumnDef="price">
             <th mat-header-cell *matHeaderCellDef>Price</th>
-            <td mat-cell *matCellDef="let row">{{ row.price | currency:'GBP':'symbol':'1.0-0' }}</td>
+            <td mat-cell *matCellDef="let row">{{ row.showPrice && row.price > 0 ? (row.price | currency:'GBP':'symbol':'1.2-2') : 'On enquiry' }}</td>
           </ng-container>
 
           <ng-container matColumnDef="duration">
@@ -95,10 +100,10 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
           <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef class="actions-col"></th>
             <td mat-cell *matCellDef="let row" class="actions-col">
-              <button mat-icon-button (click)="openEdit(row)" aria-label="Edit">
+              <button mat-icon-button (click)="openEdit(row)" aria-label="Edit" matTooltip="Edit course">
                 <mat-icon>edit</mat-icon>
               </button>
-              <button mat-icon-button (click)="confirmDelete(row)" aria-label="Delete">
+              <button mat-icon-button (click)="confirmDelete(row)" aria-label="Delete" matTooltip="Delete course">
                 <mat-icon>delete</mat-icon>
               </button>
             </td>
@@ -106,6 +111,7 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
 
           <tr mat-header-row *matHeaderRowDef="columns"></tr>
           <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+          <tr *matNoDataRow><td [attr.colspan]="columns.length" class="no-results">No courses match this search.</td></tr>
         </table>
       </div>
     }
@@ -131,10 +137,13 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
       background: white;
       border: 1px solid var(--line);
       border-radius: 14px;
-      overflow: hidden;
+      overflow-x: auto;
       margin-top: 16px;
     }
-    table { width: 100%; }
+    table { width: 100%; min-width: 760px; }
+    .page-head { flex-wrap: wrap; }
+    .title-text { overflow-wrap: anywhere; }
+    .no-results { padding: 32px; text-align: center; color: var(--ink-2); }
     .title-cell { display: flex; align-items: center; gap: 14px; }
     .title-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .title-cell .title { font-weight: 500; color: var(--ink); }
@@ -152,7 +161,7 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
     .pill { font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; background: var(--bg-2); color: var(--ink-2); padding: 4px 10px; border-radius: 999px; }
     .pill-featured { background: color-mix(in oklab, var(--gold) 22%, white); color: var(--gold-deep); }
     .muted { color: var(--ink-3); }
-    .actions-col { width: 110px; text-align: right; }
+    .actions-col { width: 110px; text-align: right; white-space: nowrap; }
   `],
 })
 export class CoursesAdminComponent implements OnInit {
@@ -162,6 +171,11 @@ export class CoursesAdminComponent implements OnInit {
 
   loading = signal(false);
   courses = signal<AdminCourse[]>([]);
+  query = signal('');
+  filtered = computed(() => {
+    const query = this.query().trim().toLowerCase();
+    return this.courses().filter((row) => !query || [row.title, row.slug, row.category, row.tagline].join(' ').toLowerCase().includes(query));
+  });
   columns = ['title', 'category', 'price', 'duration', 'featured', 'actions'];
 
   ngOnInit() { this.load(); }
@@ -179,29 +193,25 @@ export class CoursesAdminComponent implements OnInit {
 
   openCreate() {
     const ref = this.dialog.open(CourseFormDialogComponent, {
-      data: { course: null },
+      data: { course: null, save: (value: CourseInput) => this.api.create(value) },
       width: '760px',
+      maxWidth: '96vw',
     });
     ref.afterClosed().subscribe((value: CourseInput | undefined) => {
       if (!value) return;
-      this.api.create(value).subscribe({
-        next: () => { this.snack.open('Course created', 'Dismiss', { duration: 2500 }); this.load(); },
-        error: (err) => this.snack.open('Failed: ' + (err?.error?.message || err.message), 'Dismiss', { duration: 4000 }),
-      });
+      this.snack.open('Course created', 'Dismiss', { duration: 2500 }); this.load();
     });
   }
 
   openEdit(row: AdminCourse) {
     const ref = this.dialog.open(CourseFormDialogComponent, {
-      data: { course: row },
+      data: { course: row, save: (value: CourseInput) => this.api.update(row.id, value) },
       width: '760px',
+      maxWidth: '96vw',
     });
     ref.afterClosed().subscribe((value: CourseInput | undefined) => {
       if (!value) return;
-      this.api.update(row.id, value).subscribe({
-        next: () => { this.snack.open('Course saved', 'Dismiss', { duration: 2500 }); this.load(); },
-        error: (err) => this.snack.open('Failed: ' + (err?.error?.message || err.message), 'Dismiss', { duration: 4000 }),
-      });
+      this.snack.open('Course saved', 'Dismiss', { duration: 2500 }); this.load();
     });
   }
 

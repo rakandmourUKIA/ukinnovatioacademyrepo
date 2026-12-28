@@ -99,24 +99,18 @@ export class TickerAdminComponent implements OnInit {
   }
 
   openCreate() {
-    const ref = this.dialog.open(TickerFormDialogComponent, { data: { item: null }, width: '620px' });
+    const ref = this.dialog.open(TickerFormDialogComponent, { data: { item: null, save: (value: TickerInput) => this.api.create(value) }, width: '620px', maxWidth: '96vw' });
     ref.afterClosed().subscribe((value: TickerInput | undefined) => {
       if (!value) return;
-      this.api.create(value).subscribe({
-        next: () => { this.snack.open('Tagline added', 'Dismiss', { duration: 2500 }); this.load(); },
-        error: (err) => this.snack.open('Failed: ' + (err?.error?.message || err.message), 'Dismiss', { duration: 4000 }),
-      });
+      this.snack.open('Tagline added', 'Dismiss', { duration: 2500 }); this.load();
     });
   }
 
   openEdit(row: TickerItem) {
-    const ref = this.dialog.open(TickerFormDialogComponent, { data: { item: row }, width: '620px' });
+    const ref = this.dialog.open(TickerFormDialogComponent, { data: { item: row, save: (value: TickerInput) => this.api.update(row.id, value) }, width: '620px', maxWidth: '96vw' });
     ref.afterClosed().subscribe((value: TickerInput | undefined) => {
       if (!value) return;
-      this.api.update(row.id, value).subscribe({
-        next: () => { this.snack.open('Tagline saved', 'Dismiss', { duration: 2500 }); this.load(); },
-        error: (err) => this.snack.open('Failed: ' + (err?.error?.message || err.message), 'Dismiss', { duration: 4000 }),
-      });
+      this.snack.open('Tagline saved', 'Dismiss', { duration: 2500 }); this.load();
     });
   }
 

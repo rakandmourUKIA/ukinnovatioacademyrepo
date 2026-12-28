@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { adminAuthGuard, adminAnonGuard } from './auth.guard';
+import { unsavedChangesGuard } from './shared/unsaved-changes.guard';
 
 export const adminRoutes: Routes = [
   {
@@ -42,6 +43,7 @@ export const adminRoutes: Routes = [
       },
       {
         path: 'pages/:key',
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () => import('./pages/page-edit.component').then((m) => m.PageEditComponent),
       },
       {
@@ -50,6 +52,7 @@ export const adminRoutes: Routes = [
       },
       {
         path: 'content-pages/:id',
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () => import('./content-pages/content-page-edit.component').then((m) => m.ContentPageEditComponent),
       },
       {

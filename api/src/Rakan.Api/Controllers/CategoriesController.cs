@@ -38,11 +38,18 @@ public sealed class CategoriesController(IApplicationDbContext dbContext) : Cont
     [HttpPost]
     public async Task<ActionResult<CategoryDto>> Create(CreateCategoryRequest request, CancellationToken cancellationToken)
     {
+        var name = (request.Name ?? string.Empty).Trim();
+        var slug = (request.Slug ?? string.Empty).Trim().ToLowerInvariant();
+        var error = Validate(name, slug, request.Description, request.SortOrder);
+        if (error is not null) return BadRequest(new { message = error });
+        if (await dbContext.Categories.AnyAsync(c => c.Slug.ToLower() == slug || c.Name.ToLower() == name.ToLower(), cancellationToken))
+            return BadRequest(new { message = "A category with that name or slug already exists." });
+
         var category = new Category
         {
-            Name = request.Name.Trim(),
-            Slug = request.Slug.Trim(),
-            Description = request.Description.Trim(),
+            Name = name,
+            Slug = slug,
+            Description = (request.Description ?? string.Empty).Trim(),
             SortOrder = request.SortOrder
         };
 
@@ -62,9 +69,22 @@ public sealed class CategoriesController(IApplicationDbContext dbContext) : Cont
             return NotFound();
         }
 
-        category.Name = request.Name.Trim();
-        category.Slug = request.Slug.Trim();
-        category.Description = request.Description.Trim();
+        var name = (request.Name ?? string.Empty).Trim();
+        var slug = (request.Slug ?? string.Empty).Trim().ToLowerInvariant();
+        var error = Validate(name, slug, request.Description, request.SortOrder);
+        if (error is not null) return BadRequest(new { message = error });
+        if (await dbContext.Categories.AnyAsync(c => c.Id != id && (c.Slug.ToLower() == slug || c.Name.ToLower() == name.ToLower()), cancellationToken))
+            return BadRequest(new { message = "A category with that name or slug already exists." });
+
+        // Courses store the category name, so keep those associations in the same save.
+        if (category.Name != name)
+        {
+            var courses = await dbContext.Courses.Where(c => c.Category == category.Name).ToListAsync(cancellationToken);
+            foreach (var course in courses) course.Category = name;
+        }
+        category.Name = name;
+        category.Slug = slug;
+        category.Description = (request.Description ?? string.Empty).Trim();
         category.SortOrder = request.SortOrder;
 
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -81,9 +101,24 @@ public sealed class CategoriesController(IApplicationDbContext dbContext) : Cont
             return NotFound();
         }
 
+        if (await dbContext.Courses.AnyAsync(c => c.Category == category.Name, cancellationToken))
+            return Conflict(new { message = "This category is used by courses. Reassign those courses before deleting it." });
+
         dbContext.Categories.Remove(category);
         await dbContext.SaveChangesAsync(cancellationToken);
         return NoContent();
+    }
+
+    private static string? Validate(string name, string slug, string? description, int sortOrder)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "Category name is required.";
+        if (name.Length > 120) return "Category name must be 120 characters or fewer.";
+        if (string.IsNullOrWhiteSpace(slug)) return "Category slug is required.";
+        if (slug.Length > 140) return "Category slug must be 140 characters or fewer.";
+        if (slug.Any(c => !char.IsLetterOrDigit(c) && c != '-' && c != '_')) return "Slug can only contain letters, numbers, hyphens and underscores.";
+        if ((description?.Length ?? 0) > 600) return "Description must be 600 characters or fewer.";
+        if (sortOrder < 0) return "Sort order cannot be negative.";
+        return null;
     }
 
     private static CategoryDto ToDto(Category category) =>

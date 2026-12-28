@@ -1,4 +1,6 @@
 import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatSidenavModule } from '@angular/material/sidenav';
@@ -7,6 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatDividerModule } from '@angular/material/divider';
+import { map } from 'rxjs';
 
 import { AuthService } from '../../core/auth/auth.service';
 
@@ -29,7 +32,7 @@ interface NavItem { path: string; label: string; icon: string; }
   ],
   template: `
     <mat-sidenav-container class="container">
-      <mat-sidenav mode="side" opened class="sidenav">
+      <mat-sidenav #drawer [mode]="compact() ? 'over' : 'side'" [opened]="!compact()" class="sidenav">
         <div class="brand">
           <img src="assets/uia-mark.png" alt="UIA" />
           <div class="brand-text">
@@ -45,6 +48,7 @@ interface NavItem { path: string; label: string; icon: string; }
               routerLinkActive="active"
               [routerLinkActiveOptions]="{ exact: item.path === '/admin' }"
               class="nav-item"
+              (click)="compact() && drawer.close()"
             >
               <mat-icon>{{ item.icon }}</mat-icon>
               <span>{{ item.label }}</span>
@@ -53,7 +57,7 @@ interface NavItem { path: string; label: string; icon: string; }
         </nav>
 
         <div class="sidenav-foot">
-          <a routerLink="/" class="nav-item subtle">
+          <a routerLink="/" class="nav-item subtle" (click)="compact() && drawer.close()">
             <mat-icon>open_in_new</mat-icon>
             <span>View public site</span>
           </a>
@@ -62,10 +66,16 @@ interface NavItem { path: string; label: string; icon: string; }
 
       <mat-sidenav-content>
         <mat-toolbar class="topbar">
+          @if (compact()) {
+            <button mat-icon-button type="button" (click)="drawer.toggle()"
+              [attr.aria-expanded]="drawer.opened" aria-label="Toggle admin navigation">
+              <mat-icon>menu</mat-icon>
+            </button>
+          }
           <span class="spacer"></span>
           <button mat-button [matMenuTriggerFor]="userMenu">
             <mat-icon>account_circle</mat-icon>
-            <span class="user-email">{{ auth.email() || 'Admin' }}</span>
+            <span class="user-email" [title]="auth.email() || 'Admin'">{{ auth.email() || 'Admin' }}</span>
             <mat-icon>expand_more</mat-icon>
           </button>
           <mat-menu #userMenu="matMenu">
@@ -132,17 +142,28 @@ interface NavItem { path: string; label: string; icon: string; }
       padding: 0 32px;
     }
     .spacer { flex: 1; }
-    .user-email { font-size: 14px; margin: 0 8px; color: var(--ink-2); }
+    .user-email { display: inline-block; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; font-size: 14px; margin: 0 8px; color: var(--ink-2); }
     .content {
       padding: 32px;
       max-width: 1280px;
       margin: 0 auto;
+      min-width: 0;
+    }
+    @media (max-width: 900px) {
+      .topbar { padding: 0 16px; }
+      .content { padding: 24px 20px; }
+      .user-email { max-width: 180px; }
+    }
+    @media (max-width: 600px) {
+      .content { padding: 20px 16px; }
     }
   `],
 })
 export class AdminShellComponent {
   auth = inject(AuthService);
   private router = inject(Router);
+  private breakpoints = inject(BreakpointObserver);
+  compact = toSignal(this.breakpoints.observe('(max-width: 900px)').pipe(map((state) => state.matches)), { initialValue: false });
 
   nav: NavItem[] = [
     { path: '/admin', label: 'Dashboard', icon: 'dashboard' },

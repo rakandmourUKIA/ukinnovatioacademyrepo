@@ -10,6 +10,8 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { AdminPeopleService, AdminPerson, PersonInput } from './admin-people.service';
 import { PersonFormDialogComponent } from './person-form-dialog.component';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { AdminDetailsData, AdminDetailsDialogComponent } from '../shared/admin-details-dialog.component';
 
 @Component({
   selector: 'app-people-admin',
@@ -21,6 +23,7 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
     MatIconModule,
     MatProgressBarModule,
     MatSnackBarModule,
+    MatTooltipModule,
   ],
   template: `
     <header class="page-head">
@@ -56,7 +59,7 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
                   <div class="avatar avatar-empty"><mat-icon>person</mat-icon></div>
                 }
                 <div class="name-text">
-                  <span class="name">{{ row.name }}</span>
+                  <button class="name record-open" type="button" (click)="view(row)">{{ row.name }}</button>
                   @if (row.role) { <span class="role">{{ row.role }}</span> }
                 </div>
               </div>
@@ -78,10 +81,11 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
           <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef class="actions-col"></th>
             <td mat-cell *matCellDef="let row" class="actions-col">
-              <button mat-icon-button (click)="openEdit(row)" aria-label="Edit">
+              <button mat-icon-button (click)="view(row)" matTooltip="Read full profile" aria-label="Read full profile"><mat-icon>visibility</mat-icon></button>
+              <button mat-icon-button (click)="openEdit(row)" aria-label="Edit" matTooltip="Edit person">
                 <mat-icon>edit</mat-icon>
               </button>
-              <button mat-icon-button (click)="confirmDelete(row)" aria-label="Delete">
+              <button mat-icon-button (click)="confirmDelete(row)" aria-label="Delete" matTooltip="Remove person">
                 <mat-icon>delete</mat-icon>
               </button>
             </td>
@@ -100,8 +104,9 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
     button[mat-flat-button] mat-icon { margin-right: 4px; }
     .empty { background: white; border: 1px dashed var(--line); border-radius: 14px; padding: 56px; text-align: center; color: var(--ink-3); }
     .empty mat-icon { font-size: 48px; width: 48px; height: 48px; color: var(--ink-3); margin-bottom: 8px; }
-    .card { background: white; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-top: 16px; }
-    table { width: 100%; }
+    .card { background: white; border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; margin-top: 16px; }
+    table { width: 100%; min-width: 680px; }
+    .page-head { flex-wrap: wrap; }
     .name-cell { display: flex; align-items: center; gap: 14px; }
     .avatar {
       width: 44px; height: 44px; border-radius: 50%;
@@ -113,6 +118,9 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
     .avatar-empty mat-icon { font-size: 22px; width: 22px; height: 22px; }
     .name-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .name { font-weight: 500; color: var(--ink); }
+    .record-open { background: none; padding: 0; border: 0; font: inherit; text-align: left; }
+    .record-open:hover { text-decoration: underline; }
+    .record-open:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
     .role { font-size: 12px; color: var(--ink-3); }
     .bio {
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
@@ -120,7 +128,7 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
       max-width: 540px;
     }
     .num { font-family: var(--f-mono); color: var(--ink-3); }
-    .actions-col { width: 110px; text-align: right; }
+    .actions-col { width: 160px; text-align: right; white-space: nowrap; }
   `],
 })
 export class PeopleAdminComponent implements OnInit {
@@ -134,6 +142,11 @@ export class PeopleAdminComponent implements OnInit {
 
   ngOnInit() { this.load(); }
 
+  view(row: AdminPerson) {
+    const data: AdminDetailsData = { title: row.name, fields: [{ label: 'Role / specialism', value: row.role }], messages: [{ label: 'Biography', value: row.bio }] };
+    this.dialog.open(AdminDetailsDialogComponent, { data, width: '780px', maxWidth: '96vw', maxHeight: '92vh' });
+  }
+
   load() {
     this.loading.set(true);
     this.api.list().subscribe({
@@ -146,24 +159,18 @@ export class PeopleAdminComponent implements OnInit {
   }
 
   openCreate() {
-    const ref = this.dialog.open(PersonFormDialogComponent, { data: { person: null }, width: '720px' });
+    const ref = this.dialog.open(PersonFormDialogComponent, { data: { person: null, save: (value: PersonInput) => this.api.create(value) }, width: '720px', maxWidth: '96vw' });
     ref.afterClosed().subscribe((value: PersonInput | undefined) => {
       if (!value) return;
-      this.api.create(value).subscribe({
-        next: () => { this.snack.open('Team member added', 'Dismiss', { duration: 2500 }); this.load(); },
-        error: (err) => this.snack.open('Failed: ' + (err?.error?.message || err.message), 'Dismiss', { duration: 4000 }),
-      });
+      this.snack.open('Team member added', 'Dismiss', { duration: 2500 }); this.load();
     });
   }
 
   openEdit(row: AdminPerson) {
-    const ref = this.dialog.open(PersonFormDialogComponent, { data: { person: row }, width: '720px' });
+    const ref = this.dialog.open(PersonFormDialogComponent, { data: { person: row, save: (value: PersonInput) => this.api.update(row.id, value) }, width: '720px', maxWidth: '96vw' });
     ref.afterClosed().subscribe((value: PersonInput | undefined) => {
       if (!value) return;
-      this.api.update(row.id, value).subscribe({
-        next: () => { this.snack.open('Saved', 'Dismiss', { duration: 2500 }); this.load(); },
-        error: (err) => this.snack.open('Failed: ' + (err?.error?.message || err.message), 'Dismiss', { duration: 4000 }),
-      });
+      this.snack.open('Saved', 'Dismiss', { duration: 2500 }); this.load();
     });
   }
 

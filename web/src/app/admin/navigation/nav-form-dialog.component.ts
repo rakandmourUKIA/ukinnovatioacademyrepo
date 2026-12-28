@@ -8,8 +8,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 import { AdminNavItem, NavItemInput, NavLocation } from './admin-nav.service';
+import { Observable } from 'rxjs';
+import { AdminDialogSave, AdminSaveErrorComponent } from '../shared/admin-dialog-save';
 
 export interface NavDialogData {
+  save: (value: NavItemInput) => Observable<unknown>;
   item: AdminNavItem | null;
   /** Which menu a new item is added to. */
   defaultLocation: NavLocation;
@@ -32,11 +35,13 @@ export interface NavDialogData {
     MatSelectModule,
     MatButtonModule,
     MatSlideToggleModule,
+    AdminSaveErrorComponent,
   ],
   template: `
     <h2 mat-dialog-title>{{ data.item ? 'Edit menu link' : 'New menu link' }}</h2>
     <form [formGroup]="form" (ngSubmit)="save()">
       <mat-dialog-content>
+        <app-admin-save-error [message]="submission.error()" />
         <div class="grid">
           <mat-form-field appearance="outline" class="half">
             <mat-label>Menu label</mat-label>
@@ -91,9 +96,9 @@ export interface NavDialogData {
         </div>
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" (click)="dialogRef.close()">Cancel</button>
-        <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">
-          {{ data.item ? 'Save changes' : 'Add to menu' }}
+        <button mat-button type="button" (click)="dialogRef.close()" [disabled]="submission.saving()">Cancel</button>
+        <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || submission.saving()">
+          {{ submission.saving() ? 'Saving...' : (data.item ? 'Save changes' : 'Add to menu') }}
         </button>
       </mat-dialog-actions>
     </form>
@@ -109,24 +114,27 @@ export interface NavDialogData {
 })
 export class NavFormDialogComponent {
   form;
+  submission: AdminDialogSave<NavItemInput>;
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: NavDialogData,
     public dialogRef: MatDialogRef<NavFormDialogComponent, NavItemInput | undefined>,
     private fb: FormBuilder,
   ) {
+    this.submission = new AdminDialogSave(dialogRef);
     const item = data.item;
     this.form = this.fb.nonNullable.group({
       label: [item?.label ?? data.prefill?.label ?? '', [Validators.required, Validators.maxLength(80)]],
       path: [item?.path ?? data.prefill?.path ?? '', [Validators.required, Validators.maxLength(300)]],
       location: [item?.location ?? data.defaultLocation],
-      group: [item?.group ?? ''],
+      group: [item?.group ?? '', [Validators.maxLength(80)]],
       isVisible: [item?.isVisible ?? true],
       opensInNewTab: [item?.opensInNewTab ?? false],
     });
   }
 
   useDestination(path: string) {
+    if (this.submission.saving()) return;
     this.form.controls.path.setValue(path);
     // Label follows the destination only while it's still blank, so an edited
     // label is never clobbered.
@@ -139,13 +147,13 @@ export class NavFormDialogComponent {
   save() {
     if (this.form.invalid) return;
     const raw = this.form.getRawValue();
-    this.dialogRef.close({
+    this.submission.run({
       label: raw.label.trim(),
       path: raw.path.trim(),
       location: raw.location as NavLocation,
       group: raw.location === 'footer' && raw.group.trim() ? raw.group.trim() : null,
       isVisible: raw.isVisible,
       opensInNewTab: raw.opensInNewTab,
-    });
+    }, this.data.save, this.form);
   }
 }

@@ -6,19 +6,23 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 
 import { TickerItem, TickerInput } from './admin-ticker.service';
+import { Observable } from 'rxjs';
+import { AdminDialogSave, AdminSaveErrorComponent } from '../shared/admin-dialog-save';
 
 export interface TickerDialogData {
   item: TickerItem | null;
+  save: (value: TickerInput) => Observable<unknown>;
 }
 
 @Component({
   selector: 'app-ticker-form-dialog',
   standalone: true,
-  imports: [ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatButtonModule],
+  imports: [ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatButtonModule, AdminSaveErrorComponent],
   template: `
     <h2 mat-dialog-title>{{ data.item ? 'Edit tagline' : 'New tagline' }}</h2>
     <form [formGroup]="form" (ngSubmit)="save()">
       <mat-dialog-content>
+        <app-admin-save-error [message]="submission.error()" />
         <div class="grid">
           <mat-form-field appearance="outline" class="full">
             <mat-label>Tagline text</mat-label>
@@ -32,9 +36,9 @@ export interface TickerDialogData {
         </div>
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" (click)="dialogRef.close()">Cancel</button>
-        <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">
-          {{ data.item ? 'Save changes' : 'Create' }}
+        <button mat-button type="button" (click)="dialogRef.close()" [disabled]="submission.saving()">Cancel</button>
+        <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || submission.saving()">
+          {{ submission.saving() ? 'Saving...' : (data.item ? 'Save changes' : 'Create') }}
         </button>
       </mat-dialog-actions>
     </form>
@@ -49,12 +53,14 @@ export interface TickerDialogData {
 })
 export class TickerFormDialogComponent {
   form;
+  submission: AdminDialogSave<TickerInput>;
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: TickerDialogData,
     public dialogRef: MatDialogRef<TickerFormDialogComponent, TickerInput | undefined>,
     private fb: FormBuilder,
   ) {
+    this.submission = new AdminDialogSave(dialogRef);
     const t = data.item;
     this.form = this.fb.nonNullable.group({
       text: [t?.text ?? '', [Validators.required, Validators.maxLength(200)]],
@@ -65,6 +71,6 @@ export class TickerFormDialogComponent {
   save() {
     if (this.form.invalid) return;
     const raw = this.form.getRawValue();
-    this.dialogRef.close({ ...raw, sortOrder: Number(raw.sortOrder) });
+    this.submission.run({ ...raw, sortOrder: Number(raw.sortOrder) }, this.data.save, this.form);
   }
 }

@@ -38,6 +38,8 @@ public sealed class TickerController(IApplicationDbContext dbContext) : Controll
     [HttpPost]
     public async Task<ActionResult<TickerItemDto>> Create(CreateTickerItemRequest request, CancellationToken cancellationToken)
     {
+        var error = Validate(request.Text, request.SortOrder);
+        if (error is not null) return BadRequest(new { message = error });
         var item = new TickerItem
         {
             Text = request.Text.Trim(),
@@ -60,6 +62,8 @@ public sealed class TickerController(IApplicationDbContext dbContext) : Controll
             return NotFound();
         }
 
+        var error = Validate(request.Text, request.SortOrder);
+        if (error is not null) return BadRequest(new { message = error });
         item.Text = request.Text.Trim();
         item.SortOrder = request.SortOrder;
 
@@ -80,6 +84,14 @@ public sealed class TickerController(IApplicationDbContext dbContext) : Controll
         dbContext.TickerItems.Remove(item);
         await dbContext.SaveChangesAsync(cancellationToken);
         return NoContent();
+    }
+
+    private static string? Validate(string? text, int sortOrder)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return "Tagline text is required.";
+        if (text.Trim().Length > 200) return "Tagline must be 200 characters or fewer.";
+        if (sortOrder < 0) return "Sort order cannot be negative.";
+        return null;
     }
 
     private static TickerItemDto ToDto(TickerItem item) =>

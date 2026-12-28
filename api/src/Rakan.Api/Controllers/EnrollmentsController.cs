@@ -23,6 +23,9 @@ public sealed class EnrollmentsController(IApplicationDbContext dbContext) : Con
         var customerId = CurrentCustomerId();
         if (customerId is null) return Unauthorized();
 
+        if ((request.Message?.Length ?? 0) > 2000)
+            return BadRequest(new { message = "Message must be 2,000 characters or fewer." });
+
         var customer = await dbContext.Customers.SingleOrDefaultAsync(c => c.Id == customerId, ct);
         if (customer is null) return Unauthorized();
 
@@ -104,6 +107,11 @@ public sealed class EnrollmentsController(IApplicationDbContext dbContext) : Con
         var status = (request.Status ?? string.Empty).Trim().ToLowerInvariant();
         if (status != "approved" && status != "rejected" && status != "pending")
             return BadRequest(new { message = "Status must be 'approved', 'rejected' or 'pending'." });
+
+        if ((request.CouponCode?.Length ?? 0) > 120)
+            return BadRequest(new { message = "Coupon code must be 120 characters or fewer." });
+        if ((request.AdminNote?.Length ?? 0) > 2000)
+            return BadRequest(new { message = "Note must be 2,000 characters or fewer." });
 
         var enrollment = await dbContext.Enrollments.SingleOrDefaultAsync(e => e.Id == id, ct);
         if (enrollment is null) return NotFound();

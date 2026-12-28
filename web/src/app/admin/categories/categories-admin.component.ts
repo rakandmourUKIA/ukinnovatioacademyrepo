@@ -10,6 +10,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { AdminCategoriesService, AdminCategory, CategoryInput } from './admin-categories.service';
 import { CategoryFormDialogComponent } from './category-form-dialog.component';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-categories-admin',
@@ -21,6 +22,7 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
     MatIconModule,
     MatProgressBarModule,
     MatSnackBarModule,
+    MatTooltipModule,
   ],
   template: `
     <header class="page-head">
@@ -38,7 +40,8 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
       <mat-progress-bar mode="indeterminate"></mat-progress-bar>
     }
 
-    @if (!loading() && categories().length === 0) {
+    @if (loadError()) { <p role="alert">Categories could not be loaded. <button mat-button (click)="load()">Retry</button></p> }
+    @if (!loading() && !loadError() && categories().length === 0) {
       <div class="empty">
         <mat-icon>category</mat-icon>
         <p>No categories yet. Add one before creating courses.</p>
@@ -66,8 +69,8 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
           <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef class="actions-col"></th>
             <td mat-cell *matCellDef="let row" class="actions-col">
-              <button mat-icon-button (click)="openEdit(row)"><mat-icon>edit</mat-icon></button>
-              <button mat-icon-button (click)="confirmDelete(row)"><mat-icon>delete</mat-icon></button>
+              <button mat-icon-button (click)="openEdit(row)" matTooltip="Edit category" aria-label="Edit category"><mat-icon>edit</mat-icon></button>
+              <button mat-icon-button (click)="confirmDelete(row)" matTooltip="Delete unused category" aria-label="Delete unused category"><mat-icon>delete</mat-icon></button>
             </td>
           </ng-container>
           <tr mat-header-row *matHeaderRowDef="columns"></tr>
@@ -83,8 +86,9 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
     button[mat-flat-button] mat-icon { margin-right: 4px; }
     .empty { background: white; border: 1px dashed var(--line); border-radius: 14px; padding: 56px; text-align: center; color: var(--ink-3); }
     .empty mat-icon { font-size: 48px; width: 48px; height: 48px; margin-bottom: 8px; }
-    .card { background: white; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-top: 16px; }
-    table { width: 100%; }
+    .card { background: white; border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; margin-top: 16px; }
+    table { width: 100%; min-width: 560px; }
+    .page-head { flex-wrap: wrap; }
     .name-cell { display: flex; flex-direction: column; gap: 2px; }
     .name-cell .name { font-weight: 500; color: var(--ink); }
     .name-cell .slug { font-family: var(--f-mono); font-size: 11px; color: var(--ink-3); }
@@ -98,6 +102,7 @@ export class CategoriesAdminComponent implements OnInit {
   private snack = inject(MatSnackBar);
 
   loading = signal(false);
+  loadError = signal(false);
   categories = signal<AdminCategory[]>([]);
   columns = ['sortOrder', 'name', 'description', 'actions'];
 
@@ -105,37 +110,32 @@ export class CategoriesAdminComponent implements OnInit {
 
   load() {
     this.loading.set(true);
+    this.loadError.set(false);
     this.api.list().subscribe({
       next: (data) => { this.categories.set(data); this.loading.set(false); },
-      error: (err) => { this.loading.set(false); this.snack.open('Failed to load: ' + (err?.error?.message || err.message), 'Dismiss', { duration: 4000 }); },
+      error: (err) => { this.loading.set(false); this.loadError.set(true); this.snack.open('Could not load categories.', 'Dismiss', { duration: 4000 }); },
     });
   }
 
   openCreate() {
-    const ref = this.dialog.open(CategoryFormDialogComponent, { data: { category: null }, width: '640px' });
+    const ref = this.dialog.open(CategoryFormDialogComponent, { data: { category: null, save: (value: CategoryInput) => this.api.create(value) }, width: '640px', maxWidth: '96vw' });
     ref.afterClosed().subscribe((value: CategoryInput | undefined) => {
       if (!value) return;
-      this.api.create(value).subscribe({
-        next: () => { this.snack.open('Category created', 'Dismiss', { duration: 2500 }); this.load(); },
-        error: (err) => this.snack.open('Failed: ' + (err?.error?.message || err.message), 'Dismiss', { duration: 4000 }),
-      });
+      this.snack.open('Category created', 'Dismiss', { duration: 2500 }); this.load();
     });
   }
 
   openEdit(row: AdminCategory) {
-    const ref = this.dialog.open(CategoryFormDialogComponent, { data: { category: row }, width: '640px' });
+    const ref = this.dialog.open(CategoryFormDialogComponent, { data: { category: row, save: (value: CategoryInput) => this.api.update(row.id, value) }, width: '640px', maxWidth: '96vw' });
     ref.afterClosed().subscribe((value: CategoryInput | undefined) => {
       if (!value) return;
-      this.api.update(row.id, value).subscribe({
-        next: () => { this.snack.open('Category saved', 'Dismiss', { duration: 2500 }); this.load(); },
-        error: (err) => this.snack.open('Failed: ' + (err?.error?.message || err.message), 'Dismiss', { duration: 4000 }),
-      });
+      this.snack.open('Category saved', 'Dismiss', { duration: 2500 }); this.load();
     });
   }
 
   confirmDelete(row: AdminCategory) {
     const ref = this.dialog.open(ConfirmDialogComponent, {
-      data: { title: 'Delete category?', message: `"${row.name}" will be removed. Courses keep their category text but the filter option disappears.`, confirmLabel: 'Delete' },
+      data: { title: 'Delete category?', message: `Remove "${row.name}"? Categories used by courses cannot be deleted.`, confirmLabel: 'Delete' },
       width: '440px',
     });
     ref.afterClosed().subscribe((yes) => {

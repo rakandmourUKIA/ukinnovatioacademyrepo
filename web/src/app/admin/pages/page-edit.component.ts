@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -13,6 +13,10 @@ import { AdminPagesService } from './admin-pages.service';
 import { getPageDef, PageField } from './page-fields';
 import { PageContentService } from '../../core/services/page-content.service';
 import { CustomSection } from '../../shared/custom-sections.component';
+import { AdminSaveErrorComponent, adminErrorMessage } from '../shared/admin-dialog-save';
+import { MatDialog } from '@angular/material/dialog';
+import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
+import { Subscription } from 'rxjs';
 
 const PAGE_TO_PATH: Record<string, string> = {
   home: '/',
@@ -33,7 +37,7 @@ const PAGE_TO_PATH: Record<string, string> = {
 @Component({
   selector: 'app-page-edit',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, MatIconModule, MatButtonModule, MatProgressBarModule, MatSnackBarModule, MatTooltipModule, QuillModule],
+  imports: [CommonModule, FormsModule, RouterLink, MatIconModule, MatButtonModule, MatProgressBarModule, MatSnackBarModule, MatTooltipModule, QuillModule, AdminSaveErrorComponent],
   template: `
     <a routerLink="/admin/pages" class="back">
       <mat-icon>arrow_back</mat-icon> All pages
@@ -45,13 +49,13 @@ const PAGE_TO_PATH: Record<string, string> = {
         <p>{{ def()?.description }}</p>
       </div>
       <div class="head-actions">
-        <button mat-stroked-button (click)="resetToDefaults()" [disabled]="loading() || saving()">
+        <button mat-stroked-button (click)="resetToDefaults()" [disabled]="loading() || saving() || loadError()">
           <mat-icon>undo</mat-icon> Reset to defaults
         </button>
-        <button mat-stroked-button color="accent" (click)="preview()" [disabled]="loading() || saving()">
+        <button mat-stroked-button color="accent" (click)="preview()" [disabled]="loading() || saving() || loadError()">
           <mat-icon>visibility</mat-icon> Preview
         </button>
-        <button mat-flat-button color="primary" (click)="save()" [disabled]="loading() || saving()">
+        <button mat-flat-button color="primary" (click)="save()" [disabled]="loading() || saving() || loadError()">
           <mat-icon>save</mat-icon> {{ saving() ? 'Saving…' : 'Save changes' }}
         </button>
       </div>
@@ -61,7 +65,10 @@ const PAGE_TO_PATH: Record<string, string> = {
       <mat-progress-bar mode="indeterminate"></mat-progress-bar>
     }
 
-    @if (def(); as d) {
+    <app-admin-save-error [message]="saveError()" />
+    @if (loadError()) { <div role="alert">Page content could not be loaded. <button mat-button (click)="reload()">Retry</button></div> }
+
+    @if (readyDefinition(); as d) {
       <div class="form">
         @for (section of sections(); track section) {
           <section class="sect">
@@ -151,7 +158,7 @@ const PAGE_TO_PATH: Record<string, string> = {
     .back { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-3); font-size: 13px; margin-bottom: 16px; }
     .back mat-icon { font-size: 18px; width: 18px; height: 18px; }
     .back:hover { color: var(--primary); }
-    .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    .page-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
     .page-head h1 { font-family: var(--f-display); font-size: 32px; font-weight: 500; letter-spacing: -0.02em; margin: 0 0 6px; }
     .page-head p { color: var(--ink-3); margin: 0; font-size: 14px; max-width: 60ch; }
     .head-actions { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -169,6 +176,8 @@ const PAGE_TO_PATH: Record<string, string> = {
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 22px; }
     @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
     .field { display: grid; gap: 6px; }
+    .field, .head-actions { min-width: 0; }
+    .field input, .field textarea { min-width: 0; width: 100%; }
     .field.full { grid-column: 1 / -1; }
     .lbl { font-size: 13px; color: var(--ink-2); font-weight: 500; }
     .field input, .field textarea {
@@ -216,11 +225,17 @@ export class PageEditComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private api = inject(AdminPagesService);
   private snack = inject(MatSnackBar);
+  private dialog = inject(MatDialog);
+  private savedSnapshot: string | null = null;
+  private loadRequest?: Subscription;
 
   key = signal('');
   loading = signal(true);
   saving = signal(false);
+  loadError = signal(false);
+  saveError = signal<string | null>(null);
   def = computed(() => getPageDef(this.key()));
+  readyDefinition = computed(() => !this.loading() && !this.loadError() ? this.def() : null);
   values: Record<string, string> = {};
   customSections = signal<CustomSection[]>([]);
 
@@ -256,20 +271,24 @@ export class PageEditComponent implements OnInit {
   }
 
   private load() {
+    this.loadRequest?.unsubscribe();
     const d = this.def();
     if (!d) { this.loading.set(false); return; }
     this.loading.set(true);
-    this.api.get(this.key()).subscribe({
+    this.loadError.set(false);
+    this.saveError.set(null);
+    this.savedSnapshot = null;
+    this.loadRequest = this.api.get(this.key()).subscribe({
       next: (saved) => {
         this.values = { ...d.defaults, ...saved };
         this.customSections.set(this.parseSections(this.values['_sections']));
+        this.savedSnapshot = JSON.stringify(this.payload());
         this.loading.set(false);
       },
       error: (err) => {
         this.loading.set(false);
-        this.values = { ...d.defaults };
-        this.customSections.set([]);
-        this.snack.open('Load failed, showing defaults: ' + (err?.error?.message || err.message), 'Dismiss', { duration: 4000 });
+        this.loadError.set(true);
+        this.snack.open('Could not load the saved page. No changes have been applied.', 'Dismiss', { duration: 4000 });
       },
     });
   }
@@ -302,25 +321,42 @@ export class PageEditComponent implements OnInit {
   }
 
   save() {
-    if (this.saving()) return;
+    if (this.saving() || this.loading() || this.loadError() || this.savedSnapshot === null) return;
     this.saving.set(true);
-    const payload = { ...this.values, '_sections': JSON.stringify(this.customSections()) };
+    this.saveError.set(null);
+    const payload = this.payload();
     this.api.save(this.key(), payload).subscribe({
       next: () => {
         this.saving.set(false);
-        this.values = payload; // keep local in sync
+        this.savedSnapshot = JSON.stringify(payload);
         PageContentService.clearPreview(this.key());
         this.snack.open('Saved — refresh the public page to see changes.', 'Dismiss', { duration: 3000 });
       },
-      error: (err) => { this.saving.set(false); this.snack.open('Save failed: ' + (err?.error?.message || err.message), 'Dismiss', { duration: 5000 }); },
+      error: (err) => { this.saving.set(false); this.saveError.set(adminErrorMessage(err)); },
     });
   }
 
   resetToDefaults() {
     const d = this.def();
-    if (!d) return;
-    this.values = { ...d.defaults };
-    this.snack.open('Reverted to defaults — click Save to publish.', 'Dismiss', { duration: 3000 });
+    if (!d || this.loadError() || this.loading() || this.saving()) return;
+    this.dialog.open(ConfirmDialogComponent, {
+      data: { title: 'Reset this draft?', message: 'Replace the current draft with default content? The saved page will stay unchanged until you save.', confirmLabel: 'Reset draft' },
+      width: '440px', maxWidth: '96vw',
+    }).afterClosed().subscribe((yes) => {
+      if (!yes) return;
+      this.values = { ...d.defaults };
+      this.customSections.set(this.parseSections(this.values['_sections']));
+    });
+  }
+
+  reload() { this.load(); }
+  ngOnDestroy() { this.loadRequest?.unsubscribe(); }
+  isSaving() { return this.saving(); }
+  private payload() { return { ...this.values, '_sections': JSON.stringify(this.customSections()) }; }
+  hasUnsavedChanges() { return this.savedSnapshot !== null && JSON.stringify(this.payload()) !== this.savedSnapshot; }
+  @HostListener('window:beforeunload', ['$event'])
+  beforeUnload(event: BeforeUnloadEvent) {
+    if (this.hasUnsavedChanges()) { event.preventDefault(); event.returnValue = ''; }
   }
 
   preview() {

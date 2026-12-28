@@ -495,6 +495,12 @@ cd api
 dotnet test                                 # xUnit
 ```
 
+```bash
+cd web
+npm ci
+npm test                                    # Admin save, loading and navigation regression tests
+```
+
 ---
 
 ## 5. Environment variables

@@ -11,12 +11,18 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { Observable } from 'rxjs';
 
 import { Inject } from '@angular/core';
 import { EnrollmentsService, EnrollmentDto } from '../../core/customer-auth/enrollments.service';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog.component';
+import { AdminDetailsData, AdminDetailsDialogComponent } from '../shared/admin-details-dialog.component';
+import { AdminDialogSave, AdminSaveErrorComponent } from '../shared/admin-dialog-save';
+import { AdminSearchComponent } from '../shared/admin-search.component';
 
 type StatusFilter = 'all' | 'pending' | 'approved' | 'rejected';
+interface DecisionInput { couponCode: string; adminNote: string; }
 
 @Component({
   selector: 'app-enrollments-admin',
@@ -25,12 +31,13 @@ type StatusFilter = 'all' | 'pending' | 'approved' | 'rejected';
     CommonModule, DatePipe, FormsModule,
     MatTableModule, MatButtonModule, MatIconModule, MatProgressBarModule,
     MatSnackBarModule, MatChipsModule, MatTooltipModule,
+    MatButtonToggleModule, AdminSearchComponent,
   ],
   template: `
     <header class="page-head">
       <div>
         <h1>Course enrolments</h1>
-        <p>Approve or reject each customer's request and attach a coupon code on approval. Customers see the result in their dashboard.</p>
+        <p>{{ rows().length }} requests</p>
       </div>
       <div class="counts">
         <span class="cnt"><b>{{ pendingCount() }}</b> pending</span>
@@ -44,17 +51,16 @@ type StatusFilter = 'all' | 'pending' | 'approved' | 'rejected';
     }
 
     <div class="filters">
-      @for (f of filters; track f) {
-        <button class="filter" [class.active]="filter() === f" (click)="filter.set(f)" type="button">
-          {{ label(f) }}
-        </button>
-      }
+      <mat-button-toggle-group [value]="filter()" (change)="filter.set($event.value)" aria-label="Filter enrolment status">
+        @for (f of filters; track f) { <mat-button-toggle [value]="f">{{ label(f) }}</mat-button-toggle> }
+      </mat-button-toggle-group>
     </div>
+    <app-admin-search label="Search enrolments" [query]="query()" (queryChange)="query.set($event)" [count]="filtered().length" [total]="rows().length" />
 
     @if (!loading() && filtered().length === 0) {
       <div class="empty">
         <mat-icon>inbox</mat-icon>
-        <p>No {{ filter() === 'all' ? 'enrolment requests' : filter() + ' enrolments' }} yet.</p>
+        <p>{{ query() ? 'No requests match this search.' : 'No ' + (filter() === 'all' ? 'enrolment requests' : filter() + ' enrolments') + ' yet.' }}</p>
       </div>
     } @else if (filtered().length) {
       <div class="card">
@@ -63,8 +69,8 @@ type StatusFilter = 'all' | 'pending' | 'approved' | 'rejected';
             <th mat-header-cell *matHeaderCellDef>Customer</th>
             <td mat-cell *matCellDef="let row">
               <div class="who">
-                <span class="name">{{ row.customerName }}</span>
-                <a class="email" [href]="'mailto:' + row.customerEmail">{{ row.customerEmail }}</a>
+                <button class="name record-open" type="button" (click)="view(row)">{{ row.customerName }}</button>
+                <span class="email">{{ row.customerEmail }}</span>
               </div>
             </td>
           </ng-container>
@@ -72,10 +78,7 @@ type StatusFilter = 'all' | 'pending' | 'approved' | 'rejected';
           <ng-container matColumnDef="course">
             <th mat-header-cell *matHeaderCellDef>Course</th>
             <td mat-cell *matCellDef="let row">
-              <a class="course-link" [href]="'/courses/' + row.courseSlug" target="_blank" rel="noopener">
-                {{ row.courseTitle }}
-                <mat-icon class="ext">open_in_new</mat-icon>
-              </a>
+              <span class="course-link">{{ row.courseTitle }}</span>
               @if (row.message) {
                 <div class="msg" matTooltip="Customer's message">"{{ row.message }}"</div>
               }
@@ -105,13 +108,14 @@ type StatusFilter = 'all' | 'pending' | 'approved' | 'rejected';
           <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef class="actions-col"></th>
             <td mat-cell *matCellDef="let row" class="actions-col">
+              <button mat-icon-button (click)="view(row)" matTooltip="Read full request" aria-label="Read full request"><mat-icon>visibility</mat-icon></button>
               <button mat-flat-button color="primary" (click)="decide(row, 'approved')" [disabled]="row.status === 'approved'">
                 Approve
               </button>
               <button mat-stroked-button (click)="decide(row, 'rejected')" [disabled]="row.status === 'rejected'">
                 Reject
               </button>
-              <button mat-icon-button (click)="confirmDelete(row)" matTooltip="Delete record">
+              <button mat-icon-button (click)="confirmDelete(row)" matTooltip="Delete record" aria-label="Delete enrolment record">
                 <mat-icon>delete</mat-icon>
               </button>
             </td>
@@ -124,7 +128,7 @@ type StatusFilter = 'all' | 'pending' | 'approved' | 'rejected';
     }
   `,
   styles: [`
-    .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    .page-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
     .page-head h1 { font-family: var(--f-display); font-size: 32px; font-weight: 500; letter-spacing: -0.02em; margin: 0 0 6px; }
     .page-head p { color: var(--ink-3); margin: 0; font-size: 14px; max-width: 60ch; }
     .counts { display: flex; gap: 14px; align-items: center; }
@@ -134,7 +138,7 @@ type StatusFilter = 'all' | 'pending' | 'approved' | 'rejected';
     }
     .cnt b { color: var(--ink); font-family: var(--f-display); font-size: 22px; letter-spacing: -0.02em; margin-right: 6px; }
 
-    .filters { display: flex; gap: 8px; margin: 16px 0 12px; flex-wrap: wrap; }
+    .filters { display: flex; gap: 8px; margin: 16px 0; overflow-x: auto; }
     .filter {
       background: white; border: 1px solid var(--line); border-radius: 999px;
       padding: 6px 14px; font: inherit; font-size: 13px; color: var(--ink-2);
@@ -146,17 +150,20 @@ type StatusFilter = 'all' | 'pending' | 'approved' | 'rejected';
     .empty { background: white; border: 1px dashed var(--line); border-radius: 14px; padding: 56px; text-align: center; color: var(--ink-3); }
     .empty mat-icon { font-size: 48px; width: 48px; height: 48px; color: var(--ink-3); margin-bottom: 8px; }
 
-    .card { background: white; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-top: 8px; }
-    table { width: 100%; }
+    .card { background: white; border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; margin-top: 8px; }
+    table { width: 100%; min-width: 900px; }
+    td { vertical-align: top; padding-top: 14px; padding-bottom: 14px; overflow-wrap: anywhere; }
 
     .who { display: flex; flex-direction: column; gap: 2px; }
     .who .name { font-weight: 500; color: var(--ink); }
-    .who .email { font-family: var(--f-mono); font-size: 12px; color: var(--primary); }
+    .record-open { background: none; padding: 0; border: 0; font: inherit; text-align: left; }
+    .record-open:hover { text-decoration: underline; }
+    .record-open:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+    .who .email { font-size: 13px; color: var(--ink-2); }
 
     .course-link { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-weight: 500; }
     .course-link mat-icon.ext { font-size: 13px; width: 13px; height: 13px; color: var(--ink-3); }
-    .course-link:hover { color: var(--primary); }
-    .msg { color: var(--ink-3); font-size: 12.5px; margin-top: 4px; font-style: italic; max-width: 38ch; }
+    .msg { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--ink-2); font-size: 13px; line-height: 1.6; margin-top: 4px; max-width: 38ch; }
 
     .pill {
       display: inline-block; font-family: var(--f-mono); font-size: 10.5px;
@@ -171,7 +178,7 @@ type StatusFilter = 'all' | 'pending' | 'approved' | 'rejected';
     .coupon code { font-family: var(--f-mono); font-size: 12px; color: var(--gold-deep); background: color-mix(in oklab, var(--gold) 10%, white); padding: 2px 8px; border-radius: 6px; }
 
     .muted { color: var(--ink-3); font-size: 12.5px; font-family: var(--f-mono); }
-    .actions-col { width: 250px; text-align: right; }
+    .actions-col { width: 310px; text-align: right; white-space: nowrap; }
     .actions-col button { margin-left: 4px; }
   `],
 })
@@ -183,6 +190,7 @@ export class EnrollmentsAdminComponent implements OnInit {
   loading = signal(false);
   rows = signal<EnrollmentDto[]>([]);
   filter = signal<StatusFilter>('all');
+  query = signal('');
   filters: StatusFilter[] = ['all', 'pending', 'approved', 'rejected'];
   columns = ['customer', 'course', 'status', 'received', 'actions'];
 
@@ -192,8 +200,18 @@ export class EnrollmentsAdminComponent implements OnInit {
 
   filtered = computed<EnrollmentDto[]>(() => {
     const f = this.filter();
-    return f === 'all' ? this.rows() : this.rows().filter((r) => r.status === f);
+    const query = this.query().trim().toLowerCase();
+    return this.rows().filter((row) => (f === 'all' || row.status === f) && (!query || [row.customerName, row.customerEmail, row.courseTitle, row.message, row.adminNote, row.couponCode].join(' ').toLowerCase().includes(query)));
   });
+
+  view(row: EnrollmentDto) {
+    const data: AdminDetailsData = {
+      title: row.customerName,
+      fields: [{ label: 'Email', value: row.customerEmail, copy: true }, { label: 'Course', value: row.courseTitle }, { label: 'Status', value: row.status }, { label: 'Received', value: row.createdAtUtc, date: true }, { label: 'Coupon code', value: row.couponCode, copy: true }, { label: 'Decision date', value: row.decidedAtUtc, date: true }],
+      messages: [{ label: 'Customer message', value: row.message }, { label: 'Note for the customer', value: row.adminNote }],
+    };
+    this.dialog.open(AdminDetailsDialogComponent, { data, width: '780px', maxWidth: '96vw', maxHeight: '92vh' });
+  }
 
   ngOnInit() { this.load(); }
 
@@ -218,15 +236,13 @@ export class EnrollmentsAdminComponent implements OnInit {
 
   decide(row: EnrollmentDto, status: 'approved' | 'rejected') {
     const ref = this.dialog.open(EnrollmentDecisionDialogComponent, {
-      data: { row, status },
+      data: { row, status, save: (value: DecisionInput) => this.api.adminDecide(row.id, status, value.couponCode || undefined, value.adminNote || undefined) },
       width: '480px',
+      maxWidth: '96vw',
     });
     ref.afterClosed().subscribe((result: { couponCode: string; adminNote: string } | undefined) => {
       if (!result) return;
-      this.api.adminDecide(row.id, status, result.couponCode || undefined, result.adminNote || undefined).subscribe({
-        next: () => { this.snack.open(`Enrolment ${status}`, 'Dismiss', { duration: 2500 }); this.load(); },
-        error: (err) => this.snack.open('Failed: ' + (err?.error?.message || err.message), 'Dismiss', { duration: 4000 }),
-      });
+      this.snack.open(`Enrolment ${status}`, 'Dismiss', { duration: 2500 }); this.load();
     });
   }
 
@@ -252,55 +268,62 @@ export class EnrollmentsAdminComponent implements OnInit {
 @Component({
   selector: 'app-enrollment-decision-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatButtonModule],
+  imports: [CommonModule, FormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatButtonModule, AdminSaveErrorComponent],
   template: `
     <h2 mat-dialog-title>
       {{ data.status === 'approved' ? 'Approve enrolment' : 'Reject enrolment' }}
     </h2>
     <mat-dialog-content>
+      <app-admin-save-error [message]="submission.error()" />
       <p class="lead">
         <b>{{ data.row.customerName }}</b> requested <b>{{ data.row.courseTitle }}</b>.
       </p>
+      @if (data.row.message) { <p class="customer-message">{{ data.row.message }}</p> }
       @if (data.status === 'approved') {
         <mat-form-field appearance="outline" class="full">
           <mat-label>Coupon code (visible to the customer)</mat-label>
-          <input matInput [(ngModel)]="couponCode" placeholder="e.g. UKIA-AGENTIC-2026" />
+          <input matInput [(ngModel)]="couponCode" maxlength="120" [disabled]="submission.saving()" placeholder="e.g. UKIA-AGENTIC-2026" />
           <mat-hint>Leave blank to approve without a coupon. The customer can copy this from their dashboard.</mat-hint>
         </mat-form-field>
       }
       <mat-form-field appearance="outline" class="full">
         <mat-label>{{ data.status === 'approved' ? 'Note for the customer (optional)' : 'Reason (visible to the customer)' }}</mat-label>
-        <textarea matInput rows="3" [(ngModel)]="adminNote"></textarea>
+        <textarea matInput rows="5" [(ngModel)]="adminNote" maxlength="2000" [disabled]="submission.saving()"></textarea>
+        <mat-hint>{{ adminNote.length }} / 2000</mat-hint>
       </mat-form-field>
     </mat-dialog-content>
     <mat-dialog-actions align="end">
-      <button mat-button type="button" (click)="ref.close()">Cancel</button>
-      <button mat-flat-button [color]="data.status === 'approved' ? 'primary' : 'warn'" type="button" (click)="confirm()">
-        {{ data.status === 'approved' ? 'Approve' : 'Reject' }}
+      <button mat-button type="button" (click)="ref.close()" [disabled]="submission.saving()">Cancel</button>
+      <button mat-flat-button [color]="data.status === 'approved' ? 'primary' : 'warn'" type="button" (click)="confirm()" [disabled]="submission.saving() || couponCode.length > 120 || adminNote.length > 2000">
+        {{ submission.saving() ? 'Saving...' : (data.status === 'approved' ? 'Approve' : 'Reject') }}
       </button>
     </mat-dialog-actions>
   `,
   styles: [`
     :host { display: block; }
-    mat-dialog-content { min-width: 460px; display: grid; gap: 12px; }
+    mat-dialog-content { min-width: 0; display: grid; gap: 16px; }
+    .customer-message { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.7; }
     .lead { color: var(--ink-2); font-size: 14px; line-height: 1.55; margin: 0; }
     .full { width: 100%; }
     @media (max-width: 600px) { mat-dialog-content { min-width: 0; } }
   `],
 })
 export class EnrollmentDecisionDialogComponent {
+  submission: AdminDialogSave<DecisionInput>;
   couponCode = '';
   adminNote = '';
 
   constructor(
-    @Inject(MAT_DIALOG_DATA) public data: { row: EnrollmentDto; status: 'approved' | 'rejected' },
+    @Inject(MAT_DIALOG_DATA) public data: { row: EnrollmentDto; status: 'approved' | 'rejected'; save: (value: DecisionInput) => Observable<unknown> },
     public ref: MatDialogRef<EnrollmentDecisionDialogComponent, { couponCode: string; adminNote: string } | undefined>,
   ) {
+    this.submission = new AdminDialogSave(ref);
     this.couponCode = data.row.couponCode ?? '';
     this.adminNote = data.row.adminNote ?? '';
   }
 
   confirm() {
-    this.ref.close({ couponCode: this.couponCode.trim(), adminNote: this.adminNote.trim() });
+    if (this.couponCode.length > 120 || this.adminNote.length > 2000) return;
+    this.submission.run({ couponCode: this.couponCode.trim(), adminNote: this.adminNote.trim() }, this.data.save);
   }
 }

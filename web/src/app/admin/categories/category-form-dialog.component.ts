@@ -6,9 +6,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 
 import { AdminCategory, CategoryInput } from './admin-categories.service';
+import { Observable } from 'rxjs';
+import { AdminDialogSave, AdminSaveErrorComponent } from '../shared/admin-dialog-save';
 
 export interface CategoryDialogData {
   category: AdminCategory | null;
+  save: (value: CategoryInput) => Observable<unknown>;
 }
 
 function slugify(value: string): string {
@@ -28,11 +31,13 @@ function slugify(value: string): string {
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
+    AdminSaveErrorComponent,
   ],
   template: `
     <h2 mat-dialog-title>{{ data.category ? 'Edit category' : 'New category' }}</h2>
     <form [formGroup]="form" (ngSubmit)="save()">
       <mat-dialog-content>
+        <app-admin-save-error [message]="submission.error()" />
         <div class="grid">
           <mat-form-field appearance="outline" class="full">
             <mat-label>Name</mat-label>
@@ -57,9 +62,9 @@ function slugify(value: string): string {
         </div>
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" (click)="dialogRef.close()">Cancel</button>
-        <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">
-          {{ data.category ? 'Save changes' : 'Create' }}
+        <button mat-button type="button" (click)="dialogRef.close()" [disabled]="submission.saving()">Cancel</button>
+        <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || submission.saving()">
+          {{ submission.saving() ? 'Saving...' : (data.category ? 'Save changes' : 'Create') }}
         </button>
       </mat-dialog-actions>
     </form>
@@ -74,12 +79,14 @@ function slugify(value: string): string {
 })
 export class CategoryFormDialogComponent {
   form;
+  submission: AdminDialogSave<CategoryInput>;
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: CategoryDialogData,
     public dialogRef: MatDialogRef<CategoryFormDialogComponent, CategoryInput | undefined>,
     private fb: FormBuilder,
   ) {
+    this.submission = new AdminDialogSave(dialogRef);
     const c = data.category;
     this.form = this.fb.nonNullable.group({
       name: [c?.name ?? '', [Validators.required, Validators.maxLength(120)]],
@@ -99,6 +106,6 @@ export class CategoryFormDialogComponent {
   save() {
     if (this.form.invalid) return;
     const raw = this.form.getRawValue();
-    this.dialogRef.close({ ...raw, sortOrder: Number(raw.sortOrder) });
+    this.submission.run({ ...raw, sortOrder: Number(raw.sortOrder) }, this.data.save, this.form);
   }
 }

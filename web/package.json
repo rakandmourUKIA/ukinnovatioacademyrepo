@@ -5,7 +5,8 @@
   "scripts": {
     "start": "ng serve --host 0.0.0.0",
     "build": "ng build --configuration production",
-    "test": "ng test"
+    "test": "npm run test:admin",
+    "test:admin": "node tests/run-admin-tests.mjs"
   },
   "dependencies": {
     "@angular/animations": "^19.2.0",
@@ -28,6 +29,7 @@
     "@angular-devkit/build-angular": "^19.2.0",
     "@angular/cli": "^19.2.0",
     "@angular/compiler-cli": "^19.2.0",
+    "esbuild": "0.28.0",
     "typescript": "~5.7.2"
   }
 }

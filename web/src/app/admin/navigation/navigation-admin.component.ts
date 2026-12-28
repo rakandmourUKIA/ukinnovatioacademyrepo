@@ -200,6 +200,7 @@ export class NavigationAdminComponent implements OnInit {
   private dialogData(item: AdminNavItem | null): NavDialogData {
     return {
       item,
+      save: (value: NavItemInput) => item ? this.api.update(item.id, value) : this.api.create(value),
       defaultLocation: this.location(),
       groups: this.groups(),
       destinations: this.destinations(),
@@ -210,14 +211,9 @@ export class NavigationAdminComponent implements OnInit {
     const ref = this.dialog.open(NavFormDialogComponent, { data: this.dialogData(null), width: '660px', maxWidth: '96vw' });
     ref.afterClosed().subscribe((value: NavItemInput | undefined) => {
       if (!value) return;
-      this.api.create(value).subscribe({
-        next: (created) => {
-          this.snack.open('Added to the ' + created.location + ' menu', 'Dismiss', { duration: 2500 });
-          this.location.set(created.location);
-          this.load();
-        },
-        error: (err) => this.fail(err),
-      });
+      this.snack.open('Added to the ' + value.location + ' menu', 'Dismiss', { duration: 2500 });
+      this.location.set(value.location);
+      this.load();
     });
   }
 
@@ -225,10 +221,7 @@ export class NavigationAdminComponent implements OnInit {
     const ref = this.dialog.open(NavFormDialogComponent, { data: this.dialogData(row), width: '660px', maxWidth: '96vw' });
     ref.afterClosed().subscribe((value: NavItemInput | undefined) => {
       if (!value) return;
-      this.api.update(row.id, value).subscribe({
-        next: () => { this.snack.open('Menu link saved', 'Dismiss', { duration: 2500 }); this.load(); },
-        error: (err) => this.fail(err),
-      });
+      this.snack.open('Menu link saved', 'Dismiss', { duration: 2500 }); this.load();
     });
   }
 

@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -13,14 +13,17 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatExpansionModule } from '@angular/material/expansion';
 
-import { ContentPagesService, ContentPageDto } from '../../core/services/content-pages.service';
+import { ContentPagesService, ContentPageDto, ContentPageInput } from '../../core/services/content-pages.service';
+import { AdminSaveErrorComponent, adminErrorMessage } from '../shared/admin-dialog-save';
+import { FIXED_ROUTE_SLUGS, publicPathForSlug } from '../navigation/destinations';
+import { Subscription, map } from 'rxjs';
+import { parseEditablePageBlocks } from '../shared/parse-editable-page-blocks';
 import {
   AnyBlock,
   BLOCK_DEFINITIONS,
   BlockKind,
   getBlockDefinition,
   newBlockId,
-  parseBlocks,
   serializeBlocks,
 } from '../../blocks/block-types';
 import { BlockEditorComponent } from './block-editor.component';
@@ -45,6 +48,7 @@ import { LivePreviewComponent } from './live-preview.component';
     MatExpansionModule,
     BlockEditorComponent,
     LivePreviewComponent,
+    AdminSaveErrorComponent,
   ],
   template: `
     <a routerLink="/admin/content-pages" class="back">
@@ -53,11 +57,10 @@ import { LivePreviewComponent } from './live-preview.component';
 
     <header class="page-head">
       <div class="head-left">
-        <input class="title-input" [(ngModel)]="title" placeholder="Page title" (ngModelChange)="markDirty()" />
+        <input class="title-input" [(ngModel)]="title" placeholder="Page title" aria-label="Page title" maxlength="220" (ngModelChange)="markDirty()" />
         <div class="meta">
-          <span class="meta-label">URL</span>
-          <span class="meta-prefix">/p/</span>
-          <input class="slug-input" [(ngModel)]="slug" (ngModelChange)="markDirty()" placeholder="page-slug" />
+          <span class="meta-label">Slug</span>
+          <input class="slug-input" [(ngModel)]="slug" [disabled]="fixedSlugs.has(page()?.slug || '')" aria-label="Page slug" maxlength="220" (ngModelChange)="markDirty()" placeholder="page-slug" />
           <mat-slide-toggle class="pub-toggle" [(ngModel)]="published" (ngModelChange)="markDirty()">
             {{ published ? 'Published' : 'Draft' }}
           </mat-slide-toggle>
@@ -68,12 +71,12 @@ import { LivePreviewComponent } from './live-preview.component';
           <mat-icon>{{ previewVisible() ? 'view_sidebar' : 'preview' }}</mat-icon>
           {{ previewVisible() ? 'Hide preview' : 'Show preview' }}
         </button>
-        @if (page() && published) {
-          <a mat-stroked-button [href]="'/p/' + slug" target="_blank" rel="noopener">
+        @if (page()?.status === 'published') {
+          <a mat-stroked-button [href]="publicPath(page()?.slug || '')" target="_blank" rel="noopener">
             <mat-icon>open_in_new</mat-icon> View live
           </a>
         }
-        <button mat-flat-button color="primary" (click)="save()" [disabled]="loading() || saving() || !dirty()">
+        <button mat-flat-button color="primary" (click)="save()" [disabled]="loading() || loadError() || saving() || !dirty()">
           <mat-icon>save</mat-icon> {{ saving() ? 'Saving…' : (dirty() ? 'Save changes' : 'Saved') }}
         </button>
       </div>
@@ -83,6 +86,9 @@ import { LivePreviewComponent } from './live-preview.component';
       <mat-progress-bar mode="indeterminate"></mat-progress-bar>
     }
 
+    <app-admin-save-error [message]="saveError()" />
+    @if (loadError()) { <div role="alert">Page content could not be loaded. <button mat-button (click)="reload()">Retry</button></div> }
+    @if (!loading() && !loadError()) {
     <div class="split" [class.split-single]="!previewVisible()">
 
       <!-- ───────── LEFT: editor ───────── -->
@@ -96,12 +102,12 @@ import { LivePreviewComponent } from './live-preview.component';
           <div class="seo-grid">
             <mat-form-field appearance="outline" class="full">
               <mat-label>SEO title</mat-label>
-              <input matInput [(ngModel)]="seoTitle" (ngModelChange)="markDirty()" />
+              <input matInput [(ngModel)]="seoTitle" maxlength="220" (ngModelChange)="markDirty()" />
               <mat-hint>Used in the browser tab and search results. Defaults to page title.</mat-hint>
             </mat-form-field>
             <mat-form-field appearance="outline" class="full">
               <mat-label>SEO description</mat-label>
-              <textarea matInput rows="2" [(ngModel)]="seoDescription" (ngModelChange)="markDirty()"></textarea>
+              <textarea matInput rows="2" [(ngModel)]="seoDescription" maxlength="500" (ngModelChange)="markDirty()"></textarea>
               <mat-hint>The short blurb shown under the title in Google.</mat-hint>
             </mat-form-field>
           </div>
@@ -170,6 +176,7 @@ import { LivePreviewComponent } from './live-preview.component';
         </aside>
       }
     </div>
+    }
   `,
   styles: [`
     .back { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-3); font-size: 13px; margin-bottom: 16px; }
@@ -180,7 +187,7 @@ import { LivePreviewComponent } from './live-preview.component';
       display: grid; grid-template-columns: 1fr auto;
       gap: 16px; align-items: center; margin-bottom: 16px;
     }
-    .head-left { display: grid; gap: 8px; }
+    .head-left { display: grid; gap: 8px; min-width: 0; }
     .title-input {
       font: inherit; font-family: var(--f-display); font-size: 28px; font-weight: 500;
       letter-spacing: -0.02em; background: transparent; border: 1px dashed transparent;
@@ -199,7 +206,10 @@ import { LivePreviewComponent } from './live-preview.component';
     .slug-input:focus { border-color: var(--primary); }
     .pub-toggle { font-size: 13px; }
 
-    .head-actions { display: flex; gap: 10px; align-items: center; }
+    .head-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .title-input, .slug-input { min-width: 0; width: 100%; }
+    .meta .slug-input { width: auto; max-width: 100%; }
+    @media (max-width: 1400px) { .page-head { grid-template-columns: minmax(0, 1fr); } }
     .head-actions mat-icon { margin-right: 4px; font-size: 18px; }
 
     /* ───── Split layout: editor (left) + sticky live preview (right) ───── */
@@ -229,7 +239,7 @@ import { LivePreviewComponent } from './live-preview.component';
     .seo-grid { display: grid; gap: 8px; padding-top: 8px; }
     .seo-grid .full { width: 100%; }
 
-    .blocks { display: grid; gap: 16px; margin-top: 24px; }
+    .blocks { display: grid; gap: 16px; margin-top: 24px; padding: 0; }
     .empty {
       background: white; border: 1px dashed var(--line); border-radius: 14px;
       padding: 56px; text-align: center; color: var(--ink-3);
@@ -241,7 +251,7 @@ import { LivePreviewComponent } from './live-preview.component';
       border-radius: 14px; overflow: hidden;
     }
     .block-head {
-      display: flex; align-items: center; gap: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
       padding: 12px 14px;
       background: var(--bg-2); border-bottom: 1px solid var(--line);
     }
@@ -276,9 +286,15 @@ export class ContentPageEditComponent implements OnInit {
   private router = inject(Router);
   private api = inject(ContentPagesService);
   private snack = inject(MatSnackBar);
+  private loadRequest?: Subscription;
+  private savedSnapshot: string | null = null;
+  fixedSlugs = FIXED_ROUTE_SLUGS;
+  publicPath = publicPathForSlug;
 
   loading = signal(true);
   saving = signal(false);
+  loadError = signal(false);
+  saveError = signal<string | null>(null);
   dirty = signal(false);
   page = signal<ContentPageDto | null>(null);
   /** Show the right-side live preview pane (hidden by default on narrow screens). */
@@ -303,21 +319,30 @@ export class ContentPageEditComponent implements OnInit {
   }
 
   private load(id: string) {
+    this.loadRequest?.unsubscribe();
     this.loading.set(true);
-    this.api.get(id).subscribe({
-      next: (p) => {
+    this.loadError.set(false);
+    this.saveError.set(null);
+    this.savedSnapshot = null;
+    this.page.set(null);
+    this.loadRequest = this.api.get(id).pipe(
+      map((page) => ({ page, blocks: parseEditablePageBlocks(page.blocksJson) })),
+    ).subscribe({
+      next: ({ page: p, blocks }) => {
         this.page.set(p);
         this.title = p.title;
         this.slug = p.slug;
         this.published = p.status === 'published';
         this.seoTitle = p.seoTitle ?? '';
         this.seoDescription = p.seoDescription ?? '';
-        this.blocks.set(parseBlocks(p.blocksJson));
+        this.blocks.set(blocks);
+        this.savedSnapshot = JSON.stringify(this.input());
         this.dirty.set(false);
         this.loading.set(false);
       },
       error: (err) => {
         this.loading.set(false);
+        this.loadError.set(true);
         this.snack.open('Failed: ' + (err?.error?.message || err.message), 'Dismiss', { duration: 4000 });
       },
     });
@@ -377,27 +402,42 @@ export class ContentPageEditComponent implements OnInit {
 
   save() {
     const id = this.page()?.id;
-    if (!id || this.saving()) return;
+    if (!id || this.saving() || this.loading() || this.loadError()) return;
+    if (!this.title.trim() || !this.slug.trim()) { this.saveError.set('Page title and slug are required.'); return; }
     this.saving.set(true);
-    this.api.update(id, {
-      slug: this.slug,
-      title: this.title,
-      status: this.published ? 'published' : 'draft',
-      template: this.page()?.template ?? null,
-      seoTitle: this.seoTitle || null,
-      seoDescription: this.seoDescription || null,
-      blocksJson: serializeBlocks(this.blocks()),
-    }).subscribe({
+    this.saveError.set(null);
+    const input = this.input();
+    const requestedSnapshot = JSON.stringify(input);
+    this.api.update(id, input).subscribe({
       next: (saved) => {
+        const unchangedSinceRequest = JSON.stringify(this.input()) === requestedSnapshot;
         this.page.set(saved);
-        this.dirty.set(false);
+        this.savedSnapshot = JSON.stringify({ ...input, slug: saved.slug, title: saved.title, status: saved.status, seoTitle: saved.seoTitle, seoDescription: saved.seoDescription, blocksJson: saved.blocksJson });
+        if (unchangedSinceRequest) {
+          this.title = saved.title; this.slug = saved.slug; this.published = saved.status === 'published';
+          this.seoTitle = saved.seoTitle ?? ''; this.seoDescription = saved.seoDescription ?? '';
+          this.savedSnapshot = JSON.stringify(this.input());
+        }
+        this.dirty.set(this.hasUnsavedChanges());
         this.saving.set(false);
         this.snack.open('Saved', 'Dismiss', { duration: 2500 });
       },
       error: (err) => {
         this.saving.set(false);
-        this.snack.open('Failed: ' + (err?.error?.message || err.message), 'Dismiss', { duration: 5000 });
+        this.saveError.set(adminErrorMessage(err));
       },
     });
+  }
+
+  private input(): ContentPageInput {
+    return { slug: this.slug, title: this.title, status: this.published ? 'published' : 'draft', template: this.page()?.template ?? null, seoTitle: this.seoTitle || null, seoDescription: this.seoDescription || null, blocksJson: serializeBlocks(this.blocks()) };
+  }
+  hasUnsavedChanges() { return this.savedSnapshot !== null && JSON.stringify(this.input()) !== this.savedSnapshot; }
+  isSaving() { return this.saving(); }
+  reload() { const id = this.route.snapshot.paramMap.get('id'); if (id) this.load(id); }
+  ngOnDestroy() { this.loadRequest?.unsubscribe(); }
+  @HostListener('window:beforeunload', ['$event'])
+  beforeUnload(event: BeforeUnloadEvent) {
+    if (this.hasUnsavedChanges()) { event.preventDefault(); event.returnValue = ''; }
   }
 }

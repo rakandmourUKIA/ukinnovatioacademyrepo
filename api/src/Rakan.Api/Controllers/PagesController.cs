@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Rakan.Application.Abstractions;
 using Rakan.Application.Pages;
 using Rakan.Domain.Entities;
+using System.Text.Json;
 
 namespace Rakan.Api.Controllers;
 
@@ -36,15 +37,31 @@ public sealed class PagesController(IApplicationDbContext dbContext) : Controlle
     [HttpPut("{key}")]
     public async Task<ActionResult<PageContentDto>> Upsert(string key, UpsertPageContentRequest request, CancellationToken cancellationToken)
     {
+        var contentJson = request.ContentJson ?? string.Empty;
+        try
+        {
+            using var document = JsonDocument.Parse(contentJson);
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
+                return BadRequest(new { message = "Page content must be a JSON object." });
+            if (document.RootElement.TryGetProperty("_sections", out var sections))
+            {
+                if (sections.ValueKind != JsonValueKind.String) return BadRequest(new { message = "Custom sections must be stored as JSON text." });
+                using var sectionDocument = JsonDocument.Parse(sections.GetString() ?? "[]");
+                if (sectionDocument.RootElement.ValueKind != JsonValueKind.Array || sectionDocument.RootElement.EnumerateArray().Any(s => s.ValueKind != JsonValueKind.Object))
+                    return BadRequest(new { message = "Custom sections must be an array of objects." });
+            }
+        }
+        catch (JsonException) { return BadRequest(new { message = "Page content contains invalid JSON." }); }
+
         var page = await dbContext.PageContents.SingleOrDefaultAsync(p => p.PageKey == key, cancellationToken);
         if (page is null)
         {
-            page = new PageContent { PageKey = key, ContentJson = request.ContentJson };
+            page = new PageContent { PageKey = key, ContentJson = contentJson };
             dbContext.PageContents.Add(page);
         }
         else
         {
-            page.ContentJson = request.ContentJson;
+            page.ContentJson = contentJson;
         }
         await dbContext.SaveChangesAsync(cancellationToken);
         return Ok(new PageContentDto(page.Id, page.PageKey, page.ContentJson));
