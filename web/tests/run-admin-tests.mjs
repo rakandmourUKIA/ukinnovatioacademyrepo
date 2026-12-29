@@ -15,5 +15,5 @@ await build({
   packages: 'external',
   logLevel: 'warning',
 });
-const result = spawnSync(process.execPath, ['--test', output], { stdio: 'inherit' });
+const result = spawnSync(process.execPath, ['--import', '@angular/compiler', '--test', output], { stdio: 'inherit' });
 process.exitCode = result.status ?? 1;

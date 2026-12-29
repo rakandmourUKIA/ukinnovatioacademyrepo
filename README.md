@@ -3,6 +3,21 @@
 Production website + headless CMS + customer enrolment system, deployed at
 `https://ukinnovationacademy.co.uk`.
 
+## Customer Accounts Temporarily Paused
+
+Public sign-in, registration, password recovery and customer dashboards redirect
+to `/courses`. Customer account and online enrolment API endpoints return HTTP
+503 with code `customer_accounts_paused`, including requests from existing
+customer sessions. No existing records are removed or migrated.
+
+Admin access remains available at `/admin/login`; `/api/auth/*` and
+`/api/admin/*` are unaffected. Contact and course-enquiry forms still accept and
+store submissions; this account pause does not disable all personal-data collection.
+
+The pause is implemented by `CustomerAccountsPausedMiddleware`, the public route
+redirects and removal of account/enrolment controls. Re-enabling accounts requires
+a coordinated frontend/backend code change and a fresh security/privacy review.
+
 A single repository ships three services:
 
 | Service | Tech | Purpose |

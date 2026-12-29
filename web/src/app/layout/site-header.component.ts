@@ -5,7 +5,6 @@ import { filter } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
 import { NavLink, NavigationService, isRouterPath } from '../core/services/navigation.service';
 import { CatalogService } from '../core/services/catalog.service';
-import { CustomerAuthService } from '../core/customer-auth/customer-auth.service';
 
 const DEFAULT_TICKER = [
   'Official Cisco Networking Academy Partner',
@@ -60,16 +59,6 @@ const DEFAULT_TICKER = [
             }
           }
         </div>
-        <div class="nav-cta">
-          @if (auth.isAuthenticated()) {
-            <a class="btn btn-ghost btn-sm" routerLink="/dashboard">My dashboard</a>
-            <a class="btn btn-primary btn-sm" routerLink="/courses">Enrol now</a>
-          } @else {
-            <a class="btn btn-ghost btn-sm" routerLink="/login">Sign in</a>
-            <a class="btn btn-primary btn-sm" routerLink="/signup">Enrol now</a>
-          }
-        </div>
-
         <button
           type="button"
           class="hamburger"
@@ -119,15 +108,6 @@ const DEFAULT_TICKER = [
           }
         }
       </nav>
-      <div class="mobile-cta">
-        @if (auth.isAuthenticated()) {
-          <a class="btn btn-ghost btn-lg" routerLink="/dashboard" (click)="closeMobile()">My dashboard</a>
-          <a class="btn btn-primary btn-lg" routerLink="/courses" (click)="closeMobile()">Enrol now</a>
-        } @else {
-          <a class="btn btn-ghost btn-lg" routerLink="/login" (click)="closeMobile()">Sign in</a>
-          <a class="btn btn-primary btn-lg" routerLink="/signup" (click)="closeMobile()">Enrol now</a>
-        }
-      </div>
     </aside>
   `,
   styles: [`
@@ -220,16 +200,9 @@ const DEFAULT_TICKER = [
     }
     .mobile-nav a:hover { background: var(--bg-2); color: var(--primary); }
     .mobile-nav a.active { color: var(--primary); }
-    .mobile-cta {
-      display: flex; flex-direction: column;
-      gap: 10px;
-    }
-    .mobile-cta .btn { width: 100%; }
-
     /* ────── Breakpoint ────── */
     @media (max-width: 980px) {
       .hamburger { display: inline-flex; }
-      .nav-cta { display: none; }
     }
   `],
 })
@@ -237,7 +210,6 @@ export class SiteHeaderComponent implements OnInit, OnDestroy {
   private catalog = inject(CatalogService);
   private navigation = inject(NavigationService);
   private router = inject(Router);
-  auth = inject(CustomerAuthService);
 
   /** CMS-managed header menu; the service falls back to the original links. */
   menuLinks = signal<NavLink[]>([]);

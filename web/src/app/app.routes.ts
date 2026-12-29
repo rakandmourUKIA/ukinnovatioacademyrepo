@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { customerAuthGuard } from './core/customer-auth/customer-auth.guard';
 
 export const routes: Routes = [
   {
@@ -82,20 +81,24 @@ export const routes: Routes = [
   // ───── Customer accounts ─────
   {
     path: 'signup',
-    loadComponent: () => import('./features/account/signup.component').then((m) => m.SignupComponent),
+    // Keep customer entry points paused while retaining the separate admin routes below.
+    pathMatch: 'full',
+    redirectTo: 'courses',
   },
   {
     path: 'login',
-    loadComponent: () => import('./features/account/login.component').then((m) => m.LoginComponent),
+    pathMatch: 'full',
+    redirectTo: 'courses',
   },
   {
     path: 'forgot-password',
-    loadComponent: () => import('./features/account/forgot-password.component').then((m) => m.ForgotPasswordComponent),
+    pathMatch: 'full',
+    redirectTo: 'courses',
   },
   {
     path: 'dashboard',
-    canActivate: [customerAuthGuard],
-    loadComponent: () => import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+    pathMatch: 'full',
+    redirectTo: 'courses',
   },
 
   {

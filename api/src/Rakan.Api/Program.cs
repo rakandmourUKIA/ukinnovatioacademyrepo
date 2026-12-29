@@ -2,6 +2,7 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using Rakan.Api.Middleware;
 using Rakan.Infrastructure;
 using Rakan.Infrastructure.Auth;
 using Rakan.Infrastructure.Persistence;
@@ -93,6 +94,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("WebApp");
+app.UseMiddleware<CustomerAccountsPausedMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
